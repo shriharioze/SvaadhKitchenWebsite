@@ -5027,7 +5027,23 @@ function getPendingUPIPayments() {
              });
 }
 
-// ── MARK DELIVERED (Master Orders 'Delivered' Column) ─────────────────────────
+function _writeDeliveredCol_(ss, order, val, colCache) {
+  var ws = order._ws || getOrCreateTab(ss, TAB_ORDERS, ORDERS_HEADERS);
+  var key = ws.getName();
+  var col = colCache && colCache[key];
+  if (!col) {
+    var hIdx = headerIndex(ws);
+    col = hIdx["Delivered"];
+    if (!col) {
+      ws.getRange(1, ws.getLastColumn() + 1).setValue("Delivered");
+      col = ws.getLastColumn();
+    }
+    if (colCache) colCache[key] = col;
+  }
+  ws.getRange(order._row, col).setValue(val);
+}
+
+// ── MARK DELIVERED (Master Orders 'Delivered' Column with Timestamp) ──────────
 function markDelivered(body) {
   var sid = String(body.submissionId || "").trim();
   if (!sid) return { success: false, error: "submissionId required" };
@@ -5039,19 +5055,14 @@ function markDelivered(body) {
     return { success: false, error: "Order not found in active orders." };
   }
 
+  var ts = _formatDeliveredSheetTimestamp(body.deliveredAt);
+  var colCache = {};
   matched.forEach(function(order) {
-    var ws = order._ws || getOrCreateTab(ss, TAB_ORDERS, ORDERS_HEADERS);
-    var hIdx = headerIndex(ws);
-    var col = hIdx["Delivered"];
-    if (!col) {
-      ws.getRange(1, ws.getLastColumn() + 1).setValue("Delivered");
-      col = ws.getLastColumn();
-    }
-    ws.getRange(order._row, col).setValue(true);
+    _writeDeliveredCol_(ss, order, ts.sheetVal, colCache);
   });
 
   SpreadsheetApp.flush();
-  return { success: true, submissionId: sid, delivered: true, deliveredAt: body.deliveredAt || new Date().toISOString() };
+  return { success: true, submissionId: sid, delivered: true, deliveredAt: ts.iso, stored: ts.sheetVal };
 }
 
 // ── BATCH MARK DELIVERED (Enkin consolidated card & bulk) ──────────────────────
@@ -5064,25 +5075,20 @@ function batchMarkDelivered(body) {
 
   var ss = getSpreadsheet();
   var rows = _getAllOrdersBothTabsIfPresent(ss);
+  var ts = _formatDeliveredSheetTimestamp(body.deliveredAt);
+  var colCache = {};
 
   var updated = 0;
   rows.forEach(function(order) {
     var sid = String(order.Submission_ID || "").trim();
     if (idSet[sid]) {
-      var ws = order._ws || getOrCreateTab(ss, TAB_ORDERS, ORDERS_HEADERS);
-      var hIdx = headerIndex(ws);
-      var col = hIdx["Delivered"];
-      if (!col) {
-        ws.getRange(1, ws.getLastColumn() + 1).setValue("Delivered");
-        col = ws.getLastColumn();
-      }
-      ws.getRange(order._row, col).setValue(true);
+      _writeDeliveredCol_(ss, order, ts.sheetVal, colCache);
       updated++;
     }
   });
 
   SpreadsheetApp.flush();
-  return { success: true, updated: updated, deliveredAt: body.deliveredAt || new Date().toISOString() };
+  return { success: true, updated: updated, deliveredAt: ts.iso, stored: ts.sheetVal };
 }
 
 // ── UNMARK DELIVERED ─────────────────────────────────────────────────────────
@@ -5121,6 +5127,7 @@ function autoMarkDeliveredDaily() {
   var ss    = getSpreadsheet();
   var today = Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyy-MM-dd");
   var rows  = _getAllOrdersBothTabsIfPresent(ss);
+  var colCache = {};
 
   var marked = 0;
   rows.forEach(function(r) {
@@ -5130,17 +5137,9 @@ function autoMarkDeliveredDaily() {
       : String(r.Order_Date || "").trim();
     if (!d || d >= today) return;
 
-    var isDel = r.Delivered === true || String(r.Delivered).toLowerCase() === "true" || String(r.Delivered).toLowerCase() === "yes";
-    if (isDel) return;
+    if (_isOrderDelivered(r.Delivered)) return;
 
-    var ws = r._ws || getOrCreateTab(ss, TAB_ORDERS, ORDERS_HEADERS);
-    var hIdx = headerIndex(ws);
-    var col = hIdx["Delivered"];
-    if (!col) {
-      ws.getRange(1, ws.getLastColumn() + 1).setValue("Delivered");
-      col = ws.getLastColumn();
-    }
-    ws.getRange(r._row, col).setValue(true);
+    _writeDeliveredCol_(ss, r, true, colCache);
     marked++;
   });
 
@@ -5156,6 +5155,7 @@ function autoMarkDeliveredByMeal_(mealType) {
   var ss    = getSpreadsheet();
   var today = Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyy-MM-dd");
   var rows  = _getAllOrdersBothTabsIfPresent(ss);
+  var colCache = {};
 
   var marked = 0;
   rows.forEach(function(r) {
@@ -5166,17 +5166,9 @@ function autoMarkDeliveredByMeal_(mealType) {
       : String(r.Order_Date || "").trim();
     if (!d || d > today) return;
 
-    var isDel = r.Delivered === true || String(r.Delivered).toLowerCase() === "true" || String(r.Delivered).toLowerCase() === "yes";
-    if (isDel) return;
+    if (_isOrderDelivered(r.Delivered)) return;
 
-    var ws = r._ws || getOrCreateTab(ss, TAB_ORDERS, ORDERS_HEADERS);
-    var hIdx = headerIndex(ws);
-    var col = hIdx["Delivered"];
-    if (!col) {
-      ws.getRange(1, ws.getLastColumn() + 1).setValue("Delivered");
-      col = ws.getLastColumn();
-    }
-    ws.getRange(r._row, col).setValue(true);
+    _writeDeliveredCol_(ss, r, true, colCache);
     marked++;
   });
 

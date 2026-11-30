@@ -1731,6 +1731,51 @@ function getISTTimestamp() {
   return Utilities.formatDate(getISTDate(), "Asia/Kolkata", "yyyy-MM-dd HH:mm:ss");
 }
 
+/** Returns true if an order row's Delivered cell indicates delivered (boolean, Date, or timestamp). */
+function _isOrderDelivered(val) {
+  if (val === true) return true;
+  if (val instanceof Date && !isNaN(val.getTime())) return true;
+  if (val === false || val === null || val === undefined) return false;
+  var s = String(val).trim();
+  if (!s) return false;
+  var low = s.toLowerCase();
+  if (low === "false" || low === "no" || low === "0") return false;
+  return true;
+}
+
+/**
+ * Normalizes a Delivered cell value into:
+ *  - "" (not delivered),
+ *  - ISO-8601 UTC timestamp string (when a real delivery timestamp was recorded), or
+ *  - "true" (legacy/auto-marked boolean delivery without a specific timestamp).
+ */
+function _deliveredAtValue(val) {
+  if (!_isOrderDelivered(val)) return "";
+  if (val instanceof Date && !isNaN(val.getTime())) return val.toISOString();
+  var s = String(val).trim();
+  var m = s.match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}(?::\d{2})?)$/);
+  if (m) {
+    var sec = m[2].length === 5 ? m[2] + ":00" : m[2];
+    var d = new Date(m[1] + "T" + sec + "+05:30");
+    if (!isNaN(d.getTime())) return d.toISOString();
+  }
+  if (/^\d{4}-\d{2}-\d{2}T/.test(s) || /GMT|UTC/.test(s)) {
+    var d2 = new Date(s);
+    if (!isNaN(d2.getTime())) return d2.toISOString();
+  }
+  return "true";
+}
+
+/** Parses driver-submitted deliveredAt (or now) into UTC ISO and IST 'yyyy-MM-dd HH:mm:ss' sheet value. */
+function _formatDeliveredSheetTimestamp(rawDeliveredAt) {
+  var d = rawDeliveredAt ? new Date(rawDeliveredAt) : new Date();
+  if (isNaN(d.getTime())) d = new Date();
+  return {
+    iso: d.toISOString(),
+    sheetVal: Utilities.formatDate(d, "Asia/Kolkata", "yyyy-MM-dd HH:mm:ss")
+  };
+}
+
 function generateSubmissionID(prefix) {
   const ist = getISTDate();
   const dateStr = Utilities.formatDate(ist, "Asia/Kolkata", "yyyyMMdd");

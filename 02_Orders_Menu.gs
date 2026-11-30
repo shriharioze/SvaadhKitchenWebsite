@@ -4453,7 +4453,7 @@ function getCustomerOrders(phone, storefront) {
       : String(r.Order_Date).trim();
   };
 
-  const _isDel = (r) => (r.Delivered === true || String(r.Delivered).toLowerCase() === "true" || String(r.Delivered).toLowerCase() === "yes");
+  const _delIso = (r) => _deliveredAtValue(r.Delivered) || null;
 
   const allFiltered = rows.filter(r => String(r.Phone).trim() === String(phone).trim());
   
@@ -4464,7 +4464,6 @@ function getCustomerOrders(phone, storefront) {
       let itemsRaw = {};
       try { itemsRaw = JSON.parse(r.Items_JSON || "{}"); } catch(e) {}
       const _isBulkRow = String(r.Source || "").trim() === "Bulk" || !!String(r.Batch_ID || "").trim();
-      const isDelivered = _isDel(r);
       return {
         rowId:              r.Submission_ID,
         date:               fmtD(r),
@@ -4487,7 +4486,7 @@ function getCustomerOrders(phone, storefront) {
         batch_id:           String(r.Batch_ID || "").trim(),
         bulk_plan:          _isBulkRow ? String(r.Bulk_Plan || "").trim() : "",
         bulk_postponed:     _isBulkRow ? (typeof _isCustomerBulkPostponed === "function" ? _isCustomerBulkPostponed(r.Bulk_Postponed) : !!String(r.Bulk_Postponed || "").trim()) : false,
-        deliveredAt:        isDelivered ? "true" : null,
+        deliveredAt:        _delIso(r),
         enRouteAt:          null
       };
     });
@@ -4500,7 +4499,6 @@ function getCustomerOrders(phone, storefront) {
       // items_raw: structured {itemName: qty} for "Order Again" feature on frontend
       let itemsRaw = {};
       try { itemsRaw = JSON.parse(r.Items_JSON || "{}"); } catch(e) {}
-      const isDelivered = _isDel(r);
       return {
         rowId:              r.Submission_ID,
         date:               fmtD(r),
@@ -4513,7 +4511,7 @@ function getCustomerOrders(phone, storefront) {
         payment_status:     r.Payment_Status,
         payment_method:     r.Payment_Method,
         wallet_credit:      Number(r.Wallet_Credit) || 0,
-        deliveredAt:        isDelivered ? "true" : null,
+        deliveredAt:        _delIso(r),
         enRouteAt:          null
       };
     });

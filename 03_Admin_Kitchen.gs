@@ -1583,7 +1583,8 @@ function getDriverOrders(date) {
     if (!meals[meal]) return;
     var sid = String(r.Submission_ID || "");
     var normP = _normalizePhone(r.Phone);
-    var isDel = r.Delivered === true || String(r.Delivered).toLowerCase() === "true" || String(r.Delivered).toLowerCase() === "yes";
+    var delVal = _deliveredAtValue(r.Delivered);
+    var isDel = !!delVal;
     meals[meal].push({
       myGateCode:    String(r.MyGate_Code || "") || (custMap[normP] || {}).myGateCode || "",
       submissionId:  sid,
@@ -1598,7 +1599,7 @@ function getDriverOrders(date) {
       deliveryPoint: String(r.Delivery_Point || ""),
       maps:          String(r.Maps_Link || ""),
       notes:         String(r.Special_Notes_Delivery || ""),
-      deliveredAt:   isDel ? (r.Delivered === true ? "true" : String(r.Delivered)) : "",
+      deliveredAt:   delVal,
       enRouteAt:     isDel ? "" : (mealEnRoute[meal] || ""),
       amount:        Number(r.Net_Total || r.Food_Subtotal || 0),
       paymentStatus: String(r.Payment_Status || ""),
@@ -1680,11 +1681,11 @@ function buildDeliveryRoute(days) {
     var prettyAcc = {};
     getAllRows(ordersWs).forEach(function (r) {
       var sid = String(r.Submission_ID || "").trim();
-      var isDel = r.Delivered === true || String(r.Delivered).toLowerCase() === "true" || String(r.Delivered).toLowerCase() === "yes";
+      var delVal = _deliveredAtValue(r.Delivered);
+      var isDel = !!delVal;
       var t   = delMap[sid];
       if (!t && isDel) {
-        var da = r.Delivered;
-        var ms = (da instanceof Date) ? da.getTime() : new Date(da).getTime();
+        var ms = (delVal && delVal !== "true") ? new Date(delVal).getTime() : NaN;
         if (!isNaN(ms)) {
           t = ms;
         } else {

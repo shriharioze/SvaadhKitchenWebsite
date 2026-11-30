@@ -7,7 +7,7 @@
        silently hard-refreshes if they differ — closes the "user is
        running yesterday's cached HTML" gap. -->
   <!-- Read claude.md and bump version number for pages with changes -->
-  <meta name="app-version" content="v26.11.23.01">
+  <meta name="app-version" content="v26.11.30.01">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Svaadh Delivery</title>
@@ -186,7 +186,7 @@
     </div>
     <div class="login-err" id="dErr"></div>
     <div style="margin-top:16px;text-align:center;">
-      <span id="loginVerBadge" style="font-size:0.75rem; color:#64748b; font-weight:700; background:#f1f5f9; padding:3px 10px; border-radius:12px; border:1px solid #cbd5e1; display:inline-block; letter-spacing:0.5px;">v26.11.23.01</span>
+      <span id="loginVerBadge" style="font-size:0.75rem; color:#64748b; font-weight:700; background:#f1f5f9; padding:3px 10px; border-radius:12px; border:1px solid #cbd5e1; display:inline-block; letter-spacing:0.5px;">v26.11.30.01</span>
     </div>
   </div>
 </div>
@@ -277,7 +277,7 @@
 // compare its meta-version to this constant. If they differ, the
 // driver is running cached/stale HTML — silently hard-reload so the
 // newest build always wins.
-const DRIVER_VERSION  = "v26.11.23.01";
+const DRIVER_VERSION  = "v26.11.30.01";
 (async function _driverVersionCheck() {
   try {
     const loginBadge = document.getElementById("loginVerBadge");
@@ -746,7 +746,7 @@ function _consolidateEnkin(orders) {
   // If ANY Enkin is already delivered, the group is delivered (use earliest time)
   const deliveredOnes = enkinOrders.filter(o => o.deliveredAt);
   if (deliveredOnes.length === enkinOrders.length) {
-    rep.deliveredAt = deliveredOnes.sort((a,b) => new Date(a.deliveredAt) - new Date(b.deliveredAt))[0].deliveredAt;
+    rep.deliveredAt = deliveredOnes.sort((a,b) => (new Date(a.deliveredAt).getTime() || 0) - (new Date(b.deliveredAt).getTime() || 0))[0].deliveredAt;
   } else {
     rep.deliveredAt = ""; // not all delivered yet → show as undelivered
   }
@@ -802,8 +802,8 @@ function renderAll(data) {
       return byName(a, b);
     };
     const byDeliveredTime = (a, b) => {
-      const ta = a.deliveredAt ? new Date(a.deliveredAt).getTime() : 0;
-      const tb = b.deliveredAt ? new Date(b.deliveredAt).getTime() : 0;
+      const ta = a.deliveredAt ? (new Date(a.deliveredAt).getTime() || 0) : 0;
+      const tb = b.deliveredAt ? (new Date(b.deliveredAt).getTime() || 0) : 0;
       return ta - tb;
     };
     const undeliveredSort = (_sortMode === "name") ? byName : (_sortMode === "area") ? byArea : byRoute;
@@ -1229,6 +1229,11 @@ async function _flushOfflineQueue() {
           btn.disabled = true;
           btn.innerHTML = `✅ Delivered at ${fmtTime(item.deliveredAt)}`;
         }
+        const tag = document.getElementById("dtag_"+item.submissionId);
+        if (tag && fmtTime(item.deliveredAt)) {
+          tag.style.display = "";
+          tag.textContent = `✅ ${fmtTime(item.deliveredAt)}`;
+        }
         const card = document.getElementById("dcard_"+item.submissionId);
         if (card) card.classList.add("delivered");
         const ubtn = document.getElementById("ubtn_"+item.submissionId);
@@ -1512,13 +1517,16 @@ const restartDelivery = activateMarkDelivered; // backwards-compatible alias
 function fmtTime(isoStr) {
   if (!isoStr || isoStr === true || isoStr === "true") return "";
   try {
-    const d = new Date(isoStr);
+    let raw = String(isoStr).trim();
+    const m = raw.match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}(?::\d{2})?)$/);
+    if (m) raw = `${m[1]}T${m[2].length === 5 ? m[2] + ":00" : m[2]}+05:30`;
+    const d = new Date(raw);
     if (isNaN(d.getTime())) return "";
     // Always treat stored value as UTC and convert to IST (+5:30)
     const ist = new Date(d.getTime() + 5.5*3600000);
-    const h = ist.getUTCHours(), m = ist.getUTCMinutes();
+    const h = ist.getUTCHours(), m2 = ist.getUTCMinutes();
     if (isNaN(h)) return "";
-    return `${h}:${String(m).padStart(2,"0")}`;
+    return `${h}:${String(m2).padStart(2,"0")}`;
   } catch(e) { return ""; }
 }
 
