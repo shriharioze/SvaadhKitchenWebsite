@@ -1555,19 +1555,28 @@ function getDriverOrders(date) {
     mealEnRoute[m] = enRouteProps.getProperty("ENROUTE_" + date + "_" + m) || "";
   });
 
-  // Load customer meal preferences (Source of Truth)
+  // Load customer meal preferences & active Frequent MyGate Pass per storefront (Source of Truth)
   var custMap = {};
-  var custWs = ss.getSheetByName(TAB_CUSTOMERS);
-  if (custWs) {
-    getAllRows(custWs).forEach(function(r) {
+  var lsCustMap = {};
+  var _buildDriverCustMap = function(sheet) {
+    var out = {};
+    if (!sheet) return out;
+    getAllRows(sheet).forEach(function(r) {
       var ph = _normalizePhone(r.Phone);
-      if (ph) {
-        custMap[ph] = {
-          mealAddresses: r.Meal_Addresses || "",
-          myGateCode: String(r.MyGate_Code || "")
-        };
-      }
+      if (!ph) return;
+      var mgPass = (typeof _getActiveCustomerMyGatePass === "function")
+        ? _getActiveCustomerMyGatePass(r, date)
+        : { active: !!String(r.MyGate_Code || "").trim(), code: String(r.MyGate_Code || "").trim() };
+      out[ph] = {
+        mealAddresses: r.Meal_Addresses || "",
+        myGateCode: mgPass.active ? mgPass.code : ""
+      };
     });
+    return out;
+  };
+  custMap = _buildDriverCustMap(ss.getSheetByName(TAB_CUSTOMERS));
+  if (typeof TAB_LS_CUSTOMERS !== "undefined") {
+    lsCustMap = _buildDriverCustMap(ss.getSheetByName(TAB_LS_CUSTOMERS));
   }
 
   rows.forEach(function(r) {
@@ -1583,27 +1592,33 @@ function getDriverOrders(date) {
     if (!meals[meal]) return;
     var sid = String(r.Submission_ID || "");
     var normP = _normalizePhone(r.Phone);
+    var isLSRow = String(r.Source || "").trim() === "LS";
+    var cPref = (isLSRow ? lsCustMap[normP] : custMap[normP]) || {};
+    var mgEligible = (typeof _isMyGateEligibleAddressBackend === "function")
+      ? _isMyGateEligibleAddressBackend(r.Society, area, r.Landmark)
+      : false;
     var delVal = _deliveredAtValue(r.Delivered);
     var isDel = !!delVal;
     meals[meal].push({
-      myGateCode:    String(r.MyGate_Code || "") || (custMap[normP] || {}).myGateCode || "",
-      submissionId:  sid,
-      name:          (String(r.Source || "").trim() === "LS" && String(r.Customer_Name || "").trim().indexOf("[LS]") !== 0) ? "[LS] " + String(r.Customer_Name || "") : String(r.Customer_Name || ""),
-      phone:         String(r.Phone || ""),
-      area:          area,
-      society:       String(r.Society || ""),
-      wing:          String(r.Wing || ""),
-      flat:          String(r.Flat || ""),
-      address:       String(r.Full_Address || ""),
-      landmark:      String(r.Landmark || ""),
-      deliveryPoint: String(r.Delivery_Point || ""),
-      maps:          String(r.Maps_Link || ""),
-      notes:         String(r.Special_Notes_Delivery || ""),
-      deliveredAt:   delVal,
-      enRouteAt:     isDel ? "" : (mealEnRoute[meal] || ""),
-      amount:        Number(r.Net_Total || r.Food_Subtotal || 0),
-      paymentStatus: String(r.Payment_Status || ""),
-      mealAddresses: custMap[normP] ? custMap[normP].mealAddresses : ""
+      myGateCode:     String(r.MyGate_Code || "").trim() || (mgEligible ? (cPref.myGateCode || "") : ""),
+      myGateEligible: mgEligible,
+      submissionId:   sid,
+      name:           (isLSRow && String(r.Customer_Name || "").trim().indexOf("[LS]") !== 0) ? "[LS] " + String(r.Customer_Name || "") : String(r.Customer_Name || ""),
+      phone:          String(r.Phone || ""),
+      area:           area,
+      society:        String(r.Society || ""),
+      wing:           String(r.Wing || ""),
+      flat:           String(r.Flat || ""),
+      address:        String(r.Full_Address || ""),
+      landmark:       String(r.Landmark || ""),
+      deliveryPoint:  String(r.Delivery_Point || ""),
+      maps:           String(r.Maps_Link || ""),
+      notes:          String(r.Special_Notes_Delivery || ""),
+      deliveredAt:    delVal,
+      enRouteAt:      isDel ? "" : (mealEnRoute[meal] || ""),
+      amount:         Number(r.Net_Total || r.Food_Subtotal || 0),
+      paymentStatus:  String(r.Payment_Status || ""),
+      mealAddresses:  cPref.mealAddresses || ""
     });
   });
 

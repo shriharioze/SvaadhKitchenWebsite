@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="robots" content="index, follow">
   <meta name="author" content="Svaadh Kitchen">
-  <meta name="app-version" content="v26.12.08.02">
+  <meta name="app-version" content="v26.12.08.03">
 
   <!-- PWA & Mobile Web App -->
   <link rel="manifest" href="manifest.json">
@@ -1627,6 +1627,171 @@
     }
     [data-theme="dark"] .omr-swap-btn:hover {
       background: #541c0a;
+    }
+
+    .omr-mygate-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.65rem;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-weight: 700;
+      margin-top: 5px;
+      cursor: pointer;
+      font-family: inherit;
+      border: 1px dashed #0284c7;
+      background: #f0f9ff;
+      color: #0369a1;
+      transition: all 0.15s ease;
+    }
+    .omr-mygate-chip:hover {
+      background: #e0f2fe;
+      border-color: #0369a1;
+    }
+    .omr-mygate-chip.has-code {
+      border-style: solid;
+      border-color: #7dd3fc;
+      background: #e0f2fe;
+      color: #0c4a6e;
+    }
+    .omr-mygate-chip.expired {
+      border-style: dashed;
+      border-color: #d97706;
+      background: #fffbeb;
+      color: #b45309;
+    }
+    [data-theme="dark"] .omr-mygate-chip {
+      background: #082f49;
+      border-color: #0284c7;
+      color: #7dd3fc;
+    }
+    [data-theme="dark"] .omr-mygate-chip:hover {
+      background: #0c4a6e;
+    }
+    [data-theme="dark"] .omr-mygate-chip.has-code {
+      background: #0c4a6e;
+      border-color: #38bdf8;
+      color: #e0f2fe;
+    }
+    [data-theme="dark"] .omr-mygate-chip.expired {
+      background: #451a03;
+      border-color: #f59e0b;
+      color: #fde68a;
+    }
+
+    /* MyGate Pre-Approval Modal & Persistent Pass Dark Mode */
+    .mg-card {
+      background: #fff;
+      color: #1e293b;
+    }
+    .mg-title {
+      color: #0369a1;
+    }
+    .mg-sub {
+      color: #64748b;
+    }
+    .mg-btn-close {
+      background: #f1f5f9;
+      color: #64748b;
+    }
+    .mg-info-box {
+      color: #075985;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+    }
+    .mg-info-foot {
+      border-top: 1px solid #bae6fd;
+      color: #0284c7;
+    }
+    .mg-sug-pill {
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px solid #fde68a;
+    }
+    .mg-otp-input {
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    .mg-otp-input:focus {
+      outline: none;
+      border-color: #0284c7;
+    }
+    .mg-freq-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: #334155;
+    }
+    .mg-footer {
+      background: #fff;
+      border-top: 1px solid #f1f5f9;
+    }
+    .mg-btn-skip {
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #64748b;
+    }
+    .mg-btn-clear {
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+    [data-theme="dark"] .mg-card {
+      background: #1e293b !important;
+      color: #f1f5f9 !important;
+      border: 1px solid #334155;
+    }
+    [data-theme="dark"] .mg-title {
+      color: #38bdf8 !important;
+    }
+    [data-theme="dark"] .mg-sub {
+      color: #94a3b8 !important;
+    }
+    [data-theme="dark"] .mg-btn-close {
+      background: #334155 !important;
+      color: #e2e8f0 !important;
+    }
+    [data-theme="dark"] .mg-info-box {
+      background: #0f2942 !important;
+      border-color: #0369a1 !important;
+      color: #e0f2fe !important;
+    }
+    [data-theme="dark"] .mg-info-foot {
+      border-top-color: #0369a1 !important;
+      color: #7dd3fc !important;
+    }
+    [data-theme="dark"] .mg-sug-pill {
+      background: #451a03 !important;
+      border-color: #b45309 !important;
+      color: #fde68a !important;
+    }
+    [data-theme="dark"] .mg-otp-input {
+      background: #0f172a !important;
+      border-color: #475569 !important;
+      color: #f8fafc !important;
+    }
+    [data-theme="dark"] .mg-otp-input:focus {
+      border-color: #38bdf8 !important;
+    }
+    [data-theme="dark"] .mg-freq-box {
+      background: #0f172a !important;
+      border-color: #334155 !important;
+      color: #e2e8f0 !important;
+    }
+    [data-theme="dark"] .mg-footer {
+      background: #1e293b !important;
+      border-top-color: #334155 !important;
+    }
+    [data-theme="dark"] .mg-btn-skip {
+      background: #0f172a !important;
+      border-color: #475569 !important;
+      color: #cbd5e1 !important;
+    }
+    [data-theme="dark"] .mg-btn-clear {
+      background: #450a0a !important;
+      border-color: #991b1b !important;
+      color: #fca5a5 !important;
     }
 
     .omr-del-btn {
@@ -3636,6 +3801,9 @@
       <button type="button" class="pd-item" onclick="closeProfileDrawer(); showManageOrders();">
         <span class="pd-icon">🛒</span><span class="pd-label">Manage Orders</span>
       </button>
+      <button type="button" class="pd-item" id="pdMyGateItem" onclick="closeProfileDrawer(); openFrequentMyGateModal();">
+        <span class="pd-icon">🏢</span><span class="pd-label">MyGate Frequent Pass <span id="pdMyGateBadge" style="font-size:0.68rem; color:#64748b; font-weight:600; margin-left:4px;"></span></span>
+      </button>
       <button type="button" class="pd-item" id="pdBillItem" style="display:none;" onclick="closeProfileDrawer(); showOnAccountBillModal();">
         <span class="pd-icon">🧾</span><span class="pd-label">My Bill <span id="pdBillBadge" style="font-size:0.7rem; color:#fff; font-weight:700; background:#dc2626; border-radius:99px; padding:1px 8px; margin-left:4px;">due</span></span>
       </button>
@@ -5134,7 +5302,7 @@
     // ═══════════════════════════════════════════════════════════
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz-wwECc_mSh949babtRt8OAvFbnJJzH5X9JS_PsN-f-IMHeYkQMj54fwXRs6PevK0W/exec"; // PRODUCTION
     // Read claude.md and bump version number for pages with changes
-    const APP_VERSION = "v26.12.08.02";
+    const APP_VERSION = "v26.12.08.03";
     // ══ LIVIANO-SERIO STOREFRONT MARKER ════════════════════════════════════
     // This page is the Liviano-Serio storefront (single fixed drop location).
     // STOREFRONT is injected into EVERY POST body by apiPost() below — the
@@ -9225,10 +9393,15 @@
           isFnF: (profileData.isFnF === true || String(profileData.isFnF) === "true" || String(profileData.friends_family || profileData.Friends_Family || "").toLowerCase() === "yes"),
           onAccount: String(profileData.onAccount || profileData.On_Account || "").trim().toLowerCase() === "yes" ? "Yes" : "No",
           billingCycle: profileData.billingCycle || profileData.Billing_Cycle || "Daily",
-          pending_amount: Number(profileData.pending_amount) || 0
+          pending_amount: Number(profileData.pending_amount) || 0,
+          mygate_code: profileData.mygate_code || "",
+          mygate_code_type: profileData.mygate_code_type || "",
+          mygate_valid_until: profileData.mygate_valid_until || "",
+          mygate_expired: !!profileData.mygate_expired
         };
         S.walletBalance = wb;
         S.walletMode = true; // Everyone is on wallet/prepaid mode now
+        try { if (typeof _refreshProfileDrawerMyGate === "function") _refreshProfileDrawerMyGate(); } catch (_) {}
 
         // Cache profile locally so returning visits can boot directly to Calendar in 0ms (Amazon style)
         try {
@@ -12364,6 +12537,507 @@
       // Esc to dismiss. Skipped when the recovery path already confirmed (it passes
       // skipVerifyModal=true to avoid a second, redundant modal).
       if (!skipVerifyModal) showOrderVerifyModal();
+      else setTimeout(() => { try { if (!document.getElementById("myGateModal")) showMyGateModal(null, id); } catch (_) {} }, 400);
+    }
+
+    // ── MYGATE ELIGIBILITY DETECTOR & PERSISTENT FREQUENT PASS ──
+    const NO_MYGATE_EXCLUSIONS_REGEX = /\b(pg|p\.g|paying\s*guest|boys\s*pg|girls\s*pg|hostel|coliving|co-living|zolo|stanza|boston\s*living|youthville|flock|cybercity|cyber\s*city|gandharv|gandharva|marvel\s*fuego|fuego|destination\s*cent(?:re|er)|\bdc\b|mega\s*cent(?:re|er)|city\s*cent(?:re|er)|metapercept|office|corporate|tech\s*park|it\s*park|\bsez\b|workplace|desk|reception|cabin|hospital|clinic|momstory|sahyadri|noble\s*hospital|\bbank\b|shop|store|showroom|commercial|pickup|self\s*pickup|porter|independent|bungalow|chawl|commerzone|world\s*trade|business\s*(?:park|hub|bay|center|centre)|coworking|co-working|wework|awfis|regus|seasons\s*mall|amanora\s*mall)\b/i;
+
+    const CYBERCITY_TOWER_REGEX = /\b(?:cybercity|cyber\s*city\s*)?tower\s*(?:[1-9]|1[0-2])\b/i;
+
+    const MYGATE_RESIDENTIAL_SOCIETIES_RE = /\b(?:amanora|future\s*towers?|adreno|gold\s*towers?|metro\s*towers?|desire\s*towers?|gateway\s*towers?|neo\s*towers?|elevate(?:\s*towers?)?|sweet\s*water|trendy\s*towers?|aspire\s*towers?|vrindavan(?:\s*heights)?|elmwood|arbano|jasminium|cosmos|cosmo|laburnum(?:\s*park)?|labrunum|heliconia(?:\s*[12])?|sylvania|trillium|roystonea|royalstonea|zinnia|grevillea|iris|daffodils|erica|mulberry(?:\s*gardens?)?|acacia(?:\s*gardens?)?|royal\s*palms|nectar\s*field|nectarfield|ganga\s*serio|liviano|serio|forest\s*county|gera\s*(?:greensville|song\s*of\s*joy|emerald|park\s*view)|panchshil(?:\s*towers?)?|yoo\s*(?:villas|pune)|zen\s*estate|riverdale|eisha\s*(?:bella|zenith|lorelei|empire)?|vtp\s*(?:altair|pegasus|velvet|blue\s*waters?|leonara|euphoria)?|godrej\s*(?:infinity|rejuve|greens|elements|nurture)?|kumar\s*(?:prospera|paradise|pebble(?:\s*park)?|picasso|sienna|magna|city)|pebble\s*park|konark\s*(?:icon|vista|campus|pooram)|47\s*east|amar\s*ornate|laxmi\s*vihar|shree\s*laxmi|shri\s*laxmi|marvel\s*(?:diva|bounty|isolde|zephyr|cerise|arista)|ganga\s*(?:village|florentina|aurum|nebula|savera|skies)|aurum\s*park|bimbisara|green\s*city|greencity|ravima\s*newton|newton\s*homes|mantra(?:\s*(?:insignia|mesmer|meraki|29\s*gold))?|joyville|shapoorji(?:\s*pallonji)?|kolte\s*patil|rohan\s*(?:mithila|abhilasha|ananta|nidhi|lehza)?|bramha(?:\s*corp|\s*suncity)?|bramhacorp|palm\s*grove|sankalp|mont\s*vert|tinsel\s*town|pristine\s*(?:prolife|equinox|greens?)?|goel\s*ganga|solaris|venkatesh\s*graffiti|suyog\s*(?:nisarg|navkar|leela)?)\b/i;
+
+    const GENERIC_RESIDENTIAL_REGEX = /\b(society|soc\.?|towers?|heights|enclave|apartments?|apts?|residency|residences?|vihar|gardens?|greens?|meadows?|palms?|crest|crown|avenue|county|estate|chs|coop|co-op)\b/i;
+
+    function isMyGateEligibleAddress(society, area, landmark) {
+      const soc = String(society || "").trim();
+      const ar  = String(area || "").trim();
+      const lm  = String(landmark || "").trim();
+      if (!soc) return false;
+      const combined = `${soc} ${ar} ${lm}`.toLowerCase();
+      if (ar.toLowerCase() === "self pickup" || ar.toLowerCase() === "porter" || combined.includes("self pickup")) return false;
+      if (NO_MYGATE_EXCLUSIONS_REGEX.test(combined)) return false;
+      if (!combined.includes("amanora") && CYBERCITY_TOWER_REGEX.test(combined)) return false;
+      if (MYGATE_RESIDENTIAL_SOCIETIES_RE.test(combined)) return true;
+      if (GENERIC_RESIDENTIAL_REGEX.test(soc)) return true;
+      return false;
+    }
+
+    function _mgTodayIST() {
+      return new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
+    }
+
+    function _mgAddDays(baseStr, days) {
+      const b = /^\d{4}-\d{2}-\d{2}$/.test(String(baseStr || "")) ? String(baseStr) : _mgTodayIST();
+      const p = b.split("-");
+      return new Date(Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2]) + (Number(days) || 0))).toISOString().slice(0, 10);
+    }
+
+    function _mgFmtShortDate(ymd) {
+      if (!ymd || !/^\d{4}-\d{2}-\d{2}$/.test(String(ymd))) return "";
+      try {
+        const p = String(ymd).split("-");
+        const d = new Date(Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2])));
+        return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+      } catch (_) { return ymd; }
+    }
+
+    function _hasActiveFrequentMyGatePass(datesToCover) {
+      const prof = S.profile || {};
+      const code = String(prof.mygate_code || "").trim();
+      const pType = String(prof.mygate_code_type || "").trim().toLowerCase() || (code ? "frequent" : "");
+      const validUntil = String(prof.mygate_valid_until || "").trim().slice(0, 10);
+      if (!/^\d{6}$/.test(code) || prof.mygate_expired || pType === "once") return false;
+      const todayStr = _mgTodayIST();
+      if (validUntil && validUntil < todayStr) return false;
+      if (Array.isArray(datesToCover) && datesToCover.length > 0 && validUntil) {
+        const maxD = datesToCover.slice().sort().pop();
+        if (maxD && maxD > validUntil) return false;
+      }
+      return true;
+    }
+
+    function _syncLocalMyGateProfile(mgPass) {
+      if (!mgPass || typeof mgPass !== "object") return;
+      S.profile = S.profile || {};
+      S.profile.mygate_code = mgPass.mygate_code || "";
+      S.profile.mygate_code_type = mgPass.mygate_code_type || "";
+      S.profile.mygate_valid_until = mgPass.mygate_valid_until || "";
+      S.profile.mygate_expired = !!mgPass.mygate_expired;
+      try {
+        ["sk_profile_ls", "sk_profile"].forEach(key => {
+          const cached = JSON.parse(localStorage.getItem(key) || "{}");
+          Object.assign(cached, {
+            mygate_code: S.profile.mygate_code,
+            mygate_code_type: S.profile.mygate_code_type,
+            mygate_valid_until: S.profile.mygate_valid_until,
+            mygate_expired: S.profile.mygate_expired
+          });
+          localStorage.setItem(key, JSON.stringify(cached));
+        });
+      } catch (_) {}
+      try { _refreshProfileDrawerMyGate(); } catch (_) {}
+    }
+
+    function _profileOrMealAddrMyGateEligible() {
+      const addrs = [];
+      if (S.profile && (S.profile.society || S.profile.area)) {
+        addrs.push({ society: S.profile.society, area: S.profile.area, landmark: S.profile.landmark });
+      }
+      if (S.mealAddrs) {
+        Object.values(S.mealAddrs).forEach(a => { if (a && (a.society || a.area)) addrs.push(a); });
+      }
+      return addrs.some(a => isMyGateEligibleAddress(a.society, a.area, a.landmark));
+    }
+
+    function _refreshProfileDrawerMyGate() {
+      const itemEl = document.getElementById("pdMyGateItem");
+      const badgeEl = document.getElementById("pdMyGateBadge");
+      if (!itemEl || !badgeEl) return;
+      const eligible = _profileOrMealAddrMyGateEligible();
+      const prof = S.profile || {};
+      const hasAnyPassOrExpired = !!(prof.mygate_code || prof.mygate_expired);
+      itemEl.style.display = (eligible || hasAnyPassOrExpired) ? "flex" : "none";
+
+      if (prof.mygate_expired) {
+        badgeEl.textContent = "Expired";
+        badgeEl.style.cssText = "font-size:0.65rem;font-weight:700;padding:1px 7px;border-radius:99px;background:#fef3c7;color:#b45309;margin-left:4px;";
+      } else if (_hasActiveFrequentMyGatePass()) {
+        badgeEl.textContent = "Active · " + prof.mygate_code;
+        badgeEl.style.cssText = "font-size:0.65rem;font-weight:700;padding:1px 7px;border-radius:99px;background:#dcfce7;color:#15803d;margin-left:4px;";
+      } else {
+        badgeEl.textContent = "Set 30-day pass";
+        badgeEl.style.cssText = "font-size:0.68rem;font-weight:500;color:#888;margin-left:4px;";
+      }
+    }
+
+    function _collectOrderedContextForMyGate() {
+      const addrsToCheck = [];
+      const mealsPlaced = new Set();
+      const datesSet = new Set();
+
+      if (Array.isArray(S.justPlaced) && S.justPlaced.length > 0) {
+        S.justPlaced.forEach(j => {
+          if (j && j.meal) mealsPlaced.add(j.meal);
+          if (j && j.date) datesSet.add(String(j.date).slice(0, 10));
+        });
+      }
+      if (S.bulkActive && typeof BK !== "undefined" && BK.cart) {
+        Object.keys(BK.cart).forEach(d => {
+          datesSet.add(String(d).slice(0, 10));
+          const dm = BK.cart[d] || {};
+          Object.keys(dm).forEach(m => { if (dm[m] > 0) mealsPlaced.add(m); });
+        });
+      } else if (S.orders && Object.keys(S.orders).length > 0) {
+        Object.keys(S.orders).forEach(d => {
+          const dayMeals = S.orders[d];
+          if (dayMeals) {
+            Object.keys(dayMeals).forEach(m => {
+              if (dayMeals[m] && (dayMeals[m].subtotal > 0 || (dayMeals[m].items && Object.keys(dayMeals[m].items).length > 0))) {
+                mealsPlaced.add(m);
+                datesSet.add(String(d).slice(0, 10));
+              }
+            });
+          }
+        });
+      }
+      if (Array.isArray(S.selectedDates) && S.selectedDates.length > 0 && datesSet.size === 0) {
+        S.selectedDates.forEach(d => datesSet.add(String(d).slice(0, 10)));
+      }
+
+      if (mealsPlaced.size > 0 && typeof getMealAddr === "function") {
+        mealsPlaced.forEach(m => {
+          const a = getMealAddr(m);
+          if (a) addrsToCheck.push(a);
+        });
+      }
+
+      if (addrsToCheck.length === 0) {
+        if (S.sameAddr) {
+          const domSoc = document.getElementById("societyInput")?.value.trim();
+          const domArea = document.getElementById("areaSelect")?.value.trim();
+          const domLm = document.getElementById("landmarkInput")?.value.trim();
+          if (domSoc || domArea) {
+            addrsToCheck.push({ society: domSoc || S.profile?.society || "", area: domArea || S.profile?.area || "", landmark: domLm || S.profile?.landmark || "" });
+          } else if (S.profile) {
+            addrsToCheck.push({ society: S.profile.society || "", area: S.profile.area || "", landmark: S.profile.landmark || "" });
+          }
+        } else {
+          ["bf", "l", "d"].forEach(pfx => {
+            const domSoc = document.getElementById(pfx + "_societyInput")?.value.trim();
+            const domArea = document.getElementById(pfx + "_areaSelect")?.value.trim();
+            const domLm = document.getElementById(pfx + "_landmarkInput")?.value.trim();
+            if (domSoc || domArea) addrsToCheck.push({ society: domSoc, area: domArea, landmark: domLm });
+          });
+          if (S.mealAddrs) {
+            Object.values(S.mealAddrs).forEach(a => { if (a && (a.society || a.area)) addrsToCheck.push(a); });
+          }
+        }
+      }
+
+      const orderedDates = Array.from(datesSet).filter(Boolean).sort();
+      const orderedMeals = Array.from(mealsPlaced);
+      const addressEligible = addrsToCheck.some(a => isMyGateEligibleAddress(a.society, a.area, a.landmark));
+      const hasActiveFrequent = _hasActiveFrequentMyGatePass(orderedDates.length ? orderedDates : [_mgTodayIST()]);
+
+      return { addressEligible, hasActiveFrequent, orderedDates, orderedMeals };
+    }
+
+    function shouldShowMyGateModal() {
+      const ctx = _collectOrderedContextForMyGate();
+      return ctx.addressEligible && !ctx.hasActiveFrequent;
+    }
+
+    function _computeSuggestedPassValidUntil(orderedDates) {
+      const base30 = _mgAddDays(_mgTodayIST(), 30);
+      if (Array.isArray(orderedDates) && orderedDates.length > 0) {
+        const maxD = orderedDates.slice().sort().pop();
+        if (maxD && maxD > base30) return maxD;
+      }
+      return base30;
+    }
+
+    function _wireMyGateOtpInputs(inputs, submitBtn) {
+      inputs.forEach((inp, idx) => {
+        inp.addEventListener("input", function () {
+          this.value = this.value.replace(/[^0-9]/g, "").slice(0, 1);
+          if (this.value && idx < 5) inputs[idx + 1].focus();
+        });
+        inp.addEventListener("keydown", function (e) {
+          if (e.key === "Backspace" && !this.value && idx > 0) {
+            inputs[idx - 1].focus();
+            inputs[idx - 1].value = "";
+          } else if (e.key === "Enter" && submitBtn) {
+            submitBtn.click();
+          }
+        });
+      });
+      inputs[0].addEventListener("paste", function (e) {
+        const pasteData = (e.clipboardData || window.clipboardData).getData("text").replace(/\D/g, "");
+        if (pasteData.length >= 6) {
+          e.preventDefault();
+          for (let i = 0; i < 6; i++) inputs[i].value = pasteData[i] || "";
+          inputs[5].focus();
+        }
+      });
+    }
+
+    function showMyGateModal(onComplete, order_id, opts) {
+      opts = opts || {};
+      if (document.getElementById("myGateModal")) return;
+
+      const ctx = _collectOrderedContextForMyGate();
+      if (!opts.forceOpen) {
+        if (!ctx.addressEligible) {
+          if (typeof onComplete === "function") onComplete();
+          return;
+        }
+        if (ctx.hasActiveFrequent) {
+          toast(`🏢 Saved MyGate Pass (${S.profile.mygate_code}) auto-attached!`, 3500);
+          if (typeof onComplete === "function") onComplete();
+          return;
+        }
+      }
+
+      const orderedDates = (Array.isArray(opts.dates) && opts.dates.length) ? opts.dates.slice().sort() : ctx.orderedDates;
+      const isBulkOrMulti = !!(
+        opts.isBulk ||
+        S.bulkActive ||
+        (order_id && String(order_id).toUpperCase().startsWith("BULK")) ||
+        orderedDates.length > 1
+      );
+      const suggestedValidUntil = _computeSuggestedPassValidUntil(orderedDates);
+      const validUntilShort = _mgFmtShortDate(suggestedValidUntil);
+      const existingCode = /^\d{6}$/.test(String(opts.existingCode || "").trim()) ? String(opts.existingCode).trim() : "";
+
+      let sugTxt = "";
+      if (opts.mealLabel && orderedDates.length === 1) {
+        sugTxt = `For ${_mgFmtShortDate(orderedDates[0])} (${opts.mealLabel})`;
+      } else if (orderedDates.length > 0) {
+        const f = orderedDates[0], l = orderedDates[orderedDates.length - 1];
+        const mStr = ctx.orderedMeals.join(", ");
+        sugTxt = (f === l ? ("For " + _mgFmtShortDate(f)) : ("From " + _mgFmtShortDate(f) + " to " + _mgFmtShortDate(l))) + (mStr ? (" (" + mStr + ")") : "");
+      } else if (S.date) {
+        sugTxt = "For " + _mgFmtShortDate(S.date);
+      }
+
+      const expiredBanner = (S.profile && S.profile.mygate_expired && !existingCode)
+        ? `<div class="mg-sug-pill" style="display:block;font-size:0.74rem;font-weight:700;padding:7px 10px;border-radius:8px;margin-bottom:10px;text-align:left;">⚠️ Your previous Frequent Pass expired${S.profile.mygate_valid_until ? " on " + _mgFmtShortDate(S.profile.mygate_valid_until) : ""}. Enter a fresh 6-digit pass below!</div>`
+        : "";
+
+      const stepsHtml = isBulkOrMulti
+        ? '<ol style="margin-top:4px;margin-bottom:6px;padding-left:20px;font-size:0.78rem;">' +
+            '<li>Open <b>MyGate</b> (or your society app) → tap <b>Pre-Approve</b> → <b>Delivery</b>.</li>' +
+            '<li>Choose <b>Allow Frequently / Recurring</b> (instead of Allow Once — <b>1 code covers the full plan</b>!).</li>' +
+            '<li>Select <b>Delivery Days</b> &amp; <b>Time window</b>, then save for <b>30 days</b>' + (validUntilShort ? ' (till ' + validUntilShort + ')' : '') + '.</li>' +
+            '<li>Enter that <b>6-digit code</b> below — we\'ll save it for all deliveries automatically!</li>' +
+          '</ol>'
+        : '<ol style="margin-top:4px;margin-bottom:6px;padding-left:20px;font-size:0.78rem;">' +
+            '<li>Open your society app (like <b>MyGate / NoBroker</b>) → tap <b>Pre-Approve</b>.</li>' +
+            '<li>Select <b>Delivery</b> → <b>Allow Once</b> (or <b>Allow Frequently</b> if you order daily).</li>' +
+            '<li>Set the <b>Date</b> &amp; <b>Time window</b>.</li>' +
+            '<li>Note the <b>6-digit code</b> and enter it below!</li>' +
+          '</ol>';
+
+      const overlay = document.createElement("div");
+      overlay.id = "myGateModal";
+      overlay.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:60000;display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;";
+      overlay.innerHTML =
+        '<div class="mg-card" style="border-radius:20px;max-width:400px;width:100%;margin:auto;max-height:calc(100dvh - 32px);display:flex;flex-direction:column;box-shadow:0 12px 40px rgba(0,0,0,0.3);position:relative;box-sizing:border-box;overflow:hidden;animation:fadeIn 0.2s ease;">' +
+          '<div style="flex-shrink:0;padding:16px 18px 8px;text-align:center;position:relative;">' +
+            '<button id="btnCloseMyGateX" class="mg-btn-close" type="button" aria-label="Skip and close" style="position:absolute;top:12px;right:12px;border:none;width:32px;height:32px;border-radius:50%;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:700;line-height:1;">✕</button>' +
+            '<div style="font-size:2rem;margin-bottom:2px;">🏢</div>' +
+            '<div class="mg-title" style="font-size:1.15rem;font-weight:800;margin-bottom:2px;">' + (existingCode ? "Update MyGate Code" : (isBulkOrMulti ? "Recurring Society Pre-Approval" : "Society Pre-Approval Code")) + '</div>' +
+            '<div class="mg-sub" style="font-size:0.76rem;line-height:1.35;">' + (isBulkOrMulti ? "Set once &amp; skip gate delays for your whole plan" : "Optional · Add now or anytime in Manage Orders") + '</div>' +
+          '</div>' +
+          '<div style="flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 18px 10px;text-align:center;">' +
+            expiredBanner +
+            '<div class="mg-info-box" style="font-size:0.82rem;line-height:1.45;text-align:left;border-radius:12px;padding:12px;margin-bottom:12px;">' +
+              '<b>Why do this?</b><br>' +
+              '<span style="font-size:0.75rem;">Gate approvals can delay deliveries by 5–10 mins. A pre-approval code helps our delivery partner enter smoothly without calling you!</span><br><br>' +
+              '<b>' + (isBulkOrMulti ? "Recommended for Recurring / Bulk Orders:" : "How to get your code (MyGate / NoBroker):") + '</b><br>' +
+              (sugTxt ? '<div class="mg-sug-pill" style="font-size:0.75rem;font-weight:700;margin-top:4px;margin-bottom:6px;padding:5px 10px;border-radius:6px;display:inline-block;">💡 ' + sugTxt + '</div>' : '') +
+              stepsHtml +
+              '<div class="mg-info-foot" style="font-size:0.72rem;padding-top:6px;">🔒 <i>Your code is safe and used only for doorstep entry.</i></div>' +
+            '</div>' +
+            '<div style="margin:8px 0 10px;display:flex;gap:6px;justify-content:center;">' +
+              [1,2,3,4,5,6].map(n => `<input type="text" id="mg${n}" class="mg-otp-input" maxlength="1" value="${existingCode ? existingCode[n-1] : ""}" style="width:40px;height:46px;text-align:center;font-size:1.25rem;font-weight:800;border-radius:8px;" pattern="[0-9]*" inputmode="numeric">`).join("") +
+            '</div>' +
+            '<label class="mg-freq-box" style="display:flex;align-items:flex-start;gap:9px;text-align:left;padding:10px 12px;border-radius:10px;cursor:pointer;font-size:0.78rem;line-height:1.4;margin-bottom:4px;">' +
+              `<input type="checkbox" id="mgSaveFrequent" ${isBulkOrMulti ? "checked" : ""} style="width:17px;height:17px;margin-top:2px;flex-shrink:0;accent-color:#0284c7;cursor:pointer;">` +
+              '<div><b>Save as my permanent / recurring MyGate pass</b>' +
+              '<div class="mg-sub" style="font-size:0.71rem;margin-top:2px;">Auto-attaches to upcoming deliveries till <b>' + (validUntilShort || "30 days") + '</b> — no need to enter again!</div></div>' +
+            '</label>' +
+          '</div>' +
+          '<div class="mg-footer" style="flex-shrink:0;padding:10px 18px 14px;display:flex;flex-direction:column;gap:6px;">' +
+            '<button id="btnSubmitMyGate" type="button" style="width:100%;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,#0284c7,#0369a1);color:#fff;font-size:0.95rem;font-weight:700;cursor:pointer;">' + (existingCode ? "Update Code" : "Submit Code") + '</button>' +
+            '<button id="btnSkipMyGate" class="mg-btn-skip" type="button" style="width:100%;padding:8px;border-radius:8px;font-size:0.85rem;font-weight:600;cursor:pointer;">' + (opts.forceOpen ? "Cancel" : "Skip for now →") + '</button>' +
+          '</div>' +
+        '</div>';
+
+      document.body.appendChild(overlay);
+
+      const inputs = [1,2,3,4,5,6].map(n => document.getElementById("mg" + n));
+      const submitBtn = document.getElementById("btnSubmitMyGate");
+      _wireMyGateOtpInputs(inputs, submitBtn);
+
+      const isTouch = ("ontouchstart" in window) || (navigator.maxTouchPoints > 0) || window.matchMedia("(pointer: coarse)").matches;
+      if (!isTouch) setTimeout(() => inputs[0].focus(), 100);
+
+      const closeAndNext = () => {
+        overlay.remove();
+        if (typeof onComplete === "function") onComplete();
+      };
+      const btnCloseX = document.getElementById("btnCloseMyGateX");
+      if (btnCloseX) btnCloseX.onclick = closeAndNext;
+      const btnSkip = document.getElementById("btnSkipMyGate");
+      if (btnSkip) btnSkip.onclick = closeAndNext;
+      overlay.addEventListener("click", function (e) { if (e.target === overlay) closeAndNext(); });
+
+      submitBtn.onclick = async function () {
+        const codeVal = inputs.map(i => i.value).join("");
+        if (!/^\d{6}$/.test(codeVal)) {
+          sAlert("Please enter a valid 6-digit code.", "Invalid Code", "ℹ️");
+          return;
+        }
+        const saveFreq = !!document.getElementById("mgSaveFrequent")?.checked;
+        submitBtn.textContent = "Saving...";
+        submitBtn.disabled = true;
+
+        try {
+          const reqBody = {
+            _action: "updateMyGateCode",
+            phone: S.phone,
+            code: codeVal,
+            order_id: order_id || "",
+            save_frequent: saveFreq,
+            valid_until: saveFreq ? suggestedValidUntil : ""
+          };
+          if (Array.isArray(opts.rowIds) && opts.rowIds.length) reqBody.row_ids = opts.rowIds;
+          if (typeof STOREFRONT !== "undefined" && STOREFRONT) reqBody.storefront = STOREFRONT;
+
+          const req = await fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify(reqBody) });
+          const res = await req.json();
+          if (res.success) {
+            if (res.mygate_pass && saveFreq) _syncLocalMyGateProfile(res.mygate_pass);
+            toast(saveFreq ? `🏢 Frequent MyGate Pass saved (valid till ${validUntilShort || "30 days"})!` : "🏢 MyGate Code saved successfully!");
+            overlay.remove();
+            if (typeof opts.onSaved === "function") {
+              try { await opts.onSaved(codeVal, res); } catch (_) {}
+            }
+            if (typeof onComplete === "function") onComplete();
+          } else {
+            sAlert(res.error || "Could not save code.", "Error", "ℹ️");
+            submitBtn.textContent = existingCode ? "Update Code" : "Submit Code";
+            submitBtn.disabled = false;
+          }
+        } catch (e) {
+          sAlert("Network error.", "Error", "ℹ️");
+          submitBtn.textContent = existingCode ? "Update Code" : "Submit Code";
+          submitBtn.disabled = false;
+        }
+      };
+    }
+
+    function openFrequentMyGateModal() {
+      if (document.getElementById("freqMyGateModal")) return;
+      const prof = S.profile || {};
+      const activePass = _hasActiveFrequentMyGatePass();
+      const curCode = activePass ? String(prof.mygate_code || "").trim() : "";
+      const validFmt = prof.mygate_valid_until ? _mgFmtShortDate(prof.mygate_valid_until) : "";
+      const suggestedValidUntil = _mgAddDays(_mgTodayIST(), 30);
+      const suggestedFmt = _mgFmtShortDate(suggestedValidUntil);
+
+      let statusHtml = "";
+      if (prof.mygate_expired) {
+        statusHtml = `<div class="mg-sug-pill" style="padding:9px 12px;border-radius:10px;font-size:0.78rem;font-weight:700;margin-bottom:12px;">⚠️ Your previous Frequent Pass expired${validFmt ? " on " + validFmt : ""}. Enter a new code below to renew for 30 days.</div>`;
+      } else if (activePass) {
+        statusHtml = `<div class="mg-info-box" style="padding:10px 12px;border-radius:10px;font-size:0.8rem;margin-bottom:12px;text-align:left;">✅ <b>Active Pass:</b> <span style="font-size:0.95rem;letter-spacing:1.5px;font-weight:800;">${curCode}</span><br><span style="font-size:0.73rem;">Auto-attaches to upcoming deliveries${validFmt ? " until <b>" + validFmt + "</b>" : ""}.</span></div>`;
+      } else {
+        statusHtml = `<div class="mg-info-box" style="padding:10px 12px;border-radius:10px;font-size:0.78rem;margin-bottom:12px;text-align:left;">In MyGate → <b>Pre-Approve → Delivery → Allow Frequently</b>, set a 30-day recurring pass so deliveries don't pause at the gate!</div>`;
+      }
+
+      const overlay = document.createElement("div");
+      overlay.id = "freqMyGateModal";
+      overlay.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:60000;display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto;";
+      overlay.innerHTML =
+        '<div class="mg-card" style="border-radius:20px;max-width:390px;width:100%;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,0.3);animation:fadeIn 0.2s ease;">' +
+          '<div style="padding:16px 18px 8px;text-align:center;position:relative;">' +
+            '<button id="btnCloseFreqMg" class="mg-btn-close" type="button" style="position:absolute;top:12px;right:12px;border:none;width:30px;height:30px;border-radius:50%;font-size:1rem;font-weight:700;cursor:pointer;">✕</button>' +
+            '<div style="font-size:1.8rem;">🏢</div>' +
+            '<div class="mg-title" style="font-size:1.1rem;font-weight:800;">MyGate Frequent Pass</div>' +
+            '<div class="mg-sub" style="font-size:0.74rem;">Auto-attached for 30 days (until ' + suggestedFmt + ')</div>' +
+          '</div>' +
+          '<div style="padding:6px 18px 14px;text-align:center;">' +
+            statusHtml +
+            '<div style="margin:6px 0 10px;display:flex;gap:6px;justify-content:center;">' +
+              [1,2,3,4,5,6].map(n => `<input type="text" id="fmg${n}" class="mg-otp-input" maxlength="1" value="${curCode ? curCode[n-1] : ""}" style="width:40px;height:44px;text-align:center;font-size:1.2rem;font-weight:800;border-radius:8px;" pattern="[0-9]*" inputmode="numeric">`).join("") +
+            '</div>' +
+          '</div>' +
+          '<div class="mg-footer" style="padding:10px 18px 14px;display:flex;flex-direction:column;gap:6px;">' +
+            '<button id="btnSaveFreqMg" type="button" style="width:100%;padding:11px;border:none;border-radius:10px;background:linear-gradient(135deg,#0284c7,#0369a1);color:#fff;font-size:0.92rem;font-weight:700;cursor:pointer;">' + (activePass ? "Update Frequent Pass" : "Save 30-Day Frequent Pass") + '</button>' +
+            ((activePass || prof.mygate_expired) ? '<button id="btnClearFreqMg" class="mg-btn-clear" type="button" style="width:100%;padding:8px;border-radius:8px;font-size:0.82rem;font-weight:700;cursor:pointer;">🗑️ Clear Saved Pass</button>' : '') +
+            '<button id="btnCancelFreqMg" class="mg-btn-skip" type="button" style="width:100%;padding:8px;border-radius:8px;font-size:0.82rem;font-weight:600;cursor:pointer;">Close</button>' +
+          '</div>' +
+        '</div>';
+
+      document.body.appendChild(overlay);
+      const inputs = [1,2,3,4,5,6].map(n => document.getElementById("fmg" + n));
+      const saveBtn = document.getElementById("btnSaveFreqMg");
+      _wireMyGateOtpInputs(inputs, saveBtn);
+
+      const close = () => overlay.remove();
+      document.getElementById("btnCloseFreqMg").onclick = close;
+      document.getElementById("btnCancelFreqMg").onclick = close;
+      overlay.addEventListener("click", e => { if (e.target === overlay) close(); });
+
+      saveBtn.onclick = async function () {
+        const codeVal = inputs.map(i => i.value).join("");
+        if (!/^\d{6}$/.test(codeVal)) {
+          sAlert("Please enter a valid 6-digit MyGate code.", "Invalid Code", "ℹ️");
+          return;
+        }
+        saveBtn.disabled = true;
+        saveBtn.textContent = "Saving…";
+        try {
+          const reqBody = { _action: "updateMyGateCode", phone: S.phone, code: codeVal, save_frequent: true, valid_until: suggestedValidUntil };
+          if (typeof STOREFRONT !== "undefined" && STOREFRONT) reqBody.storefront = STOREFRONT;
+          const res = await fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify(reqBody) }).then(r => r.json());
+          if (res.success) {
+            if (res.mygate_pass) _syncLocalMyGateProfile(res.mygate_pass);
+            toast(`🏢 Frequent Pass saved until ${suggestedFmt}!`);
+            close();
+          } else {
+            sAlert(res.error || "Could not save pass.", "Error", "ℹ️");
+            saveBtn.disabled = false;
+            saveBtn.textContent = activePass ? "Update Frequent Pass" : "Save 30-Day Frequent Pass";
+          }
+        } catch (e) {
+          sAlert("Network error.", "Error", "ℹ️");
+          saveBtn.disabled = false;
+          saveBtn.textContent = activePass ? "Update Frequent Pass" : "Save 30-Day Frequent Pass";
+        }
+      };
+
+      const clearBtn = document.getElementById("btnClearFreqMg");
+      if (clearBtn) {
+        clearBtn.onclick = async function () {
+          clearBtn.disabled = true;
+          clearBtn.textContent = "Clearing…";
+          try {
+            const reqBody = { _action: "updateMyGateCode", phone: S.phone, clear_frequent: true };
+            if (typeof STOREFRONT !== "undefined" && STOREFRONT) reqBody.storefront = STOREFRONT;
+            const res = await fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify(reqBody) }).then(r => r.json());
+            if (res.success) {
+              _syncLocalMyGateProfile({ mygate_code: "", mygate_code_type: "", mygate_valid_until: "", mygate_expired: false });
+              toast("🗑️ Saved MyGate pass cleared.");
+              close();
+            } else {
+              sAlert(res.error || "Could not clear pass.", "Error", "ℹ️");
+              clearBtn.disabled = false;
+              clearBtn.textContent = "🗑️ Clear Saved Pass";
+            }
+          } catch (e) {
+            sAlert("Network error.", "Error", "ℹ️");
+            clearBtn.disabled = false;
+            clearBtn.textContent = "🗑️ Clear Saved Pass";
+          }
+        };
+      }
+    }
+
+    function openManageOrderMyGateModal(rowId, date, meal, isBulk, existingCode) {
+      const cached = (typeof orderDataCache !== "undefined" && orderDataCache[rowId]) ? orderDataCache[rowId] : null;
+      const rowIds = (cached && Array.isArray(cached.all_row_ids) && cached.all_row_ids.length) ? cached.all_row_ids : [rowId];
+      showMyGateModal(null, rowId, {
+        forceOpen: true,
+        rowIds: rowIds,
+        isBulk: !!isBulk,
+        dates: [date],
+        mealLabel: meal,
+        existingCode: existingCode || "",
+        onSaved: () => { if (typeof loadExistingOrders === "function" && S.phone) return loadExistingOrders(S.phone); }
+      });
     }
 
     // Blocking verification modal that LIVE-POLLS for the order and auto-resolves.
@@ -12409,7 +13083,7 @@
       document.getElementById("orderVerifyBtn").addEventListener("click", function(){
         stopped = true;
         overlay.remove();
-        showManageOrders();
+        showMyGateModal(showManageOrders, S.lastOrderId || "");
       });
 
       // What to look for: explicit cart (recovery) or what we just placed (confirm).
@@ -12421,7 +13095,7 @@
       }
       const knownIds = (recoveryMode && preSubmitRowIds) ? preSubmitRowIds : new Set();
 
-      function showConfirmedInPlace() {
+      function showConfirmedInPlace(order_id) {
         const icon = document.getElementById("ovmIcon");
         const title = document.getElementById("ovmTitle");
         const body = document.getElementById("ovmBody");
@@ -12433,7 +13107,7 @@
         if (body)  { body.style.background = "#f0fdf4"; body.style.borderColor = "#bbf7d0"; body.style.color = "#166534"; body.style.textAlign = "center";
           body.innerHTML = 'We found your order in your list — you\'re all set. 🎉<br><span style="font-size:0.78rem;color:#4d7c0f;">Your meal is confirmed.</span>'; }
         if (btn) { btn.textContent = "✓ Great"; btn.style.background = "linear-gradient(135deg,#16a34a,#15803d)";
-          btn.onclick = function(){ stopped = true; overlay.remove(); }; }
+          btn.onclick = function(){ stopped = true; overlay.remove(); showMyGateModal(showManageOrders, order_id || S.lastOrderId || ""); }; }
       }
 
       function showManualFallback() {
@@ -12477,7 +13151,7 @@
                   S.isPlaced = true;
                   showSuccess(match.rowId, true); // success screen, no second modal
                 } else {
-                  showConfirmedInPlace();
+                  showConfirmedInPlace(match.rowId);
                 }
                 return;
               }
@@ -12795,6 +13469,7 @@
       }
       const vEl = document.getElementById("profileDrawerVersion");
       if (vEl) vEl.textContent = (typeof APP_VERSION === "string" ? APP_VERSION : "v—");
+      try { if (typeof _refreshProfileDrawerMyGate === "function") _refreshProfileDrawerMyGate(); } catch (_) {}
     }
     // ── App-version check (drawer) ───────────────────────────────
     // Compares the running APP_VERSION against the freshly-fetched deployed
@@ -13645,9 +14320,12 @@
         
         S.existingOrders = data.orders || [];
         S.pastOrders = data.past_orders || [];
-        // Compact full-depth history (45 rows ≈ 15 days) for the streak engine —
+        // compact full-depth history (45 rows ≈ 15 days) for the streak engine —
         // past_orders' 10-row UI cap is too short for 3-meal/day customers.
         S.streakRows = data.streak_rows || [];
+        if (data.mygate_pass && typeof _syncLocalMyGateProfile === "function") {
+          _syncLocalMyGateProfile(data.mygate_pass);
+        }
         S.loyaltyInfo = calculateLoyaltyStreak(S.pastOrders);
         refreshStreakUI(); // Live refresh once data arrives
 
@@ -13743,6 +14421,7 @@
               groups[key].totalSum += Number(o.total) || 0;
               if (o.enRouteAt && !groups[key].enRouteAt) groups[key].enRouteAt = o.enRouteAt;
               if (o.deliveredAt && !groups[key].deliveredAt) groups[key].deliveredAt = o.deliveredAt;
+              if (o.mygate_code && !groups[key].mygate_code) groups[key].mygate_code = o.mygate_code;
             }
           });
           return Object.values(groups);
@@ -13868,6 +14547,25 @@
               ? `<input type="checkbox" disabled style="opacity:0.5; cursor:not-allowed; width:18px; height:18px; flex-shrink:0; accent-color:#e65100;" title="Cutoff crossed">`
               : `<input type="checkbox" class="bulk-cancel-cb" value="${o.rowId}" data-date="${o.date}" data-meal="${o.meal}" onchange="updateBulkCancelBtn()" style="cursor:pointer; width:18px; height:18px; flex-shrink:0; accent-color:#e65100;">`;
 
+            // Point 3: Compact Pre-Approve Code chip on eligible upcoming delivery cards
+            const rowArea = String(o.area || S.profile?.area || "").trim();
+            const rowSoc  = String(o.society || S.profile?.society || "").trim();
+            const rowLm   = String(o.landmark || S.profile?.landmark || "").trim();
+            const rowMgOk = (typeof isMyGateEligibleAddress === "function") && isMyGateEligibleAddress(rowSoc, rowArea, rowLm);
+            let myGateChipHtml = "";
+            if (rowMgOk && !o.deliveredAt) {
+              const rowCode = String(o.mygate_code || "").trim();
+              const hasActiveFreq = (typeof _hasActiveFrequentMyGatePass === "function") && _hasActiveFrequentMyGatePass([o.date]);
+              const effCode = rowCode || (hasActiveFreq ? String(S.profile?.mygate_code || "").trim() : "");
+              const isExpPass = !effCode && !!(S.profile && S.profile.mygate_expired);
+              const safeCodeArg = effCode.replace(/'/g, "");
+              const chipCls = effCode ? "omr-mygate-chip has-code" : (isExpPass ? "omr-mygate-chip expired" : "omr-mygate-chip");
+              const chipLbl = effCode
+                ? `🏢 MyGate: ${effCode} ✏️`
+                : (isExpPass ? "🏢 Renew Pre-Approve Code" : "🏢 Pre-Approve Code");
+              myGateChipHtml = `<button type="button" class="${chipCls}" onclick="openManageOrderMyGateModal('${o.rowId}','${o.date}','${o.meal}',${!!o.is_bulk},'${safeCodeArg}')" title="Add or update MyGate 6-digit pre-approval code">${chipLbl}</button>`;
+            }
+
             return `<div class="order-manage-row">
           <div class="omr-top">
             <div style="display:flex; align-items:center; gap:12px; flex:1;">
@@ -13878,6 +14576,7 @@
                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                   ${trackHtml ? trackHtml : ""}
                   ${payChip}
+                  ${myGateChipHtml}
                 </div>
               </div>
             </div>

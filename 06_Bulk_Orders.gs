@@ -666,7 +666,7 @@ function submitBulkOrder(body) {
   // Write rows (routed tab: LS storefront → LS_Orders, else SK_Orders)
   const ordersWs = _lsOrdersWs(ss, _sfBulk);
   const hIdx = headerIndex(ordersWs);
-  ["Small_Order_Fee", "Inflation_Surcharge", "Loyalty_Discount", "Gateway_Order_ID", "Batch_ID", "Bulk_Clawback", "Wallet_Credit", "Bulk_Plan", "Bulk_Postponed", "Delivered"].forEach(function (col) {
+  ["Small_Order_Fee", "Inflation_Surcharge", "Loyalty_Discount", "Gateway_Order_ID", "Batch_ID", "Bulk_Clawback", "Wallet_Credit", "Bulk_Plan", "Bulk_Postponed", "MyGate_Code", "Delivered"].forEach(function (col) {
     if (!hIdx[col]) { ordersWs.getRange(1, ordersWs.getLastColumn() + 1).setValue(col); hIdx[col] = ordersWs.getLastColumn(); }
   });
 
@@ -696,11 +696,25 @@ function submitBulkOrder(body) {
   const wing    = isPickup ? "" : String(profile.wing    || (cRow && cRow.Wing)    || "");
   const flat    = isPickup ? "" : String(profile.flat    || (cRow && cRow.Flat)    || "");
   const floor   = isPickup ? "" : String(profile.floor   || (cRow && cRow.Floor)   || "");
-  const society = isPickup ? "" : String(profile.society || (cRow && cRow.Society) || "");
+  const society = isPickup ? "" : String(profile.society || (cRow && cRow.Society) || (_sfBulk === "LS" && typeof LS_SOCIETY_NAME !== "undefined" ? LS_SOCIETY_NAME : ""));
   const mapsLink = isPickup ? "" : String(profile.maps || (cRow && cRow.Maps_Link) || "");
   const landmark = isPickup ? "" : String(profile.landmark || (cRow && cRow.Landmark) || "");
   const _custAddrLine = [wing && ("Wing " + wing), flat && ("Flat " + flat), floor && (floor + " Floor"), society].filter(Boolean).join(", ");
   const fullAddr = isPickup ? _lsPickupLabel(_sfBulk) : [_custAddrLine, area].filter(Boolean).join(", ");
+
+  // Auto-attach active Frequent MyGate Pass from storefront customer row (when eligible & non-expired)
+  const _explicitBulkMg = String(body.mygate_code || "").trim();
+  const _isBulkPorter = /porter/i.test(area);
+  const _isBulkMgEligible = !isPickup && !_isBulkPorter && (typeof _isMyGateEligibleAddressBackend === "function" ? _isMyGateEligibleAddressBackend(society, area, landmark) : false);
+  let _custRowForBulkMg = cRow;
+  if (_sfBulk === "LS" && typeof _customersTabFor === "function") {
+    try {
+      _custRowForBulkMg = getAllRows(_customersTabFor(ss, "LS")).find(function (x) { return _normalizePhone(x.Phone) === phone; }) || null;
+    } catch (_) {}
+  }
+  const _custBulkMgPass = (_isBulkMgEligible && _custRowForBulkMg && typeof _getActiveCustomerMyGatePass === "function")
+    ? _getActiveCustomerMyGatePass(_custRowForBulkMg)
+    : null;
 
   // IDEMPOTENT: which (date|meal) rows already exist for this gateway id? A retry (finalize
   // re-fire / reconciler) must COMPLETE a partially-written batch, never double-write it.
@@ -793,6 +807,11 @@ function submitBulkOrder(body) {
     set("Batch_ID", batchId);
     set("Bulk_Clawback", r.bulkDisc); // per-row bulk discount = the clawback-able amount
     set("Bulk_Plan", plan);           // week/15day/month — drives postpone cap + info modal
+    let _rowBulkMg = _explicitBulkMg;
+    if (!_rowBulkMg && _custBulkMgPass && _custBulkMgPass.active && (!_custBulkMgPass.validUntil || String(r.date) <= _custBulkMgPass.validUntil)) {
+      _rowBulkMg = _custBulkMgPass.code;
+    }
+    if (_rowBulkMg) set("MyGate_Code", _rowBulkMg);
     ordersWs.appendRow(row);
     toVerify.push({ sid: sid, row: row });
     written.push({ sid: sid, date: r.date, meal: r.meal, net: r.net });

@@ -7,7 +7,7 @@
        silently hard-refreshes if they differ — closes the "user is
        running yesterday's cached HTML" gap. -->
   <!-- Read claude.md and bump version number for pages with changes -->
-  <meta name="app-version" content="v26.11.30.01">
+  <meta name="app-version" content="v26.12.08.03">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Svaadh Delivery</title>
@@ -186,7 +186,7 @@
     </div>
     <div class="login-err" id="dErr"></div>
     <div style="margin-top:16px;text-align:center;">
-      <span id="loginVerBadge" style="font-size:0.75rem; color:#64748b; font-weight:700; background:#f1f5f9; padding:3px 10px; border-radius:12px; border:1px solid #cbd5e1; display:inline-block; letter-spacing:0.5px;">v26.11.30.01</span>
+      <span id="loginVerBadge" style="font-size:0.75rem; color:#64748b; font-weight:700; background:#f1f5f9; padding:3px 10px; border-radius:12px; border:1px solid #cbd5e1; display:inline-block; letter-spacing:0.5px;">v26.12.08.03</span>
     </div>
   </div>
 </div>
@@ -277,7 +277,7 @@
 // compare its meta-version to this constant. If they differ, the
 // driver is running cached/stale HTML — silently hard-reload so the
 // newest build always wins.
-const DRIVER_VERSION  = "v26.11.30.01";
+const DRIVER_VERSION  = "v26.12.08.03";
 (async function _driverVersionCheck() {
   try {
     const loginBadge = document.getElementById("loginVerBadge");
@@ -950,6 +950,26 @@ function renderMealPanel(orders, meal) {
   return searchBar + routeBar + orders.map((o, i) => renderCard(o, i, meal)).join("");
 }
 
+// Synced MyGate eligibility detector for driver card reminders
+const DRIVER_NO_MYGATE_EXCLUSIONS_RE = /\b(pg|p\.g|paying\s*guest|boys\s*pg|girls\s*pg|hostel|coliving|co-living|zolo|stanza|boston\s*living|youthville|flock|cybercity|cyber\s*city|gandharv|gandharva|marvel\s*fuego|fuego|destination\s*cent(?:re|er)|\bdc\b|mega\s*cent(?:re|er)|city\s*cent(?:re|er)|metapercept|office|corporate|tech\s*park|it\s*park|\bsez\b|workplace|desk|reception|cabin|hospital|clinic|momstory|sahyadri|noble\s*hospital|\bbank\b|shop|store|showroom|commercial|pickup|self\s*pickup|porter|independent|bungalow|chawl|commerzone|world\s*trade|business\s*(?:park|hub|bay|center|centre)|coworking|co-working|wework|awfis|regus|seasons\s*mall|amanora\s*mall)\b/i;
+const DRIVER_CYBERCITY_TOWER_RE = /\b(?:cybercity|cyber\s*city\s*)?tower\s*(?:[1-9]|1[0-2])\b/i;
+const DRIVER_MYGATE_SOCIETIES_RE = /\b(?:amanora|future\s*towers?|adreno|gold\s*towers?|metro\s*towers?|desire\s*towers?|gateway\s*towers?|neo\s*towers?|elevate(?:\s*towers?)?|sweet\s*water|trendy\s*towers?|aspire\s*towers?|vrindavan(?:\s*heights)?|elmwood|arbano|jasminium|cosmos|cosmo|laburnum(?:\s*park)?|labrunum|heliconia(?:\s*[12])?|sylvania|trillium|roystonea|royalstonea|zinnia|grevillea|iris|daffodils|erica|mulberry(?:\s*gardens?)?|acacia(?:\s*gardens?)?|royal\s*palms|nectar\s*field|nectarfield|ganga\s*serio|liviano|serio|forest\s*county|gera\s*(?:greensville|song\s*of\s*joy|emerald|park\s*view)|panchshil(?:\s*towers?)?|yoo\s*(?:villas|pune)|zen\s*estate|riverdale|eisha\s*(?:bella|zenith|lorelei|empire)?|vtp\s*(?:altair|pegasus|velvet|blue\s*waters?|leonara|euphoria)?|godrej\s*(?:infinity|rejuve|greens|elements|nurture)?|kumar\s*(?:prospera|paradise|pebble(?:\s*park)?|picasso|sienna|magna|city)|pebble\s*park|konark\s*(?:icon|vista|campus|pooram)|47\s*east|amar\s*ornate|laxmi\s*vihar|shree\s*laxmi|shri\s*laxmi|marvel\s*(?:diva|bounty|isolde|zephyr|cerise|arista)|ganga\s*(?:village|florentina|aurum|nebula|savera|skies)|aurum\s*park|bimbisara|green\s*city|greencity|ravima\s*newton|newton\s*homes|mantra(?:\s*(?:insignia|mesmer|meraki|29\s*gold))?|joyville|shapoorji(?:\s*pallonji)?|kolte\s*patil|rohan\s*(?:mithila|abhilasha|ananta|nidhi|lehza)?|bramha(?:\s*corp|\s*suncity)?|bramhacorp|palm\s*grove|sankalp|mont\s*vert|tinsel\s*town|pristine\s*(?:prolife|equinox|greens?)?|goel\s*ganga|solaris|venkatesh\s*graffiti|suyog\s*(?:nisarg|navkar|leela)?)\b/i;
+const DRIVER_GENERIC_RESIDENTIAL_RE = /\b(society|soc\.?|towers?|heights|enclave|apartments?|apts?|residency|residences?|vihar|gardens?|greens?|meadows?|palms?|crest|crown|avenue|county|estate|chs|coop|co-op)\b/i;
+
+function _isDriverOrderMyGateEligible(society, area, landmark) {
+  const soc = String(society || "").trim();
+  const ar  = String(area || "").trim();
+  const lm  = String(landmark || "").trim();
+  if (!soc) return false;
+  const combined = `${soc} ${ar} ${lm}`.toLowerCase();
+  if (ar.toLowerCase() === "self pickup" || ar.toLowerCase() === "porter" || combined.includes("self pickup")) return false;
+  if (DRIVER_NO_MYGATE_EXCLUSIONS_RE.test(combined)) return false;
+  if (!combined.includes("amanora") && DRIVER_CYBERCITY_TOWER_RE.test(combined)) return false;
+  if (DRIVER_MYGATE_SOCIETIES_RE.test(combined)) return true;
+  if (DRIVER_GENERIC_RESIDENTIAL_RE.test(soc)) return true;
+  return false;
+}
+
 function renderCard(o, i, meal) {
   const hasMap      = o.maps && o.maps.startsWith("http");
   const hasPhone    = o.phone && o.phone.length >= 10;
@@ -962,6 +982,7 @@ function renderCard(o, i, meal) {
   // ── DYNAMIC ADDRESS OVERRIDE ──
   // Never let saved customer profile address overwrite temporary Porter or Self Pickup overrides
   let displayArea = o.area || "";
+  let displaySociety = o.society || "";
   let displayAddr = o.address || "";
   let displayLandmark = o.landmark || "";
   
@@ -977,6 +998,7 @@ function renderCard(o, i, meal) {
           // If profile says porter, ensure it shows as porter
         } else {
           // Use profile address components if it's a specific delivery location
+          displaySociety = mData.society || o.society || "";
           if (mData.full_address || mData.fullAddress) {
             displayAddr = mData.full_address || mData.fullAddress;
           } else {
@@ -1024,6 +1046,11 @@ function renderCard(o, i, meal) {
     : encodeURIComponent(`✅ Hi ${o.name}! Your ${meal} has been delivered. 🙏 If you don't see it at your door, please check the bag kept outside — that's where we place it. 🛍️ (Keeping a bag out helps us deliver everyone's meals faster!) Thank you!`);
   const waNum  = hasPhone ? "91" + o.phone.replace(/\D/g,"").slice(-10) : "";
 
+  const isMgEligible = !isDelivered && !isPickup && !isPorter && hasPhone &&
+    _isDriverOrderMyGateEligible(displaySociety, displayArea, displayLandmark);
+  const custFirstName = String(o.name || "there").replace(/^\[(?:LS|IA)\]\s*/i, "").trim().split(/\s+/)[0] || "there";
+  const mgRemindWaText = encodeURIComponent(`Hi ${custFirstName}, starting out for your ${meal} delivery (ETA ~15–20 mins). Please tap Pre-Approve in MyGate if needed so I can deliver smoothly without gate delay! 🙏`);
+
   // Build search string: name + area + porter/pickup keywords (for instant filtering)
   const searchStr = [String(o.name||""), displayArea, String(o.society||""), isPorter ? "porter courier" : "", isPickup ? "self pickup" : ""].join(" ").toLowerCase().replace(/"/g,'&quot;');
 
@@ -1054,7 +1081,10 @@ function renderCard(o, i, meal) {
     ${enkinBadge}
     ${o.myGateCode ? `<div style="background:#fff3e0;border:1px solid #ffcc80;border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:0.85rem;color:#e65100;font-weight:700;display:flex;align-items:center;">
          🏢 MyGate Code: <span style="font-size:1.1rem;letter-spacing:1px;background:#ffe0b2;padding:2px 6px;border-radius:4px;margin-left:8px;">${o.myGateCode}</span>
-       </div>` : ""}
+       </div>` : (isMgEligible ? `<a href="https://wa.me/${waNum}?text=${mgRemindWaText}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f0f9ff;border:1.5px dashed #0284c7;border-radius:10px;padding:8px 12px;margin-bottom:10px;text-decoration:none;color:#0369a1;font-size:0.8rem;font-weight:700;">
+         <span>🏢 No MyGate code on file</span>
+         <span style="background:#0284c7;color:#fff;padding:4px 9px;border-radius:7px;font-size:0.74rem;white-space:nowrap;">📲 Ask Pre-Approve</span>
+       </a>` : "")}
     <div class="address-box" style="${isPorter ? 'background:#fff8e6;border:1.5px solid #fde68a;padding:12px;border-radius:10px;' : (isPickup ? 'background:#fef2f2;border:1.5px solid #fecaca;padding:12px;border-radius:10px;' : '')}">
       ${isPorter ? `
         <div style="color:#b45309; font-size:1.1rem; font-weight:800; display:flex; align-items:center; gap:6px; margin-bottom:4px;">

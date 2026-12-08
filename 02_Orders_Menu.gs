@@ -98,6 +98,7 @@ function getCustomer(phone, storefront) {
     return { found: true, hasPin: true };
   }
   
+  const mgPass = (typeof _buildMyGatePassProfilePayload === "function") ? _buildMyGatePassProfilePayload(r) : {};
   return {
     found: true,
     hasPin: false,
@@ -121,7 +122,11 @@ function getCustomer(phone, storefront) {
     feeExempt:          (r.Fee_Exempt === "Yes" || r.Fee_Exempt === true),
       isFnF:              (r.Friends_Family === "Yes" || r.Friends_Family === true),
     onAccount:          String(r.On_Account || "").trim().toLowerCase() === "yes" ? "Yes" : "No",
-    billingCycle:       r.Billing_Cycle || "Daily"
+    billingCycle:       r.Billing_Cycle || "Daily",
+    mygate_code:        mgPass.mygate_code || "",
+    mygate_code_type:   mgPass.mygate_code_type || "",
+    mygate_valid_until: mgPass.mygate_valid_until || "",
+    mygate_expired:     !!mgPass.mygate_expired
   };
 }
 
@@ -225,6 +230,7 @@ function verifyLogin(phone, pin, storefront) {
     } catch (_) {}
   }
 
+  const mgPassLogin = (typeof _buildMyGatePassProfilePayload === "function") ? _buildMyGatePassProfilePayload(r) : {};
   return {
     success: true,
     // Login notices are Hadapsar delivery-stop messages — not applicable to LS.
@@ -253,7 +259,11 @@ function verifyLogin(phone, pin, storefront) {
       billingCycle:       r.Billing_Cycle || "Daily",
       pending_amount:     pendingAmount,
       last_order_at:      lastOrderStr,
-      ordered_last_30_days: orderedLast30Days
+      ordered_last_30_days: orderedLast30Days,
+      mygate_code:        mgPassLogin.mygate_code || "",
+      mygate_code_type:   mgPassLogin.mygate_code_type || "",
+      mygate_valid_until: mgPassLogin.mygate_valid_until || "",
+      mygate_expired:     !!mgPassLogin.mygate_expired
     }
   };
 }
@@ -2790,6 +2800,7 @@ function _submitOrderInternal(body) {
   const cRows  = getAllRows(custWs);
   const phoneStr = _normalizePhone(profile.phone);
   const cRowIdx = cRows.findIndex(r => _normalizePhone(r.Phone) === phoneStr);
+  const _custRowForMg = (cRowIdx !== -1) ? cRows[cRowIdx] : null;
   let promoCount = null;
   if (cRowIdx !== -1) {
     const rawVal = cRows[cRowIdx].Review_Promo_Count;
@@ -3593,7 +3604,14 @@ function _submitOrderInternal(body) {
       set("Inflation_Surcharge", inflationSurcharge);
       set("Loyalty_Discount",    is6thDay ? "Yes" : "No");
       set("Gateway_Order_ID",    String(body.gateway_order_id || "")); // same id on each meal row of a gateway payment
-      set("MyGate_Code",         String(body.mygate_code || meal.mygate_code || ""));
+      const _explicitMgCode = String(body.mygate_code || meal.mygate_code || "").trim();
+      const _isEligibleMgRow = !isPickup && !isPorter && (typeof _isMyGateEligibleAddressBackend === "function" ? _isMyGateEligibleAddressBackend(society, area, landmark) : false);
+      let _rowMgCode = _explicitMgCode;
+      if (!_rowMgCode && _isEligibleMgRow && _custRowForMg && typeof _getActiveCustomerMyGatePass === "function") {
+        const _custMgPass = _getActiveCustomerMyGatePass(_custRowForMg, _normDate(orderDate));
+        if (_custMgPass.active) _rowMgCode = _custMgPass.code;
+      }
+      set("MyGate_Code",         _rowMgCode);
       set("Delivery_Charge",     delCharge);
       set("Discount_Amount",     discAmt);
       if (hIdx["Review_Discount"]) {
@@ -4446,6 +4464,12 @@ function getCustomerOrders(phone, storefront) {
   // SEPARATE BASES: a customer sees the orders of the storefront they're on.
   const rows = (typeof _lsOrdersWs === "function") ? getAllRows(_lsOrdersWs(ss, storefront)) : getAllRows(getOrCreateTab(ss, TAB_ORDERS, ORDERS_HEADERS));
   const today = Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyy-MM-dd");
+  let custRowForMg = null;
+  try {
+    const custWsMg = (typeof _customersTabFor === "function") ? _customersTabFor(ss, storefront) : getOrCreateTab(ss, TAB_CUSTOMERS, CUSTOMERS_HEADERS);
+    const normPhMg = _normalizePhone(phone);
+    custRowForMg = getAllRows(custWsMg).find(x => _normalizePhone(x.Phone) === normPhMg) || null;
+  } catch (_) {}
 
   const fmtD = function(r) {
     return r.Order_Date instanceof Date
@@ -4487,7 +4511,11 @@ function getCustomerOrders(phone, storefront) {
         bulk_plan:          _isBulkRow ? String(r.Bulk_Plan || "").trim() : "",
         bulk_postponed:     _isBulkRow ? (typeof _isCustomerBulkPostponed === "function" ? _isCustomerBulkPostponed(r.Bulk_Postponed) : !!String(r.Bulk_Postponed || "").trim()) : false,
         deliveredAt:        _delIso(r),
-        enRouteAt:          null
+        enRouteAt:          null,
+        mygate_code:        String(r.MyGate_Code || "").trim(),
+        society:            String(r.Society || "").trim(),
+        area:               String(r.Area || "").trim(),
+        landmark:           String(r.Landmark || "").trim()
       };
     });
 
@@ -4558,6 +4586,10 @@ function getCustomerOrders(phone, storefront) {
   const min30Str = Utilities.formatDate(min30Date, "Asia/Kolkata", "yyyy-MM-dd");
   const orderedLast30Days = allFiltered.some(r => fmtD(r) >= min30Str);
 
+  const mgPassSummary = custRowForMg
+    ? _buildMyGatePassProfilePayload(custRowForMg)
+    : { mygate_code: "", mygate_code_type: "", mygate_valid_until: "", mygate_expired: false };
+
   return {
     orders: upcoming,
     past_orders: past,
@@ -4568,6 +4600,7 @@ function getCustomerOrders(phone, storefront) {
     // Today's effective (override-aware) cutoff hours so Manage Orders can
     // disable the Cancel button once a meal's cutoff has passed.
     today_cutoffs: _effectiveCutoffsForDate(today),
+    mygate_pass: mgPassSummary,
     month_summary: {
       month: monthName,
       total: monthTotal,
@@ -5653,103 +5686,259 @@ function stripLSPrefix(commit) {
 }
 
 
+// ── MYGATE HELPERS & PERSISTENT FREQUENT PASS ───────────────
+const MYGATE_NO_EXCLUSIONS_RE_BACKEND = /\b(pg|p\.g|paying\s*guest|boys\s*pg|girls\s*pg|hostel|coliving|co-living|zolo|stanza|boston\s*living|youthville|flock|cybercity|cyber\s*city|gandharv|gandharva|marvel\s*fuego|fuego|destination\s*cent(?:re|er)|\bdc\b|mega\s*cent(?:re|er)|city\s*cent(?:re|er)|metapercept|office|corporate|tech\s*park|it\s*park|\bsez\b|workplace|desk|reception|cabin|hospital|clinic|momstory|sahyadri|noble\s*hospital|\bbank\b|shop|store|showroom|commercial|pickup|self\s*pickup|porter|independent|bungalow|chawl|commerzone|world\s*trade|business\s*(?:park|hub|bay|center|centre)|coworking|co-working|wework|awfis|regus|seasons\s*mall|amanora\s*mall)\b/i;
+
+const MYGATE_CYBERCITY_TOWER_RE_BACKEND = /\b(?:cybercity|cyber\s*city\s*)?tower\s*(?:[1-9]|1[0-2])\b/i;
+
+const MYGATE_RESIDENTIAL_SOCIETIES_RE_BACKEND = /\b(?:amanora|future\s*towers?|adreno|gold\s*towers?|metro\s*towers?|desire\s*towers?|gateway\s*towers?|neo\s*towers?|elevate(?:\s*towers?)?|sweet\s*water|trendy\s*towers?|aspire\s*towers?|vrindavan(?:\s*heights)?|elmwood|arbano|jasminium|cosmos|cosmo|laburnum(?:\s*park)?|labrunum|heliconia(?:\s*[12])?|sylvania|trillium|roystonea|royalstonea|zinnia|grevillea|iris|daffodils|erica|mulberry(?:\s*gardens?)?|acacia(?:\s*gardens?)?|royal\s*palms|nectar\s*field|nectarfield|ganga\s*serio|liviano|serio|forest\s*county|gera\s*(?:greensville|song\s*of\s*joy|emerald|park\s*view)|panchshil(?:\s*towers?)?|yoo\s*(?:villas|pune)|zen\s*estate|riverdale|eisha\s*(?:bella|zenith|lorelei|empire)?|vtp\s*(?:altair|pegasus|velvet|blue\s*waters?|leonara|euphoria)?|godrej\s*(?:infinity|rejuve|greens|elements|nurture)?|kumar\s*(?:prospera|paradise|pebble(?:\s*park)?|picasso|sienna|magna|city)|pebble\s*park|konark\s*(?:icon|vista|campus|pooram)|47\s*east|amar\s*ornate|laxmi\s*vihar|shree\s*laxmi|shri\s*laxmi|marvel\s*(?:diva|bounty|isolde|zephyr|cerise|arista)|ganga\s*(?:village|florentina|aurum|nebula|savera|skies)|aurum\s*park|bimbisara|green\s*city|greencity|ravima\s*newton|newton\s*homes|mantra(?:\s*(?:insignia|mesmer|meraki|29\s*gold))?|joyville|shapoorji(?:\s*pallonji)?|kolte\s*patil|rohan\s*(?:mithila|abhilasha|ananta|nidhi|lehza)?|bramha(?:\s*corp|\s*suncity)?|bramhacorp|palm\s*grove|sankalp|mont\s*vert|tinsel\s*town|pristine\s*(?:prolife|equinox|greens?)?|goel\s*ganga|solaris|venkatesh\s*graffiti|suyog\s*(?:nisarg|navkar|leela)?)\b/i;
+
+const MYGATE_GENERIC_RESIDENTIAL_RE_BACKEND = /\b(society|soc\.?|towers?|heights|enclave|apartments?|apts?|residency|residences?|vihar|gardens?|greens?|meadows?|palms?|crest|crown|avenue|county|estate|chs|coop|co-op)\b/i;
+
+function _isMyGateEligibleAddressBackend(society, area, landmark) {
+  const soc = String(society || "").trim();
+  const ar  = String(area || "").trim();
+  const lm  = String(landmark || "").trim();
+  if (!soc) return false;
+  const combined = (soc + " " + ar + " " + lm).toLowerCase();
+  if (ar.toLowerCase() === "self pickup" || ar.toLowerCase() === "porter" || combined.indexOf("self pickup") !== -1) return false;
+  if (MYGATE_NO_EXCLUSIONS_RE_BACKEND.test(combined)) return false;
+  if (combined.indexOf("amanora") === -1 && MYGATE_CYBERCITY_TOWER_RE_BACKEND.test(combined)) return false;
+  if (MYGATE_RESIDENTIAL_SOCIETIES_RE_BACKEND.test(combined)) return true;
+  if (MYGATE_GENERIC_RESIDENTIAL_RE_BACKEND.test(soc)) return true;
+  return false;
+}
+
+function _normMyGateDateStr(val) {
+  if (!val) return "";
+  if (val instanceof Date) return Utilities.formatDate(val, "Asia/Kolkata", "yyyy-MM-dd");
+  const s = String(val).trim().slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : "";
+}
+
+function _addDaysIST(baseDateStr, days) {
+  const b = /^\d{4}-\d{2}-\d{2}$/.test(String(baseDateStr || ""))
+    ? String(baseDateStr)
+    : Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyy-MM-dd");
+  const parts = b.split("-");
+  const utc = Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]) + (Number(days) || 0));
+  return Utilities.formatDate(new Date(utc), "UTC", "yyyy-MM-dd");
+}
+
+function _getActiveCustomerMyGatePass(custRow, checkDateStr) {
+  if (!custRow) return { code: "", type: "", validUntil: "", active: false, expired: false };
+  const todayIST = Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyy-MM-dd");
+  const targetDate = _normMyGateDateStr(checkDateStr) || todayIST;
+  const rawCode = String(_get(custRow, "MyGate_Code") || "").trim();
+  const rawType = String(_get(custRow, "MyGate_Code_Type") || "").trim().toLowerCase();
+  const validUntil = _normMyGateDateStr(_get(custRow, "MyGate_Valid_Until"));
+  if (!rawCode) return { code: "", type: "", validUntil: validUntil, active: false, expired: false };
+  const passType = rawType || "frequent";
+  if (passType === "once") return { code: "", type: "once", validUntil: validUntil, active: false, expired: false };
+  if (validUntil && validUntil < todayIST) {
+    return { code: "", expiredCode: rawCode, type: passType, validUntil: validUntil, active: false, expired: true };
+  }
+  if (validUntil && targetDate > validUntil) {
+    return { code: "", type: passType, validUntil: validUntil, active: false, expired: false, expiresBeforeDate: true };
+  }
+  return { code: rawCode, type: passType, validUntil: validUntil, active: true, expired: false };
+}
+
+function _buildMyGatePassProfilePayload(custRow, checkDateStr) {
+  const p = _getActiveCustomerMyGatePass(custRow, checkDateStr);
+  return {
+    mygate_code: p.active ? p.code : "",
+    mygate_code_type: p.type || "",
+    mygate_valid_until: p.validUntil || "",
+    mygate_expired: !!p.expired
+  };
+}
+
+function _ensureCustomerMyGateCols(ws) {
+  if (!ws) return {};
+  const lastCol = Math.max(1, ws.getLastColumn());
+  const hdrs = ws.getRange(1, 1, 1, lastCol).getValues()[0].map(function (h) { return String(h || "").trim(); });
+  ["MyGate_Code", "MyGate_Code_Type", "MyGate_Valid_Until"].forEach(function (colName) {
+    if (hdrs.indexOf(colName) === -1) {
+      const nextCol = ws.getLastColumn() + 1;
+      ws.getRange(1, nextCol).setValue(colName).setFontWeight("bold");
+      hdrs.push(colName);
+    }
+  });
+  return headerIndex(ws);
+}
+
 // ── UPDATE MYGATE CODE ───────────────────────────────────────
 function updateMyGateCode(body) {
+  body = body || {};
   var phone = body.phone;
+  var clearFrequent = (body.clear_frequent === true || String(body.clear_frequent) === "true");
+  var saveFrequent = (body.save_frequent === true || String(body.save_frequent) === "true");
   var code = String(body.code || "").trim();
   var order_id = String(body.order_id || "").trim();
-  if (!phone) return { success: false, error: 'Missing Phone.' };
-  if (!code) return { success: false, error: 'Missing Code.' };
-  
+  var rowIdsParam = Array.isArray(body.row_ids)
+    ? body.row_ids.map(function (x) { return String(x || "").trim(); }).filter(Boolean)
+    : (typeof body.row_ids === "string" && body.row_ids.trim()
+        ? body.row_ids.split(",").map(function (x) { return x.trim(); }).filter(Boolean)
+        : []);
+  if (!phone) return { success: false, error: "Missing Phone." };
+  if (!clearFrequent && !code) return { success: false, error: "Missing Code." };
+  if (!clearFrequent && !/^\d{6}$/.test(code)) return { success: false, error: "Please enter a valid 6-digit code." };
+
   var ss = getSpreadsheet();
   var pStr = _normalizePhone(phone);
-  
-  // Target SK_Orders (or LS_Orders if storefront is LS)
-  var ordWs = (typeof _lsOrdersWs === 'function') ? _lsOrdersWs(ss, body.storefront) : getOrCreateTab(ss, TAB_ORDERS, ORDERS_HEADERS);
-  
-  // Ensure MyGate_Code header exists in row 1
-  var oHeaders = ordWs.getRange(1, 1, 1, Math.max(1, ordWs.getLastColumn())).getValues()[0];
-  var mgColIdx = oHeaders.indexOf('MyGate_Code');
-  if (mgColIdx === -1) {
-    mgColIdx = oHeaders.length;
-    ordWs.getRange(1, mgColIdx + 1).setValue('MyGate_Code');
-  }
-  
-  var ordRows = getAllRows(ordWs);
-  if (!ordRows || !ordRows.length) return { success: false, error: 'No orders found in sheet.' };
-  
-  var matchedRows = [];
-  var matchedSubmittedAt = null;
-  
-  // 1. Match by order_id (can match Submission_ID, Gateway_Order_ID, or Batch_ID)
-  if (order_id) {
-    for (var j = 0; j < ordRows.length; j++) {
-      var r = ordRows[j];
-      var sId = String(r.Submission_ID || "").trim();
-      var gwId = String(r.Gateway_Order_ID || "").trim();
-      var bId = String(r.Batch_ID || "").trim();
-      
-      if (sId === order_id || gwId === order_id || bId === order_id) {
-        matchedRows.push(r);
-        if (!matchedSubmittedAt && r.Submitted_At) {
-          matchedSubmittedAt = r.Submitted_At;
-        }
+  var todayIST = Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyy-MM-dd");
+
+  // Compute Frequent Pass validity (default +30 days from today IST, or longer if explicit valid_until requested e.g. 1-month bulk batch)
+  var defaultValidUntil = _addDaysIST(todayIST, 30);
+  var reqValidUntil = _normMyGateDateStr(body.valid_until);
+  var validUntilStr = (reqValidUntil && reqValidUntil >= todayIST) ? reqValidUntil : defaultValidUntil;
+
+  // ── 1. Persist or Clear Frequent Pass on SK_Customers / LS_Customers ──────
+  var custPassPayload = {
+    mygate_code: "",
+    mygate_code_type: "",
+    mygate_valid_until: "",
+    mygate_expired: false
+  };
+  var custUpdated = false;
+  var custWs = (typeof _customersTabFor === "function") ? _customersTabFor(ss, body.storefront) : getOrCreateTab(ss, TAB_CUSTOMERS, CUSTOMERS_HEADERS);
+  if (custWs && (saveFrequent || clearFrequent)) {
+    var cIdx = _ensureCustomerMyGateCols(custWs);
+    var cRows = getAllRows(custWs);
+    var cRow = cRows.find(function (x) { return _normalizePhone(x.Phone) === pStr; });
+    if (cRow) {
+      if (clearFrequent) {
+        if (cIdx["MyGate_Code"]) custWs.getRange(cRow._row, cIdx["MyGate_Code"]).setValue("");
+        if (cIdx["MyGate_Code_Type"]) custWs.getRange(cRow._row, cIdx["MyGate_Code_Type"]).setValue("");
+        if (cIdx["MyGate_Valid_Until"]) custWs.getRange(cRow._row, cIdx["MyGate_Valid_Until"]).setValue("");
+        custUpdated = true;
+      } else if (saveFrequent) {
+        if (cIdx["MyGate_Code"]) custWs.getRange(cRow._row, cIdx["MyGate_Code"]).setNumberFormat("@").setValue(code);
+        if (cIdx["MyGate_Code_Type"]) custWs.getRange(cRow._row, cIdx["MyGate_Code_Type"]).setValue("frequent");
+        if (cIdx["MyGate_Valid_Until"]) custWs.getRange(cRow._row, cIdx["MyGate_Valid_Until"]).setNumberFormat("@").setValue(validUntilStr);
+        custUpdated = true;
+        custPassPayload = {
+          mygate_code: code,
+          mygate_code_type: "frequent",
+          mygate_valid_until: validUntilStr,
+          mygate_expired: false
+        };
       }
     }
   }
-  
-  // 2. Multi-meal/multi-day checkout expansion:
-  // If matched by order_id, also match any other row from the same customer submitted in the same checkout batch (within 2 mins)
-  if (matchedSubmittedAt) {
-    var matchTime = new Date(matchedSubmittedAt).getTime();
-    for (var j = 0; j < ordRows.length; j++) {
-      var r = ordRows[j];
-      if (_normalizePhone(r.Phone) === pStr && r.Submitted_At) {
-        var rowTime = new Date(r.Submitted_At).getTime();
-        if (Math.abs(rowTime - matchTime) <= 120000) { // within 2 mins
-          if (!matchedRows.some(function(m) { return m._row === r._row; })) {
+
+  if (clearFrequent) {
+    SpreadsheetApp.flush();
+    return { success: true, cleared: true, updated_count: 0, customer_updated: custUpdated, mygate_pass: custPassPayload };
+  }
+
+  // ── 2. Update SK_Orders / LS_Orders ────────────────────────────────────────
+  var ordWs = (typeof _lsOrdersWs === "function") ? _lsOrdersWs(ss, body.storefront) : getOrCreateTab(ss, TAB_ORDERS, ORDERS_HEADERS);
+  var oHeaders = ordWs.getRange(1, 1, 1, Math.max(1, ordWs.getLastColumn())).getValues()[0];
+  var mgColIdx = oHeaders.indexOf("MyGate_Code");
+  if (mgColIdx === -1) {
+    mgColIdx = oHeaders.length;
+    ordWs.getRange(1, mgColIdx + 1).setValue("MyGate_Code");
+  }
+
+  var ordRows = getAllRows(ordWs);
+  var matchedRows = [];
+  if (ordRows && ordRows.length) {
+    // A. Exact row_ids list (from Manage Orders card)
+    if (rowIdsParam.length > 0) {
+      var idSet = {};
+      rowIdsParam.forEach(function (id) { idSet[id] = true; });
+      for (var j = 0; j < ordRows.length; j++) {
+        var r = ordRows[j];
+        if (_normalizePhone(r.Phone) === pStr && idSet[String(r.Submission_ID || "").trim()]) {
+          matchedRows.push(r);
+        }
+      }
+    }
+
+    // B. Match by order_id (Submission_ID, Gateway_Order_ID, or Batch_ID) + 2-min checkout expansion
+    if (!matchedRows.length && order_id) {
+      var matchedSubmittedAt = null;
+      for (var j = 0; j < ordRows.length; j++) {
+        var r = ordRows[j];
+        var sId = String(r.Submission_ID || "").trim();
+        var gwId = String(r.Gateway_Order_ID || "").trim();
+        var bId = String(r.Batch_ID || "").trim();
+        if (sId === order_id || gwId === order_id || bId === order_id) {
+          matchedRows.push(r);
+          if (!matchedSubmittedAt && r.Submitted_At) matchedSubmittedAt = r.Submitted_At;
+        }
+      }
+      if (matchedSubmittedAt) {
+        var matchTime = new Date(matchedSubmittedAt).getTime();
+        for (var j = 0; j < ordRows.length; j++) {
+          var r = ordRows[j];
+          if (_normalizePhone(r.Phone) === pStr && r.Submitted_At) {
+            var rowTime = new Date(r.Submitted_At).getTime();
+            if (Math.abs(rowTime - matchTime) <= 120000) {
+              if (!matchedRows.some(function (m) { return m._row === r._row; })) matchedRows.push(r);
+            }
+          }
+        }
+      }
+    }
+
+    // C. If saving a Frequent Pass, backfill onto any active upcoming eligible orders whose MyGate_Code is still empty
+    if (saveFrequent) {
+      for (var j = 0; j < ordRows.length; j++) {
+        var r = ordRows[j];
+        if (_normalizePhone(r.Phone) !== pStr) continue;
+        if (_isOrderCancelled(r.Payment_Status)) continue;
+        var odStr = _normMyGateDateStr(r.Order_Date);
+        if (!odStr || odStr < todayIST || (validUntilStr && odStr > validUntilStr)) continue;
+        if (String(r.MyGate_Code || "").trim()) continue;
+        if (!_isMyGateEligibleAddressBackend(r.Society, r.Area, r.Landmark)) continue;
+        if (!matchedRows.some(function (m) { return m._row === r._row; })) matchedRows.push(r);
+      }
+    }
+
+    // D. Legacy fallbacks ONLY when neither row_ids nor saveFrequent was explicitly specified
+    if (!matchedRows.length && !rowIdsParam.length && !saveFrequent) {
+      var nowMs = Date.now();
+      for (var j = ordRows.length - 1; j >= 0; j--) {
+        var r = ordRows[j];
+        if (_normalizePhone(r.Phone) === pStr && r.Submitted_At) {
+          var rowTime = new Date(r.Submitted_At).getTime();
+          if ((nowMs - rowTime) <= 15 * 60 * 1000) matchedRows.push(r);
+        }
+      }
+      if (!matchedRows.length) {
+        for (var j = ordRows.length - 1; j >= 0; j--) {
+          var r = ordRows[j];
+          if (_normalizePhone(r.Phone) === pStr) {
             matchedRows.push(r);
+            break;
           }
         }
       }
     }
   }
-  
-  // 3. Fallback: If no match by order_id, find the most recent orders for this phone submitted in the last 15 mins
-  if (!matchedRows.length) {
-    var nowMs = Date.now();
-    for (var j = ordRows.length - 1; j >= 0; j--) {
-      var r = ordRows[j];
-      if (_normalizePhone(r.Phone) === pStr && r.Submitted_At) {
-        var rowTime = new Date(r.Submitted_At).getTime();
-        if ((nowMs - rowTime) <= 15 * 60 * 1000) {
-          matchedRows.push(r);
-        }
-      }
-    }
-  }
-  
-  // 4. Ultimate fallback: Match the latest active order row for this phone
-  if (!matchedRows.length) {
-    for (var j = ordRows.length - 1; j >= 0; j--) {
-      var r = ordRows[j];
-      if (_normalizePhone(r.Phone) === pStr) {
-        matchedRows.push(r);
-        break;
-      }
-    }
-  }
-  
+
   if (matchedRows.length > 0) {
-    matchedRows.forEach(function(r) {
-      ordWs.getRange(r._row, mgColIdx + 1).setValue(code);
+    matchedRows.forEach(function (r) {
+      ordWs.getRange(r._row, mgColIdx + 1).setNumberFormat("@").setValue(code);
     });
-    SpreadsheetApp.flush();
-    console.log("updateMyGateCode: Saved MyGate_Code '" + code + "' to " + matchedRows.length + " rows in " + ordWs.getName());
-    return { success: true, updated_count: matchedRows.length };
   }
-  
-  return { success: false, error: 'Could not find matching order in SK_Orders.' };
+
+  if (matchedRows.length > 0 || (saveFrequent && custUpdated)) {
+    SpreadsheetApp.flush();
+    console.log("updateMyGateCode: Saved MyGate_Code '" + code + "' to " + matchedRows.length + " rows in " + ordWs.getName() + (saveFrequent ? " (Frequent until " + validUntilStr + ")" : ""));
+    return {
+      success: true,
+      updated_count: matchedRows.length,
+      saved_frequent: !!saveFrequent,
+      customer_updated: custUpdated,
+      mygate_pass: saveFrequent ? custPassPayload : null
+    };
+  }
+
+  return { success: false, error: "Could not find matching order in SK_Orders." };
 }
 
 // ── SWAP ORDER SABJI (Dry <-> Curry with Strict Size Parity) ──────
