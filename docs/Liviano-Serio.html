@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="robots" content="index, follow">
   <meta name="author" content="Svaadh Kitchen">
-  <meta name="app-version" content="v26.11.22.02">
+  <meta name="app-version" content="v26.12.08.01">
 
   <!-- PWA & Mobile Web App -->
   <link rel="manifest" href="manifest.json">
@@ -267,7 +267,7 @@
       "name": "Can I cancel or modify my order?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "You can cancel before the cutoff time (Lunch: 9:00 AM, Dinner: 4:00 PM) through the Manage Orders section. Editing is not available — delete and re-place with changes instead."
+        "text": "You can cancel before the cutoff time (Lunch: 9:00 AM, Dinner: 4:00 PM) through the Manage Orders section. Editing is not available — cancel and re-place with changes instead."
       }
     }
   ]
@@ -4915,7 +4915,7 @@
             </button>
             <button onclick="hideGuideHub();showGuide('cancellation')" style="display:flex;align-items:center;gap:14px;padding:14px 16px;background:#f8f9fa;border:1.5px solid #e0e0e0;border-radius:12px;cursor:pointer;text-align:left;width:100%;">
               <span style="font-size:1.4rem;">❌</span>
-              <div><div style="font-size:0.85rem;font-weight:700;color:#1a252f;">Cancellation & Changes</div><div style="font-size:0.72rem;color:#888;margin-top:2px;">Cutoff times, how to delete, refund process</div></div>
+              <div><div style="font-size:0.85rem;font-weight:700;color:#1a252f;">Cancellation & Changes</div><div style="font-size:0.72rem;color:#888;margin-top:2px;">Cutoff times, how to cancel, refund process</div></div>
               <span style="margin-left:auto;color:#bbb;font-size:1rem;">›</span>
             </button>
             <button onclick="hideGuideHub();showGuide('delivery')" style="display:flex;align-items:center;gap:14px;padding:14px 16px;background:#f8f9fa;border:1.5px solid #e0e0e0;border-radius:12px;cursor:pointer;text-align:left;width:100%;">
@@ -5134,7 +5134,7 @@
     // ═══════════════════════════════════════════════════════════
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz-wwECc_mSh949babtRt8OAvFbnJJzH5X9JS_PsN-f-IMHeYkQMj54fwXRs6PevK0W/exec"; // PRODUCTION
     // Read claude.md and bump version number for pages with changes
-    const APP_VERSION = "v26.11.23.01";
+    const APP_VERSION = "v26.12.08.01";
     // ══ LIVIANO-SERIO STOREFRONT MARKER ════════════════════════════════════
     // This page is the Liviano-Serio storefront (single fixed drop location).
     // STOREFRONT is injected into EVERY POST body by apiPost() below — the
@@ -8324,7 +8324,7 @@
       { q: "Can I change a day in my Bulk plan?", a: "Yes — flexible two ways. <strong>Postpone:</strong> on the 15-Day plan move up to <strong>2 lunch + 2 dinner</strong> days to another date (within 30 days) free of charge; on the Month plan up to <strong>4 + 4</strong>. Same items, same price, discount kept. <strong>Cancel:</strong> any day before its cutoff — that day's bulk discount is forfeited (it's a commitment discount) and the rest is refunded." },
       { q: "How do discounts work?", a: "If your total for a single day is ₹358+, you get <strong>5% off</strong>. ₹534+, you get <strong>7.5% off</strong>. ₹825+, you get <strong>10% off</strong>. Applied automatically on the bill screen. Discounts are per-day, not per-order." },
       { q: "What is the 6-day loyalty reward?", a: "Order at least one meal on 6 consecutive kitchen-open days (Sundays don't break the streak — they're skipped). On the 6th day, you get <strong>5% of your 6 days' food total</strong> back as a <strong>Loyalty Reward</strong>. The bill page shows your current streak progress." },
-      { q: "Can I edit or delete my order?", a: "Editing an existing order is not possible. To make corrections, <strong>delete</strong> the existing order from Manage Orders and place a <strong>new</strong> one before the cutoff. Wallet payments are refunded instantly to the wallet; UPI refunds are processed within 1–2 working days." },
+      { q: "Can I edit or cancel my order?", a: "Editing an existing order is not possible. To make corrections, <strong>cancel</strong> the existing order from Manage Orders and place a <strong>new</strong> one before the cutoff. Wallet payments are refunded instantly to the wallet; UPI refunds are processed within 1–2 working days." },
       { q: "Can I check the menu for upcoming days in advance?", a: "Yes! Tap <strong>📅 View Upcoming Days' Tentative Menu</strong> on Step 2 or Step 3. You can see tentative lunch and dinner menus days and weeks in advance based on our 22-week seasonal cycle. Use the left and right arrows (‹ / ›), drag, or day steppers to browse future dates seamlessly." },
       { q: "What is the Friends & Family privilege?", a: "Accounts verified under Friends & Family automatically receive an exclusive flat <strong>10% discount</strong> on all food items (<strong>🌟 Exclusive Privilege (10% off)</strong>) and are exempt from delivery slot limits." },
       { q: "Do you offer self-pickup?", a: "Yes! <strong>Doorstep delivery</strong> to Ganga Serio is always free. You can also select <strong>📦 Self Pickup</strong> from G2 804, Ganga Serio, Kharadi at zero charge." },
@@ -13137,17 +13137,17 @@
           </div>
 
           <div style="background:#f8f9fa;border-radius:12px;padding:14px 16px;margin-bottom:12px;border-left:4px solid #3498db;">
-            <div style="font-size:0.82rem;font-weight:700;color:#1a252f;margin-bottom:8px;">🗑️ How to Cancel an Order</div>
+            <div style="font-size:0.82rem;font-weight:700;color:#1a252f;margin-bottom:8px;">❌ How to Cancel an Order</div>
             <div style="font-size:0.78rem;color:#444;line-height:1.7;">
               1. Tap your <b>profile avatar</b> (top-right) → choose <b>Manage Orders</b> from the drawer<br>
               2. Find the upcoming order you want to cancel<br>
-              3. Tap the <b>Delete</b> button on that order<br>
+              3. Tap the <b>Cancel</b> button on that order<br>
               4. Confirm the cancellation<br><br>
               <span style="background:#fdecea;border-radius:6px;padding:6px 10px;display:block;font-size:0.75rem;color:#c0392b;">
-                ⚠️ Direct editing is not possible. To change items — delete the order and place a new one before the cutoff.
+                ⚠️ Direct editing is not possible. To change items — cancel the order and place a new one before the cutoff.
               </span>
               <span style="background:#fff7ed;border-radius:6px;padding:6px 10px;display:block;font-size:0.75rem;color:#9a3412;margin-top:6px;">
-                ⚡ <b>Bulk plan days</b> (15-Day / Month): instead of cancelling you can <b>postpone</b> the day to another date free of charge — tap Delete on the day and choose 📅 Postpone.
+                ⚡ <b>Bulk plan days</b> (15-Day / Month): instead of cancelling you can <b>postpone</b> the day to another date free of charge — tap Cancel on the day and choose 📅 Postpone.
               </span>
             </div>
           </div>
@@ -13392,7 +13392,7 @@
               <b>discount kept</b>, no charge.<br><br>
               <b>15-Day plan:</b> up to <b>2 lunch + 2 dinner</b> days<br>
               <b>Month plan:</b> up to <b>4 lunch + 4 dinner</b> days<br><br>
-              In <b>Manage Orders</b>, tap Delete on a bulk day → choose <b>📅 Postpone</b> → pick any working
+              In <b>Manage Orders</b>, tap Cancel on a bulk day → choose <b>📅 Postpone</b> → pick any working
               day within 30 days from the calendar.
             </div>
           </div>
@@ -13849,7 +13849,7 @@
               : `deleteOrder('${o.rowId}','${o.date}','${o.meal}')`;
             const delBtnHtml = cutoffCrossed
               ? `<button class="omr-del-btn" style="opacity:0.55;border-style:dashed;cursor:not-allowed;" onclick="cancelBlockedMsg()" title="Cutoff crossed — no cancellation allowed">🔒 Cancellation closed</button>`
-              : `<button class="omr-del-btn" onclick="${_cancelCall}">🗑 Delete</button>`;
+              : `<button class="omr-del-btn" onclick="${_cancelCall}">❌ Cancel</button>`;
 
             let sabjiInfo = getOrderSabjiCounts(firstRow);
             let sabjiRowId = o.rowId;
@@ -13899,7 +13899,7 @@
                <label style="display:flex; align-items:center; gap:8px; font-size:0.85rem; cursor:pointer; color:#e65100; font-weight:600;">
                  <input type="checkbox" id="bulkCancelSelectAll" onchange="toggleAllBulkCancel(this.checked)" style="width:16px; height:16px; accent-color:#e65100;"> Select All
                </label>
-               <button id="bulkCancelBtn" onclick="deleteSelectedOrders()" style="display:none; padding:6px 14px; background:#e65100; color:#fff; border:none; border-radius:6px; font-size:0.85rem; font-weight:600; cursor:pointer; box-shadow:0 2px 4px rgba(230,81,0,0.2);">🗑 Cancel Selected</button>
+               <button id="bulkCancelBtn" onclick="deleteSelectedOrders()" style="display:none; padding:6px 14px; background:#e65100; color:#fff; border:none; border-radius:6px; font-size:0.85rem; font-weight:600; cursor:pointer; box-shadow:0 2px 4px rgba(230,81,0,0.2);">❌ Cancel Selected</button>
              </div>
            `;
         }
@@ -14070,7 +14070,7 @@
         ? `Cancel these <b>${count} combined</b> ${meal} orders for <b>${formatDate(date)}</b>?`
         : `Cancel your ${meal} order for <b>${formatDate(date)}</b>?`;
 
-      const confirmed = await sConfirm(quest, "Cancel Order", "🗑️", "काय तुम्ही तुमची ऑर्डर रद्द करू इच्छिता?");
+      const confirmed = await sConfirm(quest, "Cancel Order", "❌", "काय तुम्ही तुमची ऑर्डर रद्द करू इच्छिता?");
       if (!confirmed) return;
 
       let refundType = "none";
@@ -14224,7 +14224,7 @@
       const uniqueSummaries = [...new Set(summaries)];
       const summaryListHtml = `<ul style="text-align:left; font-size:0.85rem; margin:10px 0; padding-left:20px;">${uniqueSummaries.map(s => `<li>${s}</li>`).join('')}</ul>`;
 
-      const confirmed = await sConfirm(`Cancel these <b>${count}</b> selected orders?<br>${summaryListHtml}`, "Cancel Orders", "🗑️", "काय तुम्ही निवडलेल्या ऑर्डर रद्द करू इच्छिता?");
+      const confirmed = await sConfirm(`Cancel these <b>${count}</b> selected orders?<br>${summaryListHtml}`, "Cancel Orders", "❌", "काय तुम्ही निवडलेल्या ऑर्डर रद्द करू इच्छिता?");
       if (!confirmed) return;
 
       // Each checkbox is a DISPLAYED order that may bundle several backend rows
@@ -16452,7 +16452,7 @@
         + 'style="width:100%;padding:13px;border:none;border-radius:12px;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;font-weight:800;font-size:0.92rem;cursor:pointer;margin-bottom:10px;">'
         + '📅 Postpone to another date <span style="font-weight:600;opacity:0.9;">(' + info.remaining + ' left)</span></button>'
         + '<button onclick="closeBulkFlow();deleteOrder(\'' + rowId + '\',\'' + date + '\',\'' + meal + '\')" '
-        + 'style="width:100%;padding:12px;border:1px solid #e5e5e5;border-radius:12px;background:#fff;color:#c0392b;font-weight:700;font-size:0.9rem;cursor:pointer;">🗑 Cancel this day instead</button>'
+        + 'style="width:100%;padding:12px;border:1px solid #e5e5e5;border-radius:12px;background:#fff;color:#c0392b;font-weight:700;font-size:0.9rem;cursor:pointer;">❌ Cancel this day instead</button>'
         + '</div>';
       _bulkRender(html);
     }
@@ -17130,7 +17130,7 @@
       "One address for all your meals — Wing, Flat and Society at Ganga Serio.",
       "Tap a date again on the calendar to deselect it.",
       "You can order several days in advance — great for planning a busy week.",
-      "Ordered something wrong? Go to Manage Orders to delete upcoming orders before the cutoff and place a fresh order.",
+      "Ordered something wrong? Go to Manage Orders to cancel upcoming orders before the cutoff and place a fresh order.",
       // ⏰ Cutoff Times
       "Lunch orders close at 9:00 AM and Dinner at 4:00 PM — order the night before to be safe.",
       "Lunch orders close at 9:00 AM — order the night before to be safe.",

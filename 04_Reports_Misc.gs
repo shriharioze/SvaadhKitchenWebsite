@@ -180,7 +180,7 @@ function buildSystemPrompt(extraMenu, page) {
     + "   • Call Delivery Partner: Tap your profile drawer -> '🛵 Call delivery partner' to speak directly with Abhijeet (86055 12646).\n"
     + "   • Owner / Support WhatsApp: +91 93222 46765 (https://wa.me/919322246765) | Calling numbers: 9930748908 & 9819969682 | WhatsApp Community Group: https://chat.whatsapp.com/EpLv7mtYipm61ScKjbOiuk | Order URL: https://www.svaadhkitchen.in/order.html\n\n"
     + "8. CANCELLATION & REFUND POLICY:\n"
-    + "   • To change or cancel an order: Go to Manage Orders -> tap 'Delete' on the order before the cutoff time. Direct editing is not possible (delete and re-place instead).\n"
+    + "   • To change or cancel an order: Go to Manage Orders -> tap 'Cancel' on the order before the cutoff time. Direct editing is not possible (cancel and re-place instead).\n"
     + "   • Wallet orders refund INSTANTLY to your Svaadh Wallet.\n"
     + "   • UPI/card gateway payments: Refund is initiated and credits back to the original bank account within 1–2 working days.\n\n"
     + "=== CRITICAL BEHAVIORAL & PRIVACY RULES ===\n"

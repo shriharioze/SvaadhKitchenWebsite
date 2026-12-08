@@ -4740,7 +4740,7 @@ function _deleteOrderInternal(phone, rowId, refundType, opts) {
   const _wsOf = (x) => x._ws || ws;
   const _hOf  = (x) => headerIndex(_wsOf(x));
   const now = getISTDate();
-  let msg = "Order deleted successfully";
+  let msg = "Order cancelled successfully";
   const today = Utilities.formatDate(now, "Asia/Kolkata", "yyyy-MM-dd");
   const hourIST = now.getHours() + now.getMinutes() / 60;
   const CUTOFFS = { Breakfast: 7, Lunch: 9, Dinner: 16 };
@@ -4776,7 +4776,7 @@ function _deleteOrderInternal(phone, rowId, refundType, opts) {
   const orderDateStr = r.Order_Date instanceof Date
     ? Utilities.formatDate(r.Order_Date, "Asia/Kolkata", "yyyy-MM-dd")
     : String(r.Order_Date).trim();
-  if (orderDateStr < today) return {success: false, error: "Cannot delete past orders"};
+  if (orderDateStr < today) return {success: false, error: "Cannot cancel past orders"};
 
   // Block deletion if cutoff has passed for today's orders
   // Normalize meal type — strip whitespace + title-case — to avoid silent skip when value is " breakfast" or "BREAKFAST"

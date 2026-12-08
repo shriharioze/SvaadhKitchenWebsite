@@ -116,6 +116,9 @@ Base: `https://script.google.com/macros/s/AKfycbz-wwECc_mSh949babtRt8OAvFbnJJzH5
 - Archive policy: due-slice (1-10→18th, 11-20→28th, 21-end→next-month 8th), terminal rows only (Paid/Cancelled/Refunded), Pending/On-Account stay live, per-month existing files appended, daily ~22:30 IST trigger, preview `archiveDueDryRun`.
 - Contact: WhatsApp +91 93222 46765; calls 9930748908 / 9819969682. Keep BUSINESS_CONTEXT, Backend/business.json, index.html FAQ/JSON-LD, order.html FAQ/GUIDES in sync when facts change.
 
+- **Rename Customer-Facing 'Delete' to 'Cancel' (CODE_VERSION 36.26 / APP_VERSION v26.12.08.01)**
+  - Changed the Manage Orders action button (`❌ Cancel`, `❌ Cancel Selected`, `❌ Cancel this day instead`), confirmation icons, customer FAQs, Guide steps, rotating tips, `i18n.js` keys, chatbot system prompt instructions (`04_Reports_Misc.gs`), and `_deleteOrderInternal` user-facing strings (`02_Orders_Menu.gs`) from `Delete`/`delete` to `Cancel`/`cancel` across `docs/order.html`, `docs/Liviano-Serio.html`, `docs/index.html`, `docs/i18n.js`, `04_Reports_Misc.gs`, and `02_Orders_Menu.gs` (preserving internal API action `deleteOrder`).
+
 - **Record & Display Delivery Timestamps in `Delivered` Column (CODE_VERSION 36.25 / DRIVER_VERSION v26.11.30.01)**
   - Added `_isOrderDelivered`, `_deliveredAtValue`, and `_formatDeliveredSheetTimestamp` helpers in `Code.gs` to handle IST timestamp strings (`yyyy-MM-dd HH:mm:ss`), Sheets `Date` objects, UTC ISO strings, and legacy `true` booleans uniformly.
   - Updated `markDelivered` and `batchMarkDelivered` (`04_Reports_Misc.gs`) to record the IST delivery timestamp (`yyyy-MM-dd HH:mm:ss`) directly in the Master Orders `'Delivered'` column; `autoMarkDeliveredDaily` and `autoMarkDeliveredByMeal_` use `_isOrderDelivered` so recorded timestamps are never overwritten.
