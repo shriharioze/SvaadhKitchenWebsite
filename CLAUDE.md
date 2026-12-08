@@ -116,6 +116,9 @@ Base: `https://script.google.com/macros/s/AKfycbz-wwECc_mSh949babtRt8OAvFbnJJzH5
 - Archive policy: due-slice (1-10→18th, 11-20→28th, 21-end→next-month 8th), terminal rows only (Paid/Cancelled/Refunded), Pending/On-Account stay live, per-month existing files appended, daily ~22:30 IST trigger, preview `archiveDueDryRun`.
 - Contact: WhatsApp +91 93222 46765; calls 9930748908 / 9819969682. Keep BUSINESS_CONTEXT, Backend/business.json, index.html FAQ/JSON-LD, order.html FAQ/GUIDES in sync when facts change.
 
+- **Batch-Aware Cancellation Preview & Refund Fix (CODE_VERSION 36.27 / APP_VERSION v26.12.08.02)**
+  - Added `deleteOrdersBatch` and `previewCancellationBatch` endpoints in `Code.gs` and `02_Orders_Menu.gs` with `excludeIds` filtering, pre-batch day snapshots, and in-memory state updates during both `dryRun` preview and live execution inside one lock so cancelling multiple or all meals on a day/plan computes exact refunds (e.g. full refund when all meals are cancelled, single clawback once when dropping below free-delivery/bulk/loyalty thresholds) without falsely mutating `Pending` orders on dry-run. Updated `docs/order.html` and `docs/Liviano-Serio.html` (`Manage Orders` batch & multi-row card cancel flows) to use the batch endpoints and display per-meal breakdowns plus total refund.
+
 - **Rename Customer-Facing 'Delete' to 'Cancel' (CODE_VERSION 36.26 / APP_VERSION v26.12.08.01)**
   - Changed the Manage Orders action button (`❌ Cancel`, `❌ Cancel Selected`, `❌ Cancel this day instead`), confirmation icons, customer FAQs, Guide steps, rotating tips, `i18n.js` keys, chatbot system prompt instructions (`04_Reports_Misc.gs`), and `_deleteOrderInternal` user-facing strings (`02_Orders_Menu.gs`) from `Delete`/`delete` to `Cancel`/`cancel` across `docs/order.html`, `docs/Liviano-Serio.html`, `docs/index.html`, `docs/i18n.js`, `04_Reports_Misc.gs`, and `02_Orders_Menu.gs` (preserving internal API action `deleteOrder`).
 

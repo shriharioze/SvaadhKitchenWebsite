@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="robots" content="index, follow">
   <meta name="author" content="Svaadh Kitchen">
-  <meta name="app-version" content="v26.12.08.01">
+  <meta name="app-version" content="v26.12.08.02">
 
   <!-- PWA & Mobile Web App -->
   <link rel="manifest" href="manifest.json">
@@ -5134,7 +5134,7 @@
     // ═══════════════════════════════════════════════════════════
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz-wwECc_mSh949babtRt8OAvFbnJJzH5X9JS_PsN-f-IMHeYkQMj54fwXRs6PevK0W/exec"; // PRODUCTION
     // Read claude.md and bump version number for pages with changes
-    const APP_VERSION = "v26.12.08.01";
+    const APP_VERSION = "v26.12.08.02";
     // ══ LIVIANO-SERIO STOREFRONT MARKER ════════════════════════════════════
     // This page is the Liviano-Serio storefront (single fixed drop location).
     // STOREFRONT is injected into EVERY POST body by apiPost() below — the
@@ -14056,6 +14056,25 @@
       toast("🔒 Cutoff crossed — no cancellation allowed for this order.", 3500);
     }
 
+    function _buildBatchPreviewHtml(results, totalRefund, totalCancelCharge) {
+      const esc = (t) => String(t || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\n/g,"<br>");
+      const withText = (results || []).filter(r => r && r.breakdownText);
+      if (!withText.length) return "";
+      const blocks = withText.map(r => {
+        const hdr = (r.date && r.meal) ? `<div style="font-weight:700;margin-bottom:2px;">${formatDate(r.date)} — ${esc(r.meal)}</div>` : "";
+        return hdr + esc(r.breakdownText).replace(/(• .+?)(<br>|$)/g, "<span style='display:block;margin-left:10px;'>$1</span>");
+      });
+      let html = blocks.join("<hr style='border:none;border-top:1px solid #eee;margin:10px 0;'>");
+      if (withText.length > 1) {
+        if (Number(totalCancelCharge) > 0 && Number(totalRefund) <= 0) {
+          html += `<div style="margin-top:12px;padding:8px 10px;border-radius:8px;background:#fdecea;color:#c0392b;font-weight:800;font-size:0.88rem;">Net Wallet Charge: -₹${totalCancelCharge}</div>`;
+        } else {
+          html += `<div style="margin-top:12px;padding:8px 10px;border-radius:8px;background:#eafaf1;color:#1a6640;font-weight:800;font-size:0.88rem;">Total Refund: ₹${Number(totalRefund) || 0}</div>`;
+        }
+      }
+      return html;
+    }
+
     async function deleteOrder(rowId, date, meal) {
       const cached = orderDataCache[rowId] || {};
       const allIds = cached.all_row_ids || [rowId];
@@ -14102,24 +14121,33 @@
 
       // ── Preview: show human-readable breakdown before final confirm ──────────
       sLoading(true, "Calculating refund…");
-      let previewText = "";
+      let previewHtml = "";
       try {
-        const prev = await fetch(APPS_SCRIPT_URL, {
-          method: "POST",
-          body: JSON.stringify({ _action: "previewCancellation", phone: S.phone, rowId: allIds[0], refundType })
-        }).then(r => r.json());
-        if (prev.success && prev.dryRun) {
-          previewText = prev.breakdownText || "";
+        if (allIds.length > 1) {
+          const prevB = await fetch(APPS_SCRIPT_URL, {
+            method: "POST",
+            body: JSON.stringify({
+              _action: "previewCancellationBatch",
+              phone: S.phone,
+              items: allIds.map(id => ({ rowId: id, refundType }))
+            })
+          }).then(r => r.json());
+          if (prevB && prevB.success && prevB.dryRun) {
+            previewHtml = _buildBatchPreviewHtml(prevB.results, prevB.totalRefund, prevB.totalCancellationCharge);
+          }
+        } else {
+          const prev = await fetch(APPS_SCRIPT_URL, {
+            method: "POST",
+            body: JSON.stringify({ _action: "previewCancellation", phone: S.phone, rowId: allIds[0], refundType })
+          }).then(r => r.json());
+          if (prev.success && prev.dryRun && prev.breakdownText) {
+            previewHtml = _buildBatchPreviewHtml([{ breakdownText: prev.breakdownText }], prev.refundAmt, prev.cancellationCharge);
+          }
         }
       } catch(e) { /* non-fatal — proceed without preview */ }
       sLoading(false);
 
-      if (previewText) {
-        // Format for display: replace newlines with <br>, bold bullet lines
-        const previewHtml = previewText
-          .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
-          .replace(/\n/g,"<br>")
-          .replace(/(• .+?)(<br>|$)/g, "<span style='display:block;margin-left:10px;'>$1</span>");
+      if (previewHtml) {
         const goAhead = await sConfirm(
           `<div style='font-size:.85rem;line-height:1.7;'>${previewHtml}</div>`,
           "Confirm Cancellation", "💸",
@@ -14130,13 +14158,22 @@
 
       sLoading(true, "Processing cancellation...");
       try {
-        // Cancel sequentially — backend uses a script lock that blocks parallel calls.
-        // Running in parallel caused the 2nd order to hit "System busy" and fail silently.
-        const results = [];
-        for (const rid of allIds) {
+        let results = [];
+        if (allIds.length > 1) {
+          const batchRes = await fetch(APPS_SCRIPT_URL, {
+            method: "POST",
+            body: JSON.stringify({
+              _action: "deleteOrdersBatch",
+              phone: S.phone,
+              items: allIds.map(id => ({ rowId: id, refundType }))
+            })
+          }).then(r => r.json());
+          if (!batchRes.success) throw new Error(batchRes.error || "Cancellation failed.");
+          results = batchRes.results || [];
+        } else {
           const res = await fetch(APPS_SCRIPT_URL, {
             method: "POST",
-            body: JSON.stringify({ _action: "deleteOrder", phone: S.phone, rowId: rid, refundType: refundType })
+            body: JSON.stringify({ _action: "deleteOrder", phone: S.phone, rowId: allIds[0], refundType: refundType })
           }).then(r => r.json());
           results.push(res);
         }
@@ -14269,45 +14306,41 @@
                               : "none";
       });
 
-      // ── Preview: fetch each order's refund breakdown and show before final confirm.
-      sLoading(true, "Calculating refunds…");
-      const previewBlocks = [];
-      for (const grp of selectedGroups) {
+      // Expand every selected group into its backend row IDs for atomic batch preview & cancel
+      const batchItems = [];
+      selectedGroups.forEach(grp => {
         const c = orderDataCache[grp] || {};
-        const firstRowId = (c.all_row_ids && c.all_row_ids[0]) || grp;
-        try {
-          const prev = await fetch(APPS_SCRIPT_URL, {
-            method: "POST",
-            body: JSON.stringify({ _action: "previewCancellation", phone: S.phone, rowId: firstRowId, refundType: groupRefundType[grp] })
-          }).then(r => r.json());
-          if (prev && prev.success && prev.dryRun && prev.breakdownText) previewBlocks.push(prev.breakdownText);
-        } catch (e) { /* non-fatal — skip this order's preview */ }
-      }
+        const ids = (c.all_row_ids && c.all_row_ids.length) ? c.all_row_ids : [grp];
+        ids.forEach(rid => batchItems.push({ rowId: rid, refundType: groupRefundType[grp] }));
+      });
+
+      // ── Batch Preview: single backend pass aware of all sibling rows in this batch
+      sLoading(true, "Calculating refunds…");
+      let previewHtml = "";
+      try {
+        const prevBatch = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({ _action: "previewCancellationBatch", phone: S.phone, items: batchItems })
+        }).then(r => r.json());
+        if (prevBatch && prevBatch.success && prevBatch.dryRun) {
+          previewHtml = _buildBatchPreviewHtml(prevBatch.results, prevBatch.totalRefund, prevBatch.totalCancellationCharge);
+        }
+      } catch (e) { /* non-fatal — proceed without preview */ }
       sLoading(false);
 
-      if (previewBlocks.length) {
-        const previewHtml = previewBlocks
-          .map(t => t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\n/g,"<br>"))
-          .join("<hr style='border:none;border-top:1px solid #eee;margin:10px 0;'>");
+      if (previewHtml) {
         const goAhead = await sConfirm(`<div style='font-size:.82rem;line-height:1.6;text-align:left;max-height:50vh;overflow-y:auto;'>${previewHtml}</div>`, "Confirm Cancellation", "💸", "वरील तपशील बघून रद्द करायचे आहे का?");
         if (!goAhead) return;
       }
 
       sLoading(true, "Cancelling orders…");
       try {
-        // Cancel each order with ITS OWN refund method; expand groups to all rows.
-        const results = [];
-        for (const grp of selectedGroups) {
-          const c = orderDataCache[grp] || {};
-          const ids = (c.all_row_ids && c.all_row_ids.length) ? c.all_row_ids : [grp];
-          for (const rid of ids) {
-            const res = await fetch(APPS_SCRIPT_URL, {
-              method: "POST",
-              body: JSON.stringify({ _action: "deleteOrder", phone: S.phone, rowId: rid, refundType: groupRefundType[grp] })
-            }).then(r => r.json());
-            results.push(res);
-          }
-        }
+        const batchRes = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({ _action: "deleteOrdersBatch", phone: S.phone, items: batchItems })
+        }).then(r => r.json());
+        if (!batchRes.success) throw new Error(batchRes.error || "Cancellation failed for selected orders.");
+        const results = batchRes.results || [];
 
         sLoading(false);
         const isAlreadyCancelled = (res) => !res.success && /already/i.test(res.error || "") && /cancel/i.test(res.error || "");

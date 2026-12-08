@@ -984,10 +984,12 @@ function doPost(e) {
     const isStaff = (_pinMatch(pin, KITCHEN_PIN) || _pinMatch(pin, ADMIN_PIN)) && pin !== "";
 
     // Customer self-service (phone-verified inside each function)
-    if (action === "deleteOrder") return jsonRes(deleteOrder(body.phone, body.rowId, body.refundType, { isAdmin: isAdmin }));
+    if (action === "deleteOrder") return jsonRes(deleteOrder(body.phone, body.rowId, body.refundType, { isAdmin: isAdmin, excludeIds: body.excludeIds }));
+    if (action === "deleteOrdersBatch") return jsonRes(deleteOrdersBatch(body.phone, body.items, { dryRun: false, isAdmin: isAdmin }));
     if (action === "postponeBulkOrder") return jsonRes(postponeBulkOrder(body)); // reschedule a bulk day (15-day/month); phone-verified + capped inside
     if (action === "swapOrderSabji") return jsonRes(swapOrderSabji(body)); // swap Dry <-> Curry sabji (strict size parity; before cutoff)
-    if (action === "previewCancellation") return jsonRes(_deleteOrderInternal(body.phone, body.rowId, body.refundType || "wallet", { dryRun: true }));
+    if (action === "previewCancellation") return jsonRes(_deleteOrderInternal(body.phone, body.rowId, body.refundType || "wallet", { dryRun: true, excludeIds: body.excludeIds }));
+    if (action === "previewCancellationBatch") return jsonRes(deleteOrdersBatch(body.phone, body.items, { dryRun: true, isAdmin: isAdmin }));
     if (action === "getCustomerOrders") return jsonRes(getCustomerOrders(body.phone, _lsStorefront(body)));
     if (action === "fetchArchivedAddress") return jsonRes(fetchArchivedAddress(body.phone));
     if (action === "requestPinResetOtp") return jsonRes(requestPinResetOtp(body.phone, _lsStorefront(body))); // Forgot PIN: email a 6-digit OTP to the on-file address

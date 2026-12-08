@@ -4728,22 +4728,38 @@ function deleteOrder(phone, rowId, refundType, opts) {
 
 function _deleteOrderInternal(phone, rowId, refundType, opts) {
   opts = opts || {};
+  const pl = opts.preloaded || null;
   const isAdminCall = !!opts.isAdmin;
-  const ss = getSpreadsheet();
-  const ws = getOrCreateTab(ss, TAB_ORDERS, ORDERS_HEADERS);
+  const ss = (pl && pl.ss) ? pl.ss : getSpreadsheet();
+  const ws = (pl && pl.ws) ? pl.ws : getOrCreateTab(ss, TAB_ORDERS, ORDERS_HEADERS);
   // Cancellations must find orders from EITHER storefront (shared identity).
   // Each row carries _ws (its source sheet); ALL writes go through _wsOf/_hOf
   // so an LS row is updated in LS_Orders, never by SK row-index accident.
   // SEPARATE BASES note: cancellation must scan BOTH tabs (admin cancels from
   // vault_admin which serves both storefronts; customer cancels find their own).
-  const rows = _getAllOrdersBothTabsIfPresent(ss);
+  const rows = (pl && pl.rows) ? pl.rows : _getAllOrdersBothTabsIfPresent(ss);
   const _wsOf = (x) => x._ws || ws;
-  const _hOf  = (x) => headerIndex(_wsOf(x));
+  const _hOf  = (x) => {
+    const targetWs = _wsOf(x);
+    if (pl && pl.hIdxCache) {
+      const k = targetWs.getName();
+      if (!pl.hIdxCache[k]) pl.hIdxCache[k] = headerIndex(targetWs);
+      return pl.hIdxCache[k];
+    }
+    return headerIndex(targetWs);
+  };
   const now = getISTDate();
   let msg = "Order cancelled successfully";
   const today = Utilities.formatDate(now, "Asia/Kolkata", "yyyy-MM-dd");
   const hourIST = now.getHours() + now.getMinutes() / 60;
   const CUTOFFS = { Breakfast: 7, Lunch: 9, Dinner: 16 };
+
+  // Batch context: IDs of sibling orders being cancelled together in this request
+  // so fee/discount/loyalty clawbacks are NOT falsely charged onto orders also being cancelled.
+  let excludeIdsSet = (pl && pl.excludeIdsSet) ? pl.excludeIdsSet : null;
+  if (!excludeIdsSet && Array.isArray(opts.excludeIds) && opts.excludeIds.length) {
+    excludeIdsSet = new Set(opts.excludeIds.map(id => String(id || "").trim().toUpperCase()).filter(Boolean));
+  }
 
   // ── Ownership guard ──────────────────────────────────────────
   // Customers: must pass BOTH the exact Submission_ID and the matching phone.
@@ -4784,7 +4800,7 @@ function _deleteOrderInternal(phone, rowId, refundType, opts) {
   const mealKey  = mealNorm.charAt(0).toUpperCase() + mealNorm.slice(1);
   if (orderDateStr === today) {
     // Use the latest (override-aware) cutoff for this date, not a stale default.
-    const effCutoffs = _effectiveCutoffsForDate(orderDateStr);
+    const effCutoffs = (pl && pl.effCutoffsToday) ? pl.effCutoffsToday : _effectiveCutoffsForDate(orderDateStr);
     const cutoffHour = effCutoffs[mealKey];
     if (cutoffHour !== undefined && hourIST >= cutoffHour) {
       return {success: false, error: `Cutoff for ${mealKey} has already passed`};
@@ -4793,32 +4809,58 @@ function _deleteOrderInternal(phone, rowId, refundType, opts) {
 
   // ─── IDEMPOTENCY / RECOVERY GUARD ─────────────────────────────────
   // If a pending refund already exists for this Submission_ID, DON'T add
-  // another, but DO finish the cancellation by deleting the order row.
-  // (Previous attempt may have written the refund then failed before delete.)
+  // another, but DO finish the cancellation by marking the order cancelled.
+  // (Previous attempt may have written the refund then failed before mark.)
   let existingPendingRefund = null;
   try {
-    const refundsWs = ss.getSheetByName(TAB_REFUNDS);
-    if (refundsWs && refundsWs.getLastRow() > 1) {
-      const refRows = getAllRows(refundsWs);
-      existingPendingRefund = refRows.find(rf => {
+    if (pl && Array.isArray(pl.refundRows)) {
+      existingPendingRefund = pl.refundRows.find(rf => {
         const rfId = String(rf.Submission_ID || "").trim().toUpperCase();
         const rfStat = String(rf.Status || "").trim().toLowerCase();
         return rfId === targetId && rfStat === "pending";
       }) || null;
+    } else {
+      const refundsWs = ss.getSheetByName(TAB_REFUNDS);
+      if (refundsWs && refundsWs.getLastRow() > 1) {
+        const refRows = getAllRows(refundsWs);
+        existingPendingRefund = refRows.find(rf => {
+          const rfId = String(rf.Submission_ID || "").trim().toUpperCase();
+          const rfStat = String(rf.Status || "").trim().toLowerCase();
+          return rfId === targetId && rfStat === "pending";
+        }) || null;
+      }
     }
   } catch (e) { /* non-fatal */ }
 
   if (existingPendingRefund) {
+    if (opts.dryRun) {
+      r.Payment_Status = "Cancelled \u2013 UPI Refund Pending";
+      return {
+        success: true,
+        dryRun: true,
+        submissionId: rowId,
+        date: orderDateStr,
+        meal: mealKey,
+        refundAmt: 0,
+        adjustment: 0,
+        cancellationCharge: 0,
+        breakdownText: "Refund is already in queue and cancellation will complete automatically."
+      };
+    }
     // Recovery path: refund row already exists, just ensure order row is marked cancelled.
     try {
       const hIdxR = _hOf(r);
       const statusColR = hIdxR["Payment_Status"] || hIdxR["Payment Status"];
       if (statusColR && !_isOrderCancelled(r.Payment_Status)) {
         _wsOf(r).getRange(r._row, statusColR).setValue("Cancelled \u2013 UPI Refund Pending");
+        r.Payment_Status = "Cancelled \u2013 UPI Refund Pending";
       }
     } catch (e) { /* non-fatal */ }
     return {
       success: true,
+      submissionId: rowId,
+      date: orderDateStr,
+      meal: mealKey,
       message: "Cancellation completed. Your refund was already in the queue and will be processed within 1-2 days."
     };
   }
@@ -4847,31 +4889,41 @@ function _deleteOrderInternal(phone, rowId, refundType, opts) {
   const pStatStr = String(r.Payment_Status).toLowerCase();
   const isOnAccountOrder = pStatStr === "on account";
   let finalType = refundType; // Declare here so it is accessible at the end of the function for the soft-cancel remark.
+  let computedRefundAmt = 0;
+  let computedAdjustment = 0;
+  let computedCancelCharge = 0;
 
   if (pStatStr === "paid" || pStatStr === "wallet paid" || isOnAccountOrder) {
     const custName = r.Customer_Name || "Customer";
-    const ordersWs2 = ws; // same sheet
-    const hIdx = headerIndex(ws); // needed for updating remaining rows
     const deleteDate = orderDateStr;
     const deleteMeal = String(r.Meal_Type).trim();
+    const ownPhoneNorm = _normalizePhone(r.Phone);
 
-    // Get all ACTIVE orders for this phone+date (excluding the one being deleted
-    // and any already-cancelled rows — those must not inflate day totals).
-    const sameDayRows = rows.filter(x =>
-      String(x.Phone).trim() === String(phone).trim() &&
-      !_isOrderCancelled(x.Payment_Status) &&
-      (() => {
-        const xd = x.Order_Date instanceof Date
-          ? Utilities.formatDate(x.Order_Date, 'Asia/Kolkata', 'yyyy-MM-dd')
-          : String(x.Order_Date).trim();
-        return xd === deleteDate && String(x.Submission_ID) !== String(rowId);
-      })()
-    );
+    // Get ACTIVE orders for this phone+date that remain KEPT after this cancellation
+    // (excludes targetId, already-cancelled rows, AND any sibling rows in this batch).
+    const sameDayRows = rows.filter(x => {
+      if (_normalizePhone(x.Phone) !== ownPhoneNorm) return false;
+      if (_isOrderCancelled(x.Payment_Status)) return false;
+      const xId = String(x.Submission_ID || "").trim().toUpperCase();
+      if (xId === targetId) return false;
+      if (excludeIdsSet && excludeIdsSet.has(xId)) return false;
+      const xd = x.Order_Date instanceof Date
+        ? Utilities.formatDate(x.Order_Date, 'Asia/Kolkata', 'yyyy-MM-dd')
+        : String(x.Order_Date).trim();
+      return xd === deleteDate;
+    });
 
-    // Calc remaining day subtotal (food only) after deletion
+    // Original active orders for this day BEFORE this batch/cancellation started
+    // (used to determine whether the day originally qualified for free delivery).
+    const dayKey = ownPhoneNorm + "|" + deleteDate;
+    const preBatchRows = (pl && pl.preBatchDayRowsByKey && pl.preBatchDayRowsByKey[dayKey])
+      ? pl.preBatchDayRowsByKey[dayKey]
+      : sameDayRows.concat([r]);
+
+    // Calc remaining day subtotal (food only) across kept orders after cancellation
     const remainingDaySubtotal = sameDayRows.reduce((s, x) => s + (Number(x.Food_Subtotal) || 0), 0);
-    // Calc old day subtotal (including deleted row)
-    const oldDaySubtotal = remainingDaySubtotal + (Number(r.Food_Subtotal) || 0);
+    // Calc original day subtotal (including rows being cancelled in this batch)
+    const oldDaySubtotal = preBatchRows.reduce((s, x) => s + (Number(x.Food_Subtotal) || 0), 0);
 
     // ── BULK cancellation (commitment-discount clawback, PER MEAL) ──────────
     // A bulk row's 5% bulk discount is a commitment, scoped PER MEAL TYPE: lunch and
@@ -4927,9 +4979,9 @@ function _deleteOrderInternal(phone, rowId, refundType, opts) {
           // Claw back all discounts from remaining rows.
           overDiscount = totalActualDiscount;
 
-          // Update remaining rows: zero out their Discount_Amount and restore Net_Total
-          // (sheet writes only on a REAL cancellation — the dry-run preview must not mutate)
-          if (overDiscount > 0 && !opts.dryRun) {
+          // Update remaining rows in memory (for batch dry-run & sequential accuracy)
+          // and persist to sheet only on REAL cancellations.
+          if (overDiscount > 0) {
             sameDayRows.forEach(x => {
               const xSub      = Number(x.Food_Subtotal)       || 0;
               const xSurcharge= Number(x.Inflation_Surcharge) || 0;
@@ -4937,10 +4989,14 @@ function _deleteOrderInternal(phone, rowId, refundType, opts) {
               const xSmallFee = Number(x.Small_Order_Fee)     || 0;
               const xReviewD  = Number(x.Review_Discount)     || 0;
               const newNetTotal = xSub + xDelivery + xSmallFee + xSurcharge - xReviewD; // discount = 0
-              const discIdx = _colIn(x, "Discount_Amount");
-              const netIdx  = _colIn(x, "Net_Total");
-              if (discIdx) _wsOf(x).getRange(x._row, discIdx).setValue(0);
-              if (netIdx)  _wsOf(x).getRange(x._row, netIdx) .setValue(newNetTotal);
+              x.Discount_Amount = 0;
+              x.Net_Total = newNetTotal;
+              if (!opts.dryRun) {
+                const discIdx = _colIn(x, "Discount_Amount");
+                const netIdx  = _colIn(x, "Net_Total");
+                if (discIdx) _wsOf(x).getRange(x._row, discIdx).setValue(0);
+                if (netIdx)  _wsOf(x).getRange(x._row, netIdx) .setValue(newNetTotal);
+              }
             });
           }
         }
@@ -4963,14 +5019,14 @@ function _deleteOrderInternal(phone, rowId, refundType, opts) {
     // no math changes.
     let remThreshold = 0;
 
-    if (!isAdminCall) {
+    if (!isAdminCall && sameDayRows.length > 0) {
       const _mealsIn = (rowsArr) => new Set(
         rowsArr.filter(x => (Number(x.Food_Subtotal) || 0) > 0)
                .map(x => String(x.Meal_Type).trim())
       ).size;
-      const oldThreshold = _mealsIn(sameDayRows.concat([r])) <= 1 ? (PRICING_V2 ? 117 : 100) : _mealsIn(sameDayRows.concat([r])) === 2 ? (PRICING_V2 ? 175 : 150) : (PRICING_V2 ? 209 : 180);
+      const oldThreshold = _mealsIn(preBatchRows) <= 1 ? (PRICING_V2 ? 117 : 100) : _mealsIn(preBatchRows) === 2 ? (PRICING_V2 ? 175 : 150) : (PRICING_V2 ? 209 : 180);
       remThreshold = _mealsIn(sameDayRows) <= 1 ? (PRICING_V2 ? 117 : 100) : _mealsIn(sameDayRows) === 2 ? (PRICING_V2 ? 175 : 150) : (PRICING_V2 ? 209 : 180);
-      const freeAreaNames2 = getAreas().filter(a => a.free).map(a => a.name);
+      const freeAreaNames2 = (pl && pl.freeAreaNames) ? pl.freeAreaNames : getAreas().filter(a => a.free).map(a => a.name);
       const isNonFree = (area) => !freeAreaNames2.includes(area) && area !== "Self Pickup";
 
       if (!isBulk && oldDaySubtotal >= oldThreshold && remainingDaySubtotal < remThreshold) {
@@ -4990,6 +5046,7 @@ function _deleteOrderInternal(phone, rowId, refundType, opts) {
           if (!xIsLS && xSub > 0 && isNonFree(xArea) && (Number(x.Delivery_Charge) || 0) === 0) {
             deliveryOwed += 12;
             netDelta += 12;
+            x.Delivery_Charge = 12;
             const delivIdx = xH["Delivery_Charge"];
             if (delivIdx && !opts.dryRun) xWs.getRange(x._row, delivIdx).setValue(12);
           }
@@ -5000,6 +5057,7 @@ function _deleteOrderInternal(phone, rowId, refundType, opts) {
               && (Number(x.Small_Order_Fee) || 0) === 0) {
             smallFeeOwed += 12;
             netDelta += 12;
+            x.Small_Order_Fee = 12;
             const smallIdx = xH["Small_Order_Fee"];
             if (smallIdx && !opts.dryRun) xWs.getRange(x._row, smallIdx).setValue(12);
           }
@@ -5011,29 +5069,38 @@ function _deleteOrderInternal(phone, rowId, refundType, opts) {
           // the discount restore whenever BOTH clawbacks fired on the same row
           // (net stored 68 instead of 71 → a later cancel of that row under-refunds ₹3).
           const netIdx2 = xH["Net_Total"];
-          if (netDelta > 0 && netIdx2 && !opts.dryRun) {
-            const _curNet = Number(xWs.getRange(x._row, netIdx2).getValue()) || 0;
-            xWs.getRange(x._row, netIdx2).setValue(_curNet + netDelta);
+          if (netDelta > 0) {
+            if (netIdx2 && !opts.dryRun) {
+              const _curNet = Number(xWs.getRange(x._row, netIdx2).getValue()) || 0;
+              xWs.getRange(x._row, netIdx2).setValue(_curNet + netDelta);
+              x.Net_Total = _curNet + netDelta;
+            } else {
+              x.Net_Total = (Number(x.Net_Total) || 0) + netDelta;
+            }
           }
         });
       }
     }
 
     // Loyalty Clawback Logic
-    // If deleting an order breaks a streak that received a reward on a later date.
+    // If cancelling an order breaks a streak that received a reward on a later date.
     // Admin cancellations are EXEMPT — streak is not penalised when kitchen cancels.
     let loyaltyClawback = 0;
     let loyaltyClawbackNote = "";
-    const phoneStr = _normalizePhone(phone);
+    const phoneStr = ownPhoneNorm;
 
     if (!isAdminCall && !isBulk) {
-      // Scan for a later streak-reward order that this cancellation would invalidate.
+      // Scan for a later streak-reward order that this cancellation would invalidate
+      // (excluding any payoff order also being cancelled in this batch).
       const laterPayoffs = rows.filter(x => {
-        if (String(x.Submission_ID) === String(rowId)) return false;
+        const xId = String(x.Submission_ID || "").trim().toUpperCase();
+        if (xId === targetId) return false;
+        if (excludeIdsSet && excludeIdsSet.has(xId)) return false;
         if (_normalizePhone(x.Phone) !== phoneStr) return false;
         const xStat = String(x.Payment_Status || "").toLowerCase();
         if (xStat.includes("cancelled") || xStat.includes("deleted")) return false;
         if (String(x.Loyalty_Discount || "").trim().toLowerCase() !== "yes") return false;
+        if ((Number(x.Discount_Amount) || 0) <= 0) return false;
         const xDate = x.Order_Date instanceof Date
           ? Utilities.formatDate(x.Order_Date, "Asia/Kolkata", "yyyy-MM-dd")
           : String(x.Order_Date).trim();
@@ -5046,20 +5113,21 @@ function _deleteOrderInternal(phone, rowId, refundType, opts) {
           (() => { const d = laterPayoffs[0].Order_Date; return d instanceof Date ? Utilities.formatDate(d,"Asia/Kolkata","dd MMM") : String(d); })()
         } — cancelling this order breaks your streak, so that reward is reversed.`;
 
-        // On a REAL cancellation, mark the reward as RECOVERED on the payoff row:
-        // zero its Discount_Amount and add the amount back to its Net_Total. This
-        // prevents (a) cancelling a second streak day clawing the same reward
-        // again, and (b) a later cancellation of the payoff row itself refunding
-        // its discounted Net even though the reward was already recovered here.
-        // Loyalty_Discount stays "Yes" — the streak cycle was still consumed.
-        if (!opts.dryRun && loyaltyClawback > 0) {
+        // Mark the reward as RECOVERED on the payoff row in memory (and sheet on real cancel):
+        // zero its Discount_Amount and add the amount back to its Net_Total.
+        if (loyaltyClawback > 0) {
           const payoffRow = laterPayoffs[0];
-          const pH = _hOf(payoffRow), pWs = _wsOf(payoffRow);
-          const discColL = pH["Discount_Amount"];
-          const netColL  = pH["Net_Total"];
-          if (discColL && netColL) {
-            pWs.getRange(payoffRow._row, discColL).setValue(0);
-            pWs.getRange(payoffRow._row, netColL).setValue((Number(payoffRow.Net_Total) || 0) + loyaltyClawback);
+          const updatedPayoffNet = (Number(payoffRow.Net_Total) || 0) + loyaltyClawback;
+          payoffRow.Discount_Amount = 0;
+          payoffRow.Net_Total = updatedPayoffNet;
+          if (!opts.dryRun) {
+            const pH = _hOf(payoffRow), pWs = _wsOf(payoffRow);
+            const discColL = pH["Discount_Amount"];
+            const netColL  = pH["Net_Total"];
+            if (discColL && netColL) {
+              pWs.getRange(payoffRow._row, discColL).setValue(0);
+              pWs.getRange(payoffRow._row, netColL).setValue(updatedPayoffNet);
+            }
           }
         }
       }
@@ -5074,6 +5142,9 @@ function _deleteOrderInternal(phone, rowId, refundType, opts) {
     const netRefund = rawRefund - adjustment;           // may be negative
     const refundAmt = Math.max(0, netRefund);           // amount actually returned
     const cancellationCharge = Math.max(0, -netRefund); // deficit charged to wallet if order < clawback
+    computedRefundAmt = refundAmt;
+    computedAdjustment = adjustment;
+    computedCancelCharge = cancellationCharge;
 
     // ── HUMAN-READABLE REFUND BREAKDOWN ────────────────────────────────────
     function buildRefundBreakdown() {
@@ -5117,11 +5188,16 @@ function _deleteOrderInternal(phone, rowId, refundType, opts) {
       return lines.join("\n");
     }
 
-    // ── DRY RUN: return breakdown without making any changes ─────────────────
+    // ── DRY RUN: return breakdown without making any sheet changes ───────────
     if (opts.dryRun) {
+      // Mark simulated cancellation in cloned memory so subsequent batch items see updated pool state
+      r.Payment_Status = "Cancelled";
       return {
         success:            true,
         dryRun:             true,
+        submissionId:       rowId,
+        date:               orderDateStr,
+        meal:               mealKey,
         refundAmt:          refundAmt,
         adjustment:         adjustment,
         cancellationCharge: cancellationCharge,
@@ -5259,8 +5335,22 @@ function _deleteOrderInternal(phone, rowId, refundType, opts) {
   // For Split orders, "Pending" = wallet was deducted AND UPI payment was sent — must soft-cancel just like UPI.
   // Admin will verify and then "Verify & Refund" triggers the split refund logic in markOrdersStatus.
   if (String(r.Payment_Status || "").toLowerCase().includes("pending") && (refundType === "wallet" || refundType === "manual_upi")) {
+    if (opts.dryRun) {
+      r.Payment_Status = "Cancelled (Verify UPI)";
+      return {
+        success: true,
+        dryRun: true,
+        submissionId: rowId,
+        date: orderDateStr,
+        meal: mealKey,
+        refundAmt: 0,
+        adjustment: 0,
+        cancellationCharge: 0,
+        breakdownText: "Pending payment order — cancellation request will be sent to admin for verification."
+      };
+    }
     const _rWs = _wsOf(r);
-    let hIdx = headerIndex(_rWs);
+    let hIdx = _hOf(r);
     
     // Robust header detection (support both underscores and spaces)
     const statusCol = hIdx["Payment_Status"] || hIdx["Payment Status"];
@@ -5270,11 +5360,13 @@ function _deleteOrderInternal(phone, rowId, refundType, opts) {
       _rWs.getRange(1, col).setValue("Refund_Preference")
         .setFontWeight("bold").setBackground("#c0392b").setFontColor("white");
       hIdx = headerIndex(_rWs);
+      if (pl && pl.hIdxCache) pl.hIdxCache[_rWs.getName()] = hIdx;
     }
     const prefCol = hIdx["Refund_Preference"];
     
     if (statusCol && prefCol) {
       _rWs.getRange(r._row, statusCol).setValue("Cancelled (Verify UPI)");
+      r.Payment_Status = "Cancelled (Verify UPI)";
       // Split orders: refund preference is always wallet (full amount back to wallet)
       const isSoftSplit = String(r.Payment_Method || "").trim().toLowerCase() === "split";
       _rWs.getRange(r._row, prefCol).setValue(isSoftSplit ? "wallet" : refundType);
@@ -5294,10 +5386,25 @@ function _deleteOrderInternal(phone, rowId, refundType, opts) {
             `Once Admin verifies your ₹${upiDue} UPI payment, it will also be added to your Wallet (1-2 days). ✅`
           : `₹${walletCredit} has been refunded to your Wallet. ✅`;
       }
-      return { success: true, message: softCancelMsg };
+      return { success: true, submissionId: rowId, date: orderDateStr, meal: mealKey, refundAmt: 0, adjustment: 0, cancellationCharge: 0, message: softCancelMsg };
     } else {
       console.error(`FAILED: Missing columns for soft-cancel. StatusCol:${statusCol}, PrefCol:${prefCol}`);
     }
+  }
+
+  if (opts.dryRun) {
+    r.Payment_Status = "Cancelled";
+    return {
+      success: true,
+      dryRun: true,
+      submissionId: rowId,
+      date: orderDateStr,
+      meal: mealKey,
+      refundAmt: computedRefundAmt,
+      adjustment: computedAdjustment,
+      cancellationCharge: computedCancelCharge,
+      breakdownText: ""
+    };
   }
 
   // ─── SOFT-CANCEL THE ROW (mark status, never delete) ─────────────────
@@ -5305,7 +5412,7 @@ function _deleteOrderInternal(phone, rowId, refundType, opts) {
   // ensures the row is excluded from all prep/delivery counts via _isOrderCancelled().
   {
     const _fWs = _wsOf(r);
-    const hIdxFinal = headerIndex(_fWs);
+    const hIdxFinal = _hOf(r);
     const statusColFinal = hIdxFinal["Payment_Status"] || hIdxFinal["Payment Status"];
     if (statusColFinal) {
       let cancelRemark;
@@ -5320,13 +5427,152 @@ function _deleteOrderInternal(phone, rowId, refundType, opts) {
         cancelRemark = "Cancelled";
       }
       _fWs.getRange(r._row, statusColFinal).setValue(cancelRemark);
+      r.Payment_Status = cancelRemark;
       console.info(`ORDER SOFT-CANCELLED: Row ${r._row} (${rowId}) marked as '${cancelRemark}'`);
     } else {
       console.error(`SOFT-CANCEL FAILED: Payment_Status column not found in header index.`);
     }
   }
 
-  return {success: true, message: msg + "\n\n💡 Most refunds are processed on the same day. It might not show immediately in your payment app, but will appear in your bank statement — you may also receive an SMS confirmation."};
+  return {
+    success: true,
+    submissionId: rowId,
+    date: orderDateStr,
+    meal: mealKey,
+    refundAmt: computedRefundAmt,
+    adjustment: computedAdjustment,
+    cancellationCharge: computedCancelCharge,
+    message: msg + "\n\n💡 Most refunds are processed on the same day. It might not show immediately in your payment app, but will appear in your bank statement — you may also receive an SMS confirmation."
+  };
+}
+
+// ── BATCH DELETE / PREVIEW ORDERS (multi-meal & multi-day aware) ────────────
+// Processes a list of { rowId, refundType } items under ONE script lock (or pure
+// simulated dryRun). Pre-computes excludeIdsSet so cancelling multiple meals on
+// the same day (or all meals for a day) never falsely claws delivery/small-cart/
+// loyalty fees onto sibling orders that are also being cancelled in the batch.
+function deleteOrdersBatch(phone, items, opts) {
+  opts = opts || {};
+  items = Array.isArray(items) ? items : [];
+  if (!items.length) return { success: false, error: "No orders specified." };
+
+  const isDryRun = !!opts.dryRun;
+  const isAdminCall = !!opts.isAdmin;
+
+  const runCore = function () {
+    const ss = getSpreadsheet();
+    const ws = getOrCreateTab(ss, TAB_ORDERS, ORDERS_HEADERS);
+    const rawRows = _getAllOrdersBothTabsIfPresent(ss);
+    const rows = isDryRun ? rawRows.map(function (x) { return Object.assign({}, x); }) : rawRows;
+
+    const refundsWs = ss.getSheetByName(TAB_REFUNDS);
+    const refundRows = (refundsWs && refundsWs.getLastRow() > 1) ? getAllRows(refundsWs) : [];
+    const hIdxCache = {};
+    const freeAreaNames = getAreas().filter(function (a) { return a.free; }).map(function (a) { return a.name; });
+
+    const now = getISTDate();
+    const today = Utilities.formatDate(now, "Asia/Kolkata", "yyyy-MM-dd");
+    const hourIST = now.getHours() + now.getMinutes() / 60;
+    const effCutoffsToday = _effectiveCutoffsForDate(today);
+    const normTargetPhone = _normalizePhone(phone);
+
+    // Only exclude IDs that belong to this customer and are legitimately cancellable
+    const excludeIdsSet = new Set();
+    items.forEach(function (it) {
+      const rid = String((it && it.rowId) || "").trim().toUpperCase();
+      if (!rid) return;
+      const match = rows.find(function (x) {
+        if (String(x.Submission_ID || "").trim().toUpperCase() !== rid) return false;
+        return isAdminCall || (_normalizePhone(x.Phone) === normTargetPhone);
+      });
+      if (!match || _isOrderCancelled(match.Payment_Status)) return;
+      const oDate = match.Order_Date instanceof Date
+        ? Utilities.formatDate(match.Order_Date, "Asia/Kolkata", "yyyy-MM-dd")
+        : String(match.Order_Date || "").trim();
+      if (oDate < today) return;
+      const mNorm = String(match.Meal_Type || "").trim().toLowerCase();
+      const mKey = mNorm.charAt(0).toUpperCase() + mNorm.slice(1);
+      if (oDate === today && effCutoffsToday[mKey] !== undefined && hourIST >= effCutoffsToday[mKey]) return;
+      excludeIdsSet.add(rid);
+    });
+
+    // Snapshot pre-batch active same-day orders before mutating any row
+    const preBatchDayRowsByKey = {};
+    rows.forEach(function (x) {
+      if (_isOrderCancelled(x.Payment_Status)) return;
+      const xPhone = _normalizePhone(x.Phone);
+      const xd = x.Order_Date instanceof Date
+        ? Utilities.formatDate(x.Order_Date, "Asia/Kolkata", "yyyy-MM-dd")
+        : String(x.Order_Date || "").trim();
+      if (!xPhone || !xd) return;
+      const k = xPhone + "|" + xd;
+      (preBatchDayRowsByKey[k] = preBatchDayRowsByKey[k] || []).push(x);
+    });
+
+    const preloaded = {
+      ss: ss,
+      ws: ws,
+      rows: rows,
+      refundsWs: refundsWs,
+      refundRows: refundRows,
+      hIdxCache: hIdxCache,
+      freeAreaNames: freeAreaNames,
+      excludeIdsSet: excludeIdsSet,
+      preBatchDayRowsByKey: preBatchDayRowsByKey,
+      effCutoffsToday: effCutoffsToday
+    };
+
+    const results = [];
+    let totalRefund = 0;
+    let totalAdjustment = 0;
+    let totalCancellationCharge = 0;
+
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i] || {};
+      const res = _deleteOrderInternal(phone, it.rowId, it.refundType || "wallet", {
+        dryRun: isDryRun,
+        isAdmin: isAdminCall,
+        preloaded: preloaded
+      });
+      results.push(res);
+      if (res && res.success) {
+        totalRefund += Number(res.refundAmt) || 0;
+        totalAdjustment += Number(res.adjustment) || 0;
+        totalCancellationCharge += Number(res.cancellationCharge) || 0;
+      }
+    }
+
+    if (!isDryRun) SpreadsheetApp.flush();
+
+    return {
+      success: true,
+      dryRun: isDryRun,
+      totalRefund: Math.round(totalRefund),
+      totalAdjustment: Math.round(totalAdjustment),
+      totalCancellationCharge: Math.round(totalCancellationCharge),
+      results: results
+    };
+  };
+
+  if (isDryRun) return runCore();
+
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(20000);
+  } catch (e) {
+    return { success: false, error: "System busy. Please try again in a moment." };
+  }
+  try {
+    return runCore();
+  } catch (e) {
+    console.error(`deleteOrdersBatch failed for phone=${phone}: ${e && e.message}\n${e && e.stack}`);
+    return {
+      success: false,
+      error: "Could not cancel right now (a Google service blip). Please try again in a few seconds."
+    };
+  } finally {
+    try { lock.releaseLock(); } catch (e) {}
+  }
 }
 
 
