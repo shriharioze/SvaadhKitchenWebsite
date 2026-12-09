@@ -7,7 +7,7 @@
        silently hard-refreshes if they differ — closes the "user is
        running yesterday's cached HTML" gap. -->
   <!-- Read claude.md and bump version number for pages with changes -->
-  <meta name="app-version" content="v26.12.09.01">
+  <meta name="app-version" content="v26.12.09.02">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Svaadh Delivery</title>
@@ -190,7 +190,7 @@
     </div>
     <div class="login-err" id="dErr"></div>
     <div style="margin-top:16px;text-align:center;">
-      <span id="loginVerBadge" style="font-size:0.75rem; color:#64748b; font-weight:700; background:#f1f5f9; padding:3px 10px; border-radius:12px; border:1px solid #cbd5e1; display:inline-block; letter-spacing:0.5px;">v26.12.09.01</span>
+      <span id="loginVerBadge" style="font-size:0.75rem; color:#64748b; font-weight:700; background:#f1f5f9; padding:3px 10px; border-radius:12px; border:1px solid #cbd5e1; display:inline-block; letter-spacing:0.5px;">v26.12.09.02</span>
     </div>
   </div>
 </div>
@@ -283,7 +283,7 @@
 // compare its meta-version to this constant. If they differ, the
 // driver is running cached/stale HTML — silently hard-reload so the
 // newest build always wins.
-const DRIVER_VERSION  = "v26.12.09.01";
+const DRIVER_VERSION  = "v26.12.09.02";
 (async function _driverVersionCheck() {
   try {
     const loginBadge = document.getElementById("loginVerBadge");
@@ -971,9 +971,9 @@ function renderMealPanel(orders, meal) {
 }
 
 // Synced MyGate eligibility detector for driver card reminders
-const DRIVER_NO_MYGATE_EXCLUSIONS_RE = /\b(pg|p\.g|paying\s*guest|boys\s*pg|girls\s*pg|hostel|coliving|co-living|zolo|stanza|boston\s*living|youthville|flock|cybercity|cyber\s*city|gandharv|gandharva|marvel\s*fuego|fuego|destination\s*cent(?:re|er)|\bdc\b|mega\s*cent(?:re|er)|city\s*cent(?:re|er)|metapercept|office|corporate|tech\s*park|it\s*park|\bsez\b|workplace|desk|reception|cabin|hospital|clinic|momstory|sahyadri|noble\s*hospital|\bbank\b|shop|store|showroom|commercial|pickup|self\s*pickup|porter|independent|bungalow|chawl|commerzone|world\s*trade|business\s*(?:park|hub|bay|center|centre)|coworking|co-working|wework|awfis|regus|seasons\s*mall|amanora\s*mall)\b/i;
+const DRIVER_NO_MYGATE_EXCLUSIONS_RE = /\b(pg|p\.g|paying\s*guest|boys\s*pg|girls\s*pg|hostel|coliving|co-living|zolo|stanza|boston\s*living|youthville|flock|cybercity|cyber\s*city|ganga\s*serio|liviano|serio|gandharv|gandharva|marvel\s*fuego|fuego|destination\s*cent(?:re|er)|\bdc\b|mega\s*cent(?:re|er)|city\s*cent(?:re|er)|metapercept|office|corporate|tech\s*park|it\s*park|\bsez\b|workplace|desk|reception|cabin|hospital|clinic|momstory|sahyadri|noble\s*hospital|\bbank\b|shop|store|showroom|commercial|pickup|self\s*pickup|porter|independent|bungalow|chawl|commerzone|world\s*trade|business\s*(?:park|hub|bay|center|centre)|coworking|co-working|wework|awfis|regus|seasons\s*mall|amanora\s*mall)\b/i;
 const DRIVER_CYBERCITY_TOWER_RE = /\b(?:cybercity|cyber\s*city\s*)?tower\s*(?:[1-9]|1[0-2])\b/i;
-const DRIVER_MYGATE_SOCIETIES_RE = /\b(?:amanora|future\s*towers?|adreno|gold\s*towers?|metro\s*towers?|desire\s*towers?|gateway\s*towers?|neo\s*towers?|elevate(?:\s*towers?)?|sweet\s*water|trendy\s*towers?|aspire\s*towers?|vrindavan(?:\s*heights)?|elmwood|arbano|jasminium|cosmos|cosmo|laburnum(?:\s*park)?|labrunum|heliconia(?:\s*[12])?|sylvania|trillium|roystonea|royalstonea|zinnia|grevillea|iris|daffodils|erica|mulberry(?:\s*gardens?)?|acacia(?:\s*gardens?)?|royal\s*palms|nectar\s*field|nectarfield|ganga\s*serio|liviano|serio|forest\s*county|gera\s*(?:greensville|song\s*of\s*joy|emerald|park\s*view)|panchshil(?:\s*towers?)?|yoo\s*(?:villas|pune)|zen\s*estate|riverdale|eisha\s*(?:bella|zenith|lorelei|empire)?|vtp\s*(?:altair|pegasus|velvet|blue\s*waters?|leonara|euphoria)?|godrej\s*(?:infinity|rejuve|greens|elements|nurture)?|kumar\s*(?:prospera|paradise|pebble(?:\s*park)?|picasso|sienna|magna|city)|pebble\s*park|konark\s*(?:icon|vista|campus|pooram)|47\s*east|amar\s*ornate|laxmi\s*vihar|shree\s*laxmi|shri\s*laxmi|marvel\s*(?:diva|bounty|isolde|zephyr|cerise|arista)|ganga\s*(?:village|florentina|aurum|nebula|savera|skies)|aurum\s*park|bimbisara|green\s*city|greencity|ravima\s*newton|newton\s*homes|mantra(?:\s*(?:insignia|mesmer|meraki|29\s*gold))?|joyville|shapoorji(?:\s*pallonji)?|kolte\s*patil|rohan\s*(?:mithila|abhilasha|ananta|nidhi|lehza)?|bramha(?:\s*corp|\s*suncity)?|bramhacorp|palm\s*grove|sankalp|mont\s*vert|tinsel\s*town|pristine\s*(?:prolife|equinox|greens?)?|goel\s*ganga|solaris|venkatesh\s*graffiti|suyog\s*(?:nisarg|navkar|leela)?)\b/i;
+const DRIVER_MYGATE_SOCIETIES_RE = /\b(?:amanora|future\s*towers?|adreno|gold\s*towers?|metro\s*towers?|desire\s*towers?|gateway\s*towers?|neo\s*towers?|elevate(?:\s*towers?)?|sweet\s*water|trendy\s*towers?|aspire\s*towers?|vrindavan(?:\s*heights)?|elmwood|arbano|jasminium|cosmos|cosmo|laburnum(?:\s*park)?|labrunum|heliconia(?:\s*[12])?|sylvania|trillium|roystonea|royalstonea|zinnia|grevillea|iris|daffodils|erica|mulberry(?:\s*gardens?)?|acacia(?:\s*gardens?)?|royal\s*palms|nectar\s*field|nectarfield|forest\s*county|gera\s*(?:greensville|song\s*of\s*joy|emerald|park\s*view)|panchshil(?:\s*towers?)?|yoo\s*(?:villas|pune)|zen\s*estate|riverdale|eisha\s*(?:bella|zenith|lorelei|empire)?|vtp\s*(?:altair|pegasus|velvet|blue\s*waters?|leonara|euphoria)?|godrej\s*(?:infinity|rejuve|greens|elements|nurture)?|kumar\s*(?:prospera|paradise|pebble(?:\s*park)?|picasso|sienna|magna|city)|pebble\s*park|konark\s*(?:icon|vista|campus|pooram)|47\s*east|amar\s*ornate|laxmi\s*vihar|shree\s*laxmi|shri\s*laxmi|marvel\s*(?:diva|bounty|isolde|zephyr|cerise|arista)|ganga\s*(?:village|florentina|aurum|nebula|savera|skies)|aurum\s*park|bimbisara|green\s*city|greencity|ravima\s*newton|newton\s*homes|mantra(?:\s*(?:insignia|mesmer|meraki|29\s*gold))?|joyville|shapoorji(?:\s*pallonji)?|kolte\s*patil|rohan\s*(?:mithila|abhilasha|ananta|nidhi|lehza)?|bramha(?:\s*corp|\s*suncity)?|bramhacorp|palm\s*grove|sankalp|mont\s*vert|tinsel\s*town|pristine\s*(?:prolife|equinox|greens?)?|goel\s*ganga|solaris|venkatesh\s*graffiti|suyog\s*(?:nisarg|navkar|leela)?)\b/i;
 const DRIVER_GENERIC_RESIDENTIAL_RE = /\b(society|soc\.?|towers?|heights|enclave|apartments?|apts?|residency|residences?|vihar|gardens?|greens?|meadows?|palms?|crest|crown|avenue|county|estate|chs|coop|co-op)\b/i;
 
 function _isDriverOrderMyGateEligible(society, area, landmark) {
@@ -984,8 +984,8 @@ function _isDriverOrderMyGateEligible(society, area, landmark) {
   const combined = `${soc} ${ar} ${lm}`.toLowerCase();
   if (ar.toLowerCase() === "self pickup" || ar.toLowerCase() === "porter" || combined.includes("self pickup")) return false;
   if (DRIVER_NO_MYGATE_EXCLUSIONS_RE.test(combined)) return false;
+  if (DRIVER_CYBERCITY_TOWER_RE.test(combined)) return false;
   if (DRIVER_MYGATE_SOCIETIES_RE.test(combined)) return true;
-  if (!combined.includes("amanora") && DRIVER_CYBERCITY_TOWER_RE.test(combined)) return false;
   if (DRIVER_GENERIC_RESIDENTIAL_RE.test(soc)) return true;
   return false;
 }

@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="robots" content="index, follow">
   <meta name="author" content="Svaadh Kitchen">
-  <meta name="app-version" content="v26.12.09.01">
+  <meta name="app-version" content="v26.12.09.02">
 
   <!-- PWA & Mobile Web App -->
   <link rel="manifest" href="manifest.json">
@@ -4144,7 +4144,7 @@
       <button type="button" class="pd-item" onclick="closeProfileDrawer(); showManageOrders();">
         <span class="pd-icon">🛒</span><span class="pd-label">Manage Orders</span>
       </button>
-      <button type="button" class="pd-item" id="pdMyGateItem" onclick="closeProfileDrawer(); openFrequentMyGateModal();">
+      <button type="button" class="pd-item" id="pdMyGateItem" style="display:none;" onclick="closeProfileDrawer(); openFrequentMyGateModal();">
         <span class="pd-icon">🏢</span><span class="pd-label">MyGate Frequent Pass <span id="pdMyGateBadge" style="font-size:0.68rem; color:#64748b; font-weight:600; margin-left:4px;"></span></span>
       </button>
       <button type="button" class="pd-item" id="pdBillItem" style="display:none;" onclick="closeProfileDrawer(); showOnAccountBillModal();">
@@ -5642,7 +5642,7 @@
     // ═══════════════════════════════════════════════════════════
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz-wwECc_mSh949babtRt8OAvFbnJJzH5X9JS_PsN-f-IMHeYkQMj54fwXRs6PevK0W/exec"; // PRODUCTION
     // Read claude.md and bump version number for pages with changes
-    const APP_VERSION = "v26.12.09.01";
+    const APP_VERSION = "v26.12.09.02";
     // ══ LIVIANO-SERIO STOREFRONT MARKER ════════════════════════════════════
     // This page is the Liviano-Serio storefront (single fixed drop location).
     // STOREFRONT is injected into EVERY POST body by apiPost() below — the
@@ -12878,30 +12878,19 @@
       // Esc to dismiss. Skipped when the recovery path already confirmed (it passes
       // skipVerifyModal=true to avoid a second, redundant modal).
       if (!skipVerifyModal) showOrderVerifyModal();
-      else setTimeout(() => { try { if (!document.getElementById("myGateModal")) showMyGateModal(null, id); } catch (_) {} }, 400);
     }
 
     // ── MYGATE ELIGIBILITY DETECTOR & PERSISTENT FREQUENT PASS ──
-    const NO_MYGATE_EXCLUSIONS_REGEX = /\b(pg|p\.g|paying\s*guest|boys\s*pg|girls\s*pg|hostel|coliving|co-living|zolo|stanza|boston\s*living|youthville|flock|cybercity|cyber\s*city|gandharv|gandharva|marvel\s*fuego|fuego|destination\s*cent(?:re|er)|\bdc\b|mega\s*cent(?:re|er)|city\s*cent(?:re|er)|metapercept|office|corporate|tech\s*park|it\s*park|\bsez\b|workplace|desk|reception|cabin|hospital|clinic|momstory|sahyadri|noble\s*hospital|\bbank\b|shop|store|showroom|commercial|pickup|self\s*pickup|porter|independent|bungalow|chawl|commerzone|world\s*trade|business\s*(?:park|hub|bay|center|centre)|coworking|co-working|wework|awfis|regus|seasons\s*mall|amanora\s*mall)\b/i;
+    const NO_MYGATE_EXCLUSIONS_REGEX = /\b(pg|p\.g|paying\s*guest|boys\s*pg|girls\s*pg|hostel|coliving|co-living|zolo|stanza|boston\s*living|youthville|flock|cybercity|cyber\s*city|ganga\s*serio|liviano|serio|gandharv|gandharva|marvel\s*fuego|fuego|destination\s*cent(?:re|er)|\bdc\b|mega\s*cent(?:re|er)|city\s*cent(?:re|er)|metapercept|office|corporate|tech\s*park|it\s*park|\bsez\b|workplace|desk|reception|cabin|hospital|clinic|momstory|sahyadri|noble\s*hospital|\bbank\b|shop|store|showroom|commercial|pickup|self\s*pickup|porter|independent|bungalow|chawl|commerzone|world\s*trade|business\s*(?:park|hub|bay|center|centre)|coworking|co-working|wework|awfis|regus|seasons\s*mall|amanora\s*mall)\b/i;
 
     const CYBERCITY_TOWER_REGEX = /\b(?:cybercity|cyber\s*city\s*)?tower\s*(?:[1-9]|1[0-2])\b/i;
 
-    const MYGATE_RESIDENTIAL_SOCIETIES_RE = /\b(?:amanora|future\s*towers?|adreno|gold\s*towers?|metro\s*towers?|desire\s*towers?|gateway\s*towers?|neo\s*towers?|elevate(?:\s*towers?)?|sweet\s*water|trendy\s*towers?|aspire\s*towers?|vrindavan(?:\s*heights)?|elmwood|arbano|jasminium|cosmos|cosmo|laburnum(?:\s*park)?|labrunum|heliconia(?:\s*[12])?|sylvania|trillium|roystonea|royalstonea|zinnia|grevillea|iris|daffodils|erica|mulberry(?:\s*gardens?)?|acacia(?:\s*gardens?)?|royal\s*palms|nectar\s*field|nectarfield|ganga\s*serio|liviano|serio|forest\s*county|gera\s*(?:greensville|song\s*of\s*joy|emerald|park\s*view)|panchshil(?:\s*towers?)?|yoo\s*(?:villas|pune)|zen\s*estate|riverdale|eisha\s*(?:bella|zenith|lorelei|empire)?|vtp\s*(?:altair|pegasus|velvet|blue\s*waters?|leonara|euphoria)?|godrej\s*(?:infinity|rejuve|greens|elements|nurture)?|kumar\s*(?:prospera|paradise|pebble(?:\s*park)?|picasso|sienna|magna|city)|pebble\s*park|konark\s*(?:icon|vista|campus|pooram)|47\s*east|amar\s*ornate|laxmi\s*vihar|shree\s*laxmi|shri\s*laxmi|marvel\s*(?:diva|bounty|isolde|zephyr|cerise|arista)|ganga\s*(?:village|florentina|aurum|nebula|savera|skies)|aurum\s*park|bimbisara|green\s*city|greencity|ravima\s*newton|newton\s*homes|mantra(?:\s*(?:insignia|mesmer|meraki|29\s*gold))?|joyville|shapoorji(?:\s*pallonji)?|kolte\s*patil|rohan\s*(?:mithila|abhilasha|ananta|nidhi|lehza)?|bramha(?:\s*corp|\s*suncity)?|bramhacorp|palm\s*grove|sankalp|mont\s*vert|tinsel\s*town|pristine\s*(?:prolife|equinox|greens?)?|goel\s*ganga|solaris|venkatesh\s*graffiti|suyog\s*(?:nisarg|navkar|leela)?)\b/i;
+    const MYGATE_RESIDENTIAL_SOCIETIES_RE = /\b(?:amanora|future\s*towers?|adreno|gold\s*towers?|metro\s*towers?|desire\s*towers?|gateway\s*towers?|neo\s*towers?|elevate(?:\s*towers?)?|sweet\s*water|trendy\s*towers?|aspire\s*towers?|vrindavan(?:\s*heights)?|elmwood|arbano|jasminium|cosmos|cosmo|laburnum(?:\s*park)?|labrunum|heliconia(?:\s*[12])?|sylvania|trillium|roystonea|royalstonea|zinnia|grevillea|iris|daffodils|erica|mulberry(?:\s*gardens?)?|acacia(?:\s*gardens?)?|royal\s*palms|nectar\s*field|nectarfield|forest\s*county|gera\s*(?:greensville|song\s*of\s*joy|emerald|park\s*view)|panchshil(?:\s*towers?)?|yoo\s*(?:villas|pune)|zen\s*estate|riverdale|eisha\s*(?:bella|zenith|lorelei|empire)?|vtp\s*(?:altair|pegasus|velvet|blue\s*waters?|leonara|euphoria)?|godrej\s*(?:infinity|rejuve|greens|elements|nurture)?|kumar\s*(?:prospera|paradise|pebble(?:\s*park)?|picasso|sienna|magna|city)|pebble\s*park|konark\s*(?:icon|vista|campus|pooram)|47\s*east|amar\s*ornate|laxmi\s*vihar|shree\s*laxmi|shri\s*laxmi|marvel\s*(?:diva|bounty|isolde|zephyr|cerise|arista)|ganga\s*(?:village|florentina|aurum|nebula|savera|skies)|aurum\s*park|bimbisara|green\s*city|greencity|ravima\s*newton|newton\s*homes|mantra(?:\s*(?:insignia|mesmer|meraki|29\s*gold))?|joyville|shapoorji(?:\s*pallonji)?|kolte\s*patil|rohan\s*(?:mithila|abhilasha|ananta|nidhi|lehza)?|bramha(?:\s*corp|\s*suncity)?|bramhacorp|palm\s*grove|sankalp|mont\s*vert|tinsel\s*town|pristine\s*(?:prolife|equinox|greens?)?|goel\s*ganga|solaris|venkatesh\s*graffiti|suyog\s*(?:nisarg|navkar|leela)?)\b/i;
 
     const GENERIC_RESIDENTIAL_REGEX = /\b(society|soc\.?|towers?|heights|enclave|apartments?|apts?|residency|residences?|vihar|gardens?|greens?|meadows?|palms?|crest|crown|avenue|county|estate|chs|coop|co-op)\b/i;
 
     function isMyGateEligibleAddress(society, area, landmark) {
-      if (typeof LS_DELIVERY_ENABLED !== "undefined" && !LS_DELIVERY_ENABLED) return false;
-      const soc = String(society || "").trim();
-      const ar  = String(area || "").trim();
-      const lm  = String(landmark || "").trim();
-      if (!soc) return false;
-      const combined = `${soc} ${ar} ${lm}`.toLowerCase();
-      if (ar.toLowerCase() === "self pickup" || ar.toLowerCase() === "porter" || combined.includes("self pickup")) return false;
-      if (NO_MYGATE_EXCLUSIONS_REGEX.test(combined)) return false;
-      if (MYGATE_RESIDENTIAL_SOCIETIES_RE.test(combined)) return true;
-      if (!combined.includes("amanora") && CYBERCITY_TOWER_REGEX.test(combined)) return false;
-      if (GENERIC_RESIDENTIAL_REGEX.test(soc)) return true;
+      // Liviano-Serio storefront & societies do not use the MyGate pre-approval modal
       return false;
     }
 
@@ -13066,8 +13055,7 @@
     }
 
     function shouldShowMyGateModal() {
-      const ctx = _collectOrderedContextForMyGate();
-      return ctx.addressEligible && !ctx.hasActiveFrequent;
+      return false;
     }
 
     function _computeSuggestedPassValidUntil(orderedDates) {
@@ -13492,7 +13480,7 @@
       document.getElementById("orderVerifyBtn").addEventListener("click", function(){
         stopped = true;
         overlay.remove();
-        showMyGateModal(showManageOrders, S.lastOrderId || "");
+        showManageOrders();
       });
 
       // What to look for: explicit cart (recovery) or what we just placed (confirm).
@@ -13516,7 +13504,7 @@
         if (body)  { body.style.background = "#f0fdf4"; body.style.borderColor = "#bbf7d0"; body.style.color = "#166534"; body.style.textAlign = "center";
           body.innerHTML = 'We found your order in your list — you\'re all set. 🎉<br><span style="font-size:0.78rem;color:#4d7c0f;">Your meal is confirmed.</span>'; }
         if (btn) { btn.textContent = "✓ Great"; btn.style.background = "linear-gradient(135deg,#16a34a,#15803d)";
-          btn.onclick = function(){ stopped = true; overlay.remove(); showMyGateModal(showManageOrders, order_id || S.lastOrderId || ""); }; }
+          btn.onclick = function(){ stopped = true; overlay.remove(); showManageOrders(); }; }
       }
 
       function showManualFallback() {
