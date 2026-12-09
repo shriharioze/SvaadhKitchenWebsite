@@ -7,14 +7,14 @@
        silently hard-refreshes if they differ — closes the "user is
        running yesterday's cached HTML" gap. -->
   <!-- Read claude.md and bump version number for pages with changes -->
-  <meta name="app-version" content="v26.12.08.03">
+  <meta name="app-version" content="v26.12.09.01">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Svaadh Delivery</title>
 <link rel="icon" type="image/x-icon" href="../images/svaadh-kitchen-hero.PNG">
 <link rel="shortcut icon" href="../images/svaadh-kitchen-hero.PNG">
-<link rel="stylesheet" href="../modals-svaadh.css">
-<script src="../modals-svaadh.js"></script>
+<link rel="stylesheet" href="../modals-svaadh.css?v=20261209">
+<script src="../modals-svaadh.js?v=20261209"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
   body{font-family:'Segoe UI',sans-serif;background:#f0f2f5;color:#222;min-height:100vh;}
@@ -39,16 +39,18 @@
   #shell{display:none;padding-bottom:100px;}
   #shell.on{display:block;}
 
+  /* ── STICKY HEADER & TABS WRAPPER ── */
+  .driver-sticky-nav{position:sticky;top:0;z-index:10;box-shadow:0 2px 8px rgba(0,0,0,0.08);}
   /* ── TOP BAR ── */
-  .topbar{background:#1E1240;color:#fff;padding:12px 16px;position:sticky;top:0;z-index:10;}
-  .topbar-row1{display:flex;align-items:center;justify-content:space-between;}
+  .topbar{background:#1E1240;color:#fff;padding:12px 16px;}
+  .topbar-row1{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;}
   .topbar-title{font-size:1rem;font-weight:700;letter-spacing:0.03em;}
-  .sync-badge{font-size:0.65rem;color:rgba(255,255,255,0.65);background:rgba(0,0,0,0.15);padding:2px 8px;border-radius:99px;}
-  .topbar-date{display:flex;align-items:center;gap:8px;margin-top:8px;}
-  .topbar-date input[type=date]{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);color:#fff;padding:5px 10px;border-radius:8px;font-size:0.8rem;flex:1;}
+  .sync-badge{font-size:0.65rem;color:rgba(255,255,255,0.82);background:rgba(0,0,0,0.22);padding:2px 8px;border-radius:99px;}
+  .topbar-date{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap;}
+  .topbar-date input[type=date]{background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.35);color:#fff;padding:5px 10px;border-radius:8px;font-size:0.8rem;flex:1 1 135px;min-width:0;}
   .topbar-date input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);}
-  .load-btn{background:#fff;color:#1E1240;border:none;font-weight:700;padding:6px 14px;border-radius:8px;cursor:pointer;font-size:0.8rem;white-space:nowrap;}
-  .export-btn{background:#E8C840;color:#1a1400;border:none;font-weight:700;padding:6px 14px;border-radius:8px;cursor:pointer;font-size:0.8rem;white-space:nowrap;}
+  .load-btn{background:#fff;color:#1E1240;border:none;font-weight:700;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.8rem;white-space:nowrap;}
+  .export-btn{background:#E8C840;color:#1a1400;border:none;font-weight:700;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.8rem;white-space:nowrap;}
   .export-btn:active{background:#c9ab00;}
 
   /* ── EXPORT MODAL ── */
@@ -63,10 +65,10 @@
   .export-confirm-btn{background:#E8C840;color:#1a1400;}
 
   /* ── TABS ── */
-  .tabs{display:flex;background:#fff;border-bottom:2px solid #eee;position:sticky;top:90px;z-index:9;}
-  .tab{flex:1;padding:12px 4px;text-align:center;font-size:0.8rem;font-weight:600;color:#aaa;border:none;background:none;cursor:pointer;border-bottom:3px solid transparent;transition:all 0.15s;}
+  .tabs{display:flex;background:#fff;border-bottom:2px solid #eee;}
+  .tab{flex:1;padding:12px 4px;text-align:center;font-size:0.8rem;font-weight:700;color:#555;border:none;background:none;cursor:pointer;border-bottom:3px solid transparent;transition:all 0.15s;}
   .tab.active{color:#1E1240;border-bottom-color:#1E1240;}
-  .tab-count{display:inline-block;background:#f0f0f0;color:#888;font-size:0.65rem;padding:1px 6px;border-radius:10px;margin-left:4px;}
+  .tab-count{display:inline-block;background:#e8e8e8;color:#444;font-size:0.65rem;padding:1px 6px;border-radius:10px;margin-left:4px;}
   .tab.active .tab-count{background:#fde8e8;color:#1E1240;}
 
   /* ── PROGRESS STRIP ── */
@@ -118,27 +120,29 @@
   .order-num{font-size:0.65rem;font-weight:700;color:#1E1240;letter-spacing:0.05em;}
   .delivered-time{font-size:0.68rem;font-weight:700;color:#27ae60;background:#eafaf1;padding:2px 8px;border-radius:99px;}
   .cust-name{font-size:1.05rem;font-weight:700;color:#111;margin-bottom:2px;}
-  .cust-phone{font-size:0.85rem;color:#666;margin-bottom:10px;}
-  .address-box{background:#f9f9f9;border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:0.82rem;color:#444;line-height:1.5;}
+  .cust-phone{font-size:0.85rem;color:#3f3f46;font-weight:600;margin-bottom:10px;}
+  .address-box{background:#f5f6f8;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:0.84rem;color:#1e293b;line-height:1.5;}
 
   /* ── MOBILE OPT ── */
   @media (max-width: 400px) {
+    .topbar { padding: 10px 12px; }
     .topbar-title { font-size: 0.9rem; }
-    .tab { font-size: 0.72rem; padding: 12px 2px; }
+    .load-btn, .export-btn { padding: 6px 9px; font-size: 0.74rem; }
+    .tab { font-size: 0.72rem; padding: 10px 2px; }
     .cust-name { font-size: 0.98rem; }
     .btn-whatsapp { font-size: 0.8rem; padding: 10px; }
     .btn-sms { font-size: 0.8rem; padding: 10px; }
   }
-  .landmark{font-size:0.78rem;color:#888;margin-top:4px;}
-  .landmark span{color:#e67e22;font-weight:600;}
-  .notes-box{background:#fff8e1;border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:0.78rem;color:#856404;}
+  .landmark{font-size:0.78rem;color:#52525b;margin-top:4px;}
+  .landmark span{color:#c2410c;font-weight:700;}
+  .notes-box{background:#fff8e1;border:1px solid #fcd34d;border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:0.8rem;color:#78350f;font-weight:600;}
   .card-actions{display:flex;gap:8px;margin-bottom:10px;}
-  .btn-call{flex:1;background:#27ae60;color:#fff;border:none;border-radius:10px;padding:11px;font-size:0.85rem;font-weight:700;cursor:pointer;text-decoration:none;text-align:center;display:block;}
-  .btn-maps{flex:1;background:#1a73e8;color:#fff;border:none;border-radius:10px;padding:11px;font-size:0.85rem;font-weight:700;cursor:pointer;text-decoration:none;text-align:center;display:block;}
+  .btn-call{flex:1;background:#15803d;color:#fff;border:none;border-radius:10px;padding:11px;font-size:0.85rem;font-weight:700;cursor:pointer;text-decoration:none;text-align:center;display:block;}
+  .btn-maps{flex:1;background:#1d4ed8;color:#fff;border:none;border-radius:10px;padding:11px;font-size:0.85rem;font-weight:700;cursor:pointer;text-decoration:none;text-align:center;display:block;}
   .btn-maps.disabled{background:#ccc;pointer-events:none;}
 
   /* ── DELIVERED BUTTON ── */
-  .btn-delivered{width:100%;padding:12px;border-radius:10px;border:2px dashed #ccc;background:#fafafa;color:#888;font-size:0.88rem;font-weight:700;cursor:pointer;transition:all 0.15s;display:flex;align-items:center;justify-content:center;gap:8px;}
+  .btn-delivered{width:100%;padding:12px;border-radius:10px;border:2px dashed #9ca3af;background:#f8fafc;color:#374151;font-size:0.88rem;font-weight:700;cursor:pointer;transition:all 0.15s;display:flex;align-items:center;justify-content:center;gap:8px;}
   .btn-delivered:active{background:#f0f0f0;}
   .btn-delivered.done{border:2px solid #27ae60;background:#eafaf1;color:#27ae60;cursor:default;}
 
@@ -186,17 +190,18 @@
     </div>
     <div class="login-err" id="dErr"></div>
     <div style="margin-top:16px;text-align:center;">
-      <span id="loginVerBadge" style="font-size:0.75rem; color:#64748b; font-weight:700; background:#f1f5f9; padding:3px 10px; border-radius:12px; border:1px solid #cbd5e1; display:inline-block; letter-spacing:0.5px;">v26.12.08.03</span>
+      <span id="loginVerBadge" style="font-size:0.75rem; color:#64748b; font-weight:700; background:#f1f5f9; padding:3px 10px; border-radius:12px; border:1px solid #cbd5e1; display:inline-block; letter-spacing:0.5px;">v26.12.09.01</span>
     </div>
   </div>
 </div>
 
 <!-- SHELL -->
 <div id="shell">
+  <div class="driver-sticky-nav">
   <div class="topbar">
     <div class="topbar-row1">
       <div class="topbar-title">🛵 Svaadh Delivery</div>
-      <div style="display:flex;align-items:center;gap:12px;">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <div id="wakeStatus" class="wake-status">⚡ Wake: Off</div>
         <span class="sync-badge" id="syncBadge">—</span>
         <button onclick="logout()" style="background:none;border:none;color:#fff;font-size:1.1rem;cursor:pointer;padding:4px;display:flex;align-items:center;justify-content:center;opacity:0.8;" title="Logout">🔐</button>
@@ -210,14 +215,22 @@
       <button class="export-btn" onclick="rebuildRoute()" title="Learn the best stop order from the last 30 days of deliveries">🧭 Optimize route</button>
     </div>
     <div style="display:flex;align-items:center;gap:8px;padding:6px 4px 0;flex-wrap:wrap;">
-      <span style="font-size:0.66rem;color:rgba(255,255,255,0.6);">Sort by:</span>
+      <span style="font-size:0.66rem;color:rgba(255,255,255,0.72);">Sort by:</span>
       <div style="display:inline-flex;border:1px solid rgba(255,255,255,0.25);border-radius:99px;overflow:hidden;">
         <button id="sortBtnRoute" onclick="setSortMode('route')" style="background:none;border:none;color:#fff;font-size:0.68rem;font-weight:700;padding:4px 12px;cursor:pointer;">🧭 Route</button>
         <button id="sortBtnName" onclick="setSortMode('name')" style="background:none;border:none;color:#fff;font-size:0.68rem;font-weight:700;padding:4px 12px;cursor:pointer;">🔤 A–Z</button>
         <button id="sortBtnArea" onclick="setSortMode('area')" style="background:none;border:none;color:#fff;font-size:0.68rem;font-weight:700;padding:4px 12px;cursor:pointer;">📌 Area</button>
       </div>
-      <span id="routeStatus" style="font-size:0.62rem;color:rgba(255,255,255,0.55);"></span>
+      <span id="routeStatus" style="font-size:0.62rem;color:rgba(255,255,255,0.65);"></span>
     </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" id="tab_Breakfast" onclick="switchTab('Breakfast')">🌅 Breakfast<span class="tab-count" id="cnt_Breakfast">0</span></button>
+    <button class="tab" id="tab_Lunch" onclick="switchTab('Lunch')">☀️ Lunch<span class="tab-count" id="cnt_Lunch">0</span></button>
+    <button class="tab" id="tab_Dinner" onclick="switchTab('Dinner')">🌙 Dinner<span class="tab-count" id="cnt_Dinner">0</span></button>
+  </div>
   </div>
 
   <!-- EXPORT MODAL -->
@@ -237,13 +250,6 @@
         <button class="export-confirm-btn" onclick="confirmExport()">📄 Save to Drive</button>
       </div>
     </div>
-  </div>
-
-  <!-- TABS -->
-  <div class="tabs">
-    <button class="tab active" id="tab_Breakfast" onclick="switchTab('Breakfast')">🌅 Breakfast<span class="tab-count" id="cnt_Breakfast">0</span></button>
-    <button class="tab" id="tab_Lunch" onclick="switchTab('Lunch')">☀️ Lunch<span class="tab-count" id="cnt_Lunch">0</span></button>
-    <button class="tab" id="tab_Dinner" onclick="switchTab('Dinner')">🌙 Dinner<span class="tab-count" id="cnt_Dinner">0</span></button>
   </div>
 
   <!-- PROGRESS STRIP -->
@@ -277,7 +283,7 @@
 // compare its meta-version to this constant. If they differ, the
 // driver is running cached/stale HTML — silently hard-reload so the
 // newest build always wins.
-const DRIVER_VERSION  = "v26.12.08.03";
+const DRIVER_VERSION  = "v26.12.09.01";
 (async function _driverVersionCheck() {
   try {
     const loginBadge = document.getElementById("loginVerBadge");
@@ -377,6 +383,8 @@ function applyDriverSearch(meal, query) {
     card.style.display = match ? "" : "none";
     if (match) shown++;
   });
+  const clr = document.getElementById("searchClr_" + meal);
+  if (clr) clr.style.display = q ? "inline-flex" : "none";
   const meta = document.getElementById("searchMeta_" + meal);
   if (meta) {
     if (!q) meta.textContent = "";
@@ -388,10 +396,8 @@ function applyDriverSearch(meal, query) {
 function clearDriverSearch(meal) {
   _searchQuery[meal] = "";
   const input = document.getElementById("search_" + meal);
-  if (input) input.value = "";
+  if (input) { input.value = ""; input.focus(); }
   applyDriverSearch(meal, "");
-  // Hide the clear-button on next render by re-applying empty value;
-  // the input is still focusable and ready for another query.
 }
 
     // (Version check removed to prevent infinite loops)
@@ -620,6 +626,8 @@ async function silentPoll() {
           const tBadge = document.getElementById("dtag_"+o.submissionId);
           if (tBadge) { tBadge.style.display=""; tBadge.textContent = `✅ ${fmtTime(o.deliveredAt) || "Delivered"}`; }
           if (ubtn) ubtn.style.display = "flex";
+          const mgRem = document.getElementById("mgrem_"+o.submissionId);
+          if (mgRem) mgRem.style.display = "none";
           // Update local data + push to bottom
           const local = (_ordersData[meal]||[]).find(lo=>lo.submissionId===o.submissionId);
           if (local && !local.deliveredAt) {
@@ -654,6 +662,8 @@ async function silentPoll() {
           const tBadge = document.getElementById("dtag_"+o.submissionId);
           if (tBadge) { tBadge.style.display="none"; tBadge.textContent = ""; }
           if (ubtn) ubtn.style.display = "none";
+          const mgRem = document.getElementById("mgrem_"+o.submissionId);
+          if (mgRem && mgRem.getAttribute("data-mg-eligible") === "1") mgRem.style.display = "flex";
           anyUpdate = true;
         }
       });
@@ -743,6 +753,8 @@ function _consolidateEnkin(orders) {
   rep.name = `Enkin (×${enkinOrders.length})`;
   rep._enkinGroupIds = enkinOrders.map(o => o.submissionId);
   rep._enkinNames = enkinOrders.map(o => o.name);
+  const codeHolder = enkinOrders.find(o => String(o.myGateCode || "").trim());
+  if (codeHolder) rep.myGateCode = codeHolder.myGateCode;
   // If ANY Enkin is already delivered, the group is delivered (use earliest time)
   const deliveredOnes = enkinOrders.filter(o => o.deliveredAt);
   if (deliveredOnes.length === enkinOrders.length) {
@@ -825,6 +837,7 @@ function renderAll(data) {
   updateProgress(activeMeal);
 }
 
+const _celebratedMeals = {};
 function updateProgress(meal) {
   const orders = _ordersData[meal] || [];
   const total  = orders.length;
@@ -841,9 +854,16 @@ function updateProgress(meal) {
   // Tab count shows remaining
   const remaining = total - done;
   document.getElementById("cnt_"+meal).textContent = remaining > 0 ? remaining : "✓";
-  // Cash badge logic removed
-  // Check if all done
-  if (done === total && total > 0) checkAllDone(meal);
+  // Celebrate only once when a meal finishes on this date (never repeat on tab switch)
+  const dateKey = (document.getElementById("datePicker")?.value || "") + "_" + meal;
+  if (done === total && total > 0) {
+    if (!_celebratedMeals[dateKey]) {
+      _celebratedMeals[dateKey] = true;
+      checkAllDone(meal);
+    }
+  } else {
+    delete _celebratedMeals[dateKey];
+  }
 }
 
 function checkAllDone(meal) {
@@ -921,8 +941,8 @@ function renderMealPanel(orders, meal) {
     <div style="position:relative;">
       <input type="search" id="search_${meal}" placeholder="🔍 Search name or area…" value="${prevQuery.replace(/"/g,'&quot;')}"
              oninput="applyDriverSearch('${meal}', this.value)"
-             style="width:100%;padding:8px 32px 8px 12px;font-size:0.85rem;border:1.5px solid #ddd;border-radius:10px;font-family:inherit;box-sizing:border-box;background:#fafafa;">
-      ${prevQuery ? `<button type="button" onclick="clearDriverSearch('${meal}')" aria-label="Clear" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:1rem;color:#888;padding:4px 8px;">✕</button>` : ""}
+             style="width:100%;padding:8px 34px 8px 12px;font-size:0.85rem;border:1.5px solid #cbd5e1;border-radius:10px;font-family:inherit;box-sizing:border-box;background:#fafafa;color:#111;">
+      <button type="button" id="searchClr_${meal}" onclick="clearDriverSearch('${meal}')" aria-label="Clear" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:1rem;color:#555;padding:4px 8px;display:${prevQuery ? 'inline-flex' : 'none'};align-items:center;justify-content:center;">✕</button>
     </div>
     <div id="searchMeta_${meal}" style="font-size:0.7rem;color:#888;margin-top:4px;min-height:14px;"></div>
   </div>`;
@@ -964,8 +984,8 @@ function _isDriverOrderMyGateEligible(society, area, landmark) {
   const combined = `${soc} ${ar} ${lm}`.toLowerCase();
   if (ar.toLowerCase() === "self pickup" || ar.toLowerCase() === "porter" || combined.includes("self pickup")) return false;
   if (DRIVER_NO_MYGATE_EXCLUSIONS_RE.test(combined)) return false;
-  if (!combined.includes("amanora") && DRIVER_CYBERCITY_TOWER_RE.test(combined)) return false;
   if (DRIVER_MYGATE_SOCIETIES_RE.test(combined)) return true;
+  if (!combined.includes("amanora") && DRIVER_CYBERCITY_TOWER_RE.test(combined)) return false;
   if (DRIVER_GENERIC_RESIDENTIAL_RE.test(soc)) return true;
   return false;
 }
@@ -1046,16 +1066,16 @@ function renderCard(o, i, meal) {
     : encodeURIComponent(`✅ Hi ${o.name}! Your ${meal} has been delivered. 🙏 If you don't see it at your door, please check the bag kept outside — that's where we place it. 🛍️ (Keeping a bag out helps us deliver everyone's meals faster!) Thank you!`);
   const waNum  = hasPhone ? "91" + o.phone.replace(/\D/g,"").slice(-10) : "";
 
-  const isMgEligible = !isDelivered && !isPickup && !isPorter && hasPhone &&
+  const isEnkinGroup = !!(o._enkinGroupIds && o._enkinGroupIds.length > 1);
+  const canShowMgRem = !isPickup && !isPorter && hasPhone && !o.myGateCode &&
     _isDriverOrderMyGateEligible(displaySociety, displayArea, displayLandmark);
-  const custFirstName = String(o.name || "there").replace(/^\[(?:LS|IA)\]\s*/i, "").trim().split(/\s+/)[0] || "there";
+  const custFirstName = isEnkinGroup ? "Team Enkin" : (String(o.name || "there").replace(/^\[(?:LS|IA)\]\s*/i, "").trim().split(/\s+/)[0] || "there");
   const mgRemindWaText = encodeURIComponent(`Hi ${custFirstName}, starting out for your ${meal} delivery (ETA ~15–20 mins). Please tap Pre-Approve in MyGate if needed so I can deliver smoothly without gate delay! 🙏`);
 
   // Build search string: name + area + porter/pickup keywords (for instant filtering)
   const searchStr = [String(o.name||""), displayArea, String(o.society||""), isPorter ? "porter courier" : "", isPickup ? "self pickup" : ""].join(" ").toLowerCase().replace(/"/g,'&quot;');
 
   // Enkin consolidated card: show a badge listing all individual names
-  const isEnkinGroup = !!(o._enkinGroupIds && o._enkinGroupIds.length > 1);
   const enkinBadge = isEnkinGroup
     ? `<div style="background:#f3e5f5;border:1px solid #ce93d8;border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:0.78rem;color:#6a1b9a;">
          📦 <b>Consolidated:</b> ${o._enkinNames.join(", ")}
@@ -1081,10 +1101,10 @@ function renderCard(o, i, meal) {
     ${enkinBadge}
     ${o.myGateCode ? `<div style="background:#fff3e0;border:1px solid #ffcc80;border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:0.85rem;color:#e65100;font-weight:700;display:flex;align-items:center;">
          🏢 MyGate Code: <span style="font-size:1.1rem;letter-spacing:1px;background:#ffe0b2;padding:2px 6px;border-radius:4px;margin-left:8px;">${o.myGateCode}</span>
-       </div>` : (isMgEligible ? `<a href="https://wa.me/${waNum}?text=${mgRemindWaText}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f0f9ff;border:1.5px dashed #0284c7;border-radius:10px;padding:8px 12px;margin-bottom:10px;text-decoration:none;color:#0369a1;font-size:0.8rem;font-weight:700;">
+       </div>` : (canShowMgRem ? `<div id="mgrem_${o.submissionId}" data-mg-eligible="1" style="display:${isDelivered ? 'none' : 'flex'};align-items:center;justify-content:space-between;gap:8px;background:#f0f9ff;border:1.5px dashed #0284c7;border-radius:10px;padding:8px 10px;margin-bottom:10px;color:#0369a1;font-size:0.8rem;font-weight:700;">
          <span>🏢 No MyGate code on file</span>
-         <span style="background:#0284c7;color:#fff;padding:4px 9px;border-radius:7px;font-size:0.74rem;white-space:nowrap;">📲 Ask Pre-Approve</span>
-       </a>` : "")}
+         <a href="https://wa.me/${waNum}?text=${mgRemindWaText}" target="_blank" rel="noopener" style="background:#0284c7;color:#fff;padding:5px 10px;border-radius:7px;font-size:0.74rem;font-weight:700;text-decoration:none;white-space:nowrap;flex-shrink:0;">📲 Ask Pre-Approve</a>
+       </div>` : "")}
     <div class="address-box" style="${isPorter ? 'background:#fff8e6;border:1.5px solid #fde68a;padding:12px;border-radius:10px;' : (isPickup ? 'background:#fef2f2;border:1.5px solid #fecaca;padding:12px;border-radius:10px;' : '')}">
       ${isPorter ? `
         <div style="color:#b45309; font-size:1.1rem; font-weight:800; display:flex; align-items:center; gap:6px; margin-bottom:4px;">
@@ -1315,6 +1335,8 @@ async function markDelivered(submissionId, meal, btn) {
     if (order) order.deliveredAt = deliveredAt;
     const ubtn = document.getElementById("ubtn_"+submissionId);
     if (ubtn) ubtn.style.display = "flex";
+    const mgRem = document.getElementById("mgrem_"+submissionId);
+    if (mgRem) mgRem.style.display = "none";
     updateProgress(meal);
     setTimeout(() => { const panel = document.getElementById("panel_"+meal); if (card && panel) panel.appendChild(card); }, 500);
 
@@ -1346,6 +1368,8 @@ async function markDelivered(submissionId, meal, btn) {
   if (order) order.deliveredAt = deliveredAt;
   const ubtn = document.getElementById("ubtn_"+submissionId);
   if (ubtn) ubtn.style.display = "flex";
+  const mgRem = document.getElementById("mgrem_"+submissionId);
+  if (mgRem && !mgRem.id.endsWith("disabled")) mgRem.style.display = "none";
   updateProgress(meal);
   setTimeout(() => { const panel = document.getElementById("panel_"+meal); if (card && panel) panel.appendChild(card); }, 500);
 
@@ -1430,6 +1454,8 @@ async function unmarkDelivered(submissionId, meal, btn) {
   // Hide unmark button
   btn.style.display = "none";
   sBtnLoading(btn, false);
+  const mgRem = document.getElementById("mgrem_"+submissionId);
+  if (mgRem && mgRem.getAttribute("data-mg-eligible") === "1") mgRem.style.display = "flex";
 
   updateProgress(meal);
 
@@ -1657,14 +1683,13 @@ function optimizeRoute(meal) {
   _ordersData[meal] = route;
   if (dist) _routeDists[meal] = dist; // save for end-of-day summary
 
-  // Re-number and re-render cards only (keep route bar)
+  // Re-number and re-render cards only (keep search bar and route bar)
   const cardsHtml = route.map((o,i) => renderCard(o, i, meal)).join("");
-  // Replace cards after the route-bar div
   const panel = document.getElementById("panel_"+meal);
   const routeBar = document.getElementById("routeBar_"+meal);
-  // Remove all children except routeBar
-  [...panel.children].forEach(el => { if (el !== routeBar) el.remove(); });
+  [...panel.children].forEach(el => { if (el !== routeBar && !el.classList.contains("driver-search-bar")) el.remove(); });
   panel.insertAdjacentHTML("beforeend", cardsHtml);
+  applyDriverSearch(meal);
 
   // Update route info
   const infoEl = document.getElementById("routeInfo_"+meal);

@@ -6,13 +6,14 @@
        compares this to the *_VERSION constant baked into the JS and
        silently hard-refreshes if they differ — closes the "user is
        running yesterday's cached HTML" gap. -->
-  <meta name="app-version" content="v26.11.22.01">
+  <meta name="app-version" content="v26.12.09.01">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Svaadh Kitchen — Menu Admin</title>
 <link rel="icon" type="image/x-icon" href="../images/svaadh-kitchen-hero.PNG">
 <link rel="shortcut icon" href="../images/svaadh-kitchen-hero.PNG">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../modals-svaadh.css">
-<script src="../modals-svaadh.js"></script>
+<link rel="stylesheet" href="../modals-svaadh.css?v=20261209">
+<script src="../modals-svaadh.js?v=20261209"></script>
 <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
 <style>
 /* ═══════════════════════════════════════════════
@@ -73,7 +74,17 @@
   background: var(--surface) !important; color: var(--ink) !important; border-color: var(--border) !important;
 }
 [data-theme="dark"] .page, [data-theme="dark"] .card-section, [data-theme="dark"] .billing-cust-card,
-[data-theme="dark"] .meal-section, [data-theme="dark"] .stat-card { background: var(--surface) !important; }
+[data-theme="dark"] .meal-section, [data-theme="dark"] .stat-card,
+[data-theme="dark"] .cust-card, [data-theme="dark"] .cust-detail-wrap,
+[data-theme="dark"] .pay-sum-card, [data-theme="dark"] .kpi-card,
+[data-theme="dark"] .meal-bd-card, [data-theme="dark"] .analytics-section,
+[data-theme="dark"] .cal-day, [data-theme="dark"] .meal-btn { background: var(--surface) !important; color: var(--ink) !important; }
+[data-theme="dark"] .cal-day.disabled { background: var(--bg2) !important; }
+[data-theme="dark"] .cal-day.active { background: var(--red) !important; color: #fff !important; }
+[data-theme="dark"] .meal-btn.active { background: var(--red-soft) !important; color: var(--red) !important; }
+[data-theme="dark"] .bulk-panel { background: var(--gold-soft) !important; border-color: var(--gold-border) !important; }
+[data-theme="dark"] .bulk-title { color: #fcd34d !important; }
+[data-theme="dark"] [style*="background:#fff"], [data-theme="dark"] [style*="background: #fff"], [data-theme="dark"] [style*="background:white"] { background: var(--surface) !important; color: var(--ink) !important; border-color: var(--border) !important; }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; font-size: 14px; }
@@ -227,6 +238,10 @@ body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--i
   .pay-summary-strip { flex-direction: column; }
   .pay-sum-card { min-width: unset; width: 100%; }
   .fav-list-wrap { grid-template-columns: 1fr !important; }
+  .meal-breakdown { grid-template-columns: 1fr !important; }
+  #ordersClosedPanel { grid-template-columns: 1fr !important; }
+  #areasAddRow { grid-template-columns: 1fr 1fr !important; }
+  #areasMasterRows .mt-row { min-width: 520px; }
 }
 
 /* ═══════════════════════════════════════════════
@@ -891,7 +906,7 @@ body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--i
     </div>
     <div class="login-err" id="loginErr"></div>
     <div style="margin-top:16px;text-align:center;">
-      <span id="loginVerBadge" style="font-size:0.75rem; color:#64748b; font-weight:700; background:#f1f5f9; padding:3px 10px; border-radius:12px; border:1px solid #cbd5e1; display:inline-block; letter-spacing:0.5px;">v26.10.26.01</span>
+      <span id="loginVerBadge" style="font-size:0.75rem; color:#64748b; font-weight:700; background:#f1f5f9; padding:3px 10px; border-radius:12px; border:1px solid #cbd5e1; display:inline-block; letter-spacing:0.5px;">v26.12.09.01</span>
     </div>
   </div>
 </div>
@@ -902,7 +917,7 @@ body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--i
   <div class="topbar">
     <div class="topbar-brand">
       Svaadh Kitchen <span>ADMIN</span>
-      <span class="app-ver-badge" id="topbarVerBadge" style="font-size:0.68rem; color:#fbbf24; font-weight:700; background:rgba(0,0,0,0.35); padding:2px 8px; border-radius:8px; border:1px solid rgba(251,191,36,0.4); margin-left:8px; letter-spacing:0.3px; display:inline-block; vertical-align:middle;">v26.10.26.01</span>
+      <span class="app-ver-badge" id="topbarVerBadge" style="font-size:0.68rem; color:#fbbf24; font-weight:700; background:rgba(0,0,0,0.35); padding:2px 8px; border-radius:8px; border:1px solid rgba(251,191,36,0.4); margin-left:8px; letter-spacing:0.3px; display:inline-block; vertical-align:middle;">v26.12.09.01</span>
     </div>
     <div class="topbar-nav">
       <button class="topbar-btn active" id="navMenu" onclick="switchPage('menu')">📅 Daily Menu</button>
@@ -2152,7 +2167,7 @@ function showUIConfirm(message, title = "Confirm Action", icon = "⚠️") {
 // ════════════════════════════════════════════════════════
 const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz-wwECc_mSh949babtRt8OAvFbnJJzH5X9JS_PsN-f-IMHeYkQMj54fwXRs6PevK0W/exec"; // PRODUCTION
 // Read claude.md and bump version number for pages with changes
-const APP_VERSION = "v26.10.26.01";
+const APP_VERSION = "v26.12.09.01";
 (function() {
   const savedVer = localStorage.getItem("sk_admin_ver");
   if (savedVer !== APP_VERSION) {
@@ -2386,7 +2401,7 @@ function colKeyToDisplayName(k) {
     // user is running cached/stale HTML — silently hard-reload so the
     // newest build always wins. No prompts.
     // Read claude.md and bump version number for pages with changes
-    const ADMIN_VERSION = "v26.11.22.01";
+    const ADMIN_VERSION = "v26.12.09.01";
     (async function _versionCheck() {
       try {
         const loginBadge = document.getElementById("loginVerBadge");
@@ -2730,6 +2745,7 @@ async function loadAttendance() {
   document.getElementById("attTable").innerHTML = "";
   try {
     const res = await fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify({ _action: "getAttendanceData", pin: S.sessionPin, date: dEl.value }) });
+    const data = await res.json();
     if (!data.success) throw new Error(data.error || "Failed to load");
     _attData = data;
     const sf = document.getElementById("attStaffFilter");
@@ -3877,6 +3893,7 @@ async function deleteBfItem(id) {
   try {
     const res = await fetch(APPS_SCRIPT_URL,{method:"POST",
       body:JSON.stringify({_action:"deleteBreakfastItem",pin:S.sessionPin,id})});
+    const data = await res.json();
     if (!data.success) throw new Error(data.error);
     S.bfMaster = S.bfMaster.filter(m => m.id!==id);
     renderBfMasterTable(); renderBfGrid();
@@ -3888,7 +3905,7 @@ async function apiBf(item) {
   try {
     const data = await safeFetchJson(APPS_SCRIPT_URL,{method:"POST",
       body:JSON.stringify({_action:"saveBreakfastItem",pin:S.sessionPin,...item})});
-    return await res.json();
+    return data;
   } catch(e) { toast("Error: "+e.message,4000); return {}; }
 }
 
@@ -3954,6 +3971,7 @@ async function deleteSabjiItem(id) {
   try {
     const res  = await fetch(APPS_SCRIPT_URL,{method:"POST",
       body:JSON.stringify({_action:"deleteSabjiItem",pin:S.sessionPin,id})});
+    const data = await res.json();
     if (!data.success) throw new Error(data.error);
     S.sabjiMaster = S.sabjiMaster.filter(m=>m.id!==id);
     renderSabjiMasterTable(); renderSabjiLists();
@@ -3965,7 +3983,7 @@ async function apiSabji(item) {
   try {
     const data = await safeFetchJson(APPS_SCRIPT_URL,{method:"POST",
       body:JSON.stringify({_action:"saveSabjiItem",pin:S.sessionPin,...item})});
-    return await res.json();
+    return data;
   } catch(e) { toast("Error: "+e.message,4000); return {}; }
 }
 
@@ -5354,6 +5372,9 @@ let _areasList = [];
 async function loadAreasMaster() {
   try {
     const res = await fetch(`${APPS_SCRIPT_URL}?action=getAreas&_t=${Date.now()}`);
+    const data = await res.json();
+    if (Array.isArray(data)) _areasList = data;
+    else if (data && Array.isArray(data.areas)) _areasList = data.areas;
     renderAreasMasterTable();
   } catch(e) { toast("Failed to load areas: " + e.message, 3000); }
 }
@@ -5382,6 +5403,7 @@ async function addAreaItem() {
   if (!name || !label) { toast("Enter area name and label", 2000); return; }
   try {
     const res  = await fetch(APPS_SCRIPT_URL, {method:"POST", body: JSON.stringify({_action:"saveArea", pin:S.sessionPin, name, label, free})});
+    const data = await res.json();
     if (data.error) { toast("Error: " + data.error, 3000); return; }
     document.getElementById("newAreaName").value  = "";
     document.getElementById("newAreaLabel").value = "";
@@ -6239,6 +6261,7 @@ async function loadHistory() {
   tableEl.innerHTML = "";
   try {
     const res  = await fetch(`${APPS_SCRIPT_URL}?action=getOrderHistory&dateFrom=${from}&dateTo=${to}&pin=${S.sessionPin}&_t=${Date.now()}`);
+    const data = await res.json();
     if (!data.success) throw new Error(data.error);
     _histAllOrders = data.orders;
     _histFilter = "all";

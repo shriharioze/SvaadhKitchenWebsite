@@ -294,10 +294,18 @@
 }
 </script>
 
-  <link rel="stylesheet" href="chat.css">
+  <link rel="stylesheet" href="chat.css?v=20261209">
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Hind:wght@400;500;600&display=swap" rel="stylesheet">
-  <script src="i18n.js"></script>
+  <script src="i18n.js?v=20261209"></script>
   <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      overflow-x: hidden;
+    }
+
     /* Additional CSS for the website sections */
     body {
       font-family: 'Roboto', sans-serif;
@@ -460,7 +468,13 @@
     [data-theme="dark"] .review-card{background:#242424;border-color:#333;color:#e0e0e0;}
     [data-theme="dark"] h2,[data-theme="dark"] h3{color:#e0e0e0;}
     [data-theme="dark"] p{color:#ccc;}
-    [data-theme="dark"] a:not(.btn-white):not(.contact-btn):not(.order-btn){color:#f0a070;}
+    [data-theme="dark"] a:not(.btn-white):not(.btn-orange):not(.review-us-btn):not(.contact-btn):not(.order-btn){color:#f0a070;}
+    [data-theme="dark"] .btn-orange{background:#e65100;color:#fff;}
+    [data-theme="dark"] .btn-orange:hover{background:#f4511e;color:#fff;}
+    .pure-veg-banner{background-color:#e8f5e9;color:#2e7d32;text-align:center;padding:6px;font-size:0.85rem;font-weight:bold;width:100%;z-index:100;position:relative;box-shadow:0 1px 3px rgba(0,0,0,0.05);border-bottom:1px solid #c8e6c9;display:flex;align-items:center;justify-content:center;gap:6px;letter-spacing:0.2px;}
+    [data-theme="dark"] .pure-veg-banner{background-color:#132a1c;color:#86efac;border-color:#245334;}
+    [data-theme="dark"] .review-promo-banner{background:linear-gradient(135deg,#2b2310,#231d0c)!important;border-color:#6b5317!important;}
+    [data-theme="dark"] .review-promo-banner [style*="color:#856404"],[data-theme="dark"] .review-promo-banner [style*="color:#92400e"]{color:#fde68a!important;}
     [data-theme="dark"] .gallery-images img{opacity:0.85;}
     [data-theme="dark"] #hero{background:#181818;}
     [data-theme="dark"] #hero p{color:#ccc;}
@@ -538,7 +552,7 @@
 </head>
 
 <body>
-  <div style="background-color: #e8f5e9; color: #2e7d32; text-align: center; padding: 6px; font-size: 0.85rem; font-weight: bold; width: 100%; z-index: 1000; position: sticky; top: 0; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border-bottom: 1px solid #c8e6c9; display: flex; align-items: center; justify-content: center; gap: 6px; letter-spacing: 0.2px;">
+  <div class="pure-veg-banner">
     <span>🌿</span>
     <span style="padding-top: 1px;">100% Pure Vegetarian Kitchen</span>
     <span>🟩</span>
@@ -574,7 +588,8 @@
     <h2>Fresh, Healthy, Homemade Vegetarian Meals in Hadapsar, Pune</h2>
     <p>Order delicious homemade breakfast, lunch, and dinner delivered to your doorstep. Authentic taste, quality ingredients, and quick service.</p>
     <p class="mr-note">ताज्या घरगुती जेवणाची ऑर्डर द्या — नाश्ता, दुपारचे व रात्रीचे जेवण घरपोच.</p>
-    <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:20px;">
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;margin-top:20px;">
+      <a href="order.html" class="btn-orange" style="margin:0;">🍽️ Order Now →</a>
       <div id="pwaInstallWrap" style="display:none;">
         <button id="btnInstallPWA" class="btn-orange" style="background:#1a73e8;border-color:#145dbf;margin:0;">📲 Install App</button>
       </div>
@@ -635,13 +650,13 @@
     <h2>What Our Customers Say</h2>
 
     <!-- Review Promo Banner -->
-    <div style="max-width:860px; margin:0 auto 24px; background:linear-gradient(135deg,#fff8e1,#fffde7); border:1.5px dashed #ffd54f; border-radius:16px; padding:20px 28px; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:20px; box-shadow:0 4px 15px rgba(255,193,7,0.15); border-left: 6px solid #f59e0b;">
+    <div class="review-promo-banner" style="max-width:860px; margin:0 auto 24px; background:linear-gradient(135deg,#fff8e1,#fffde7); border:1.5px dashed #ffd54f; border-radius:16px; padding:20px 28px; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:20px; box-shadow:0 4px 15px rgba(255,193,7,0.15); border-left: 6px solid #f59e0b;">
       <div style="font-size:1.8rem;">⭐⭐⭐⭐⭐</div>
       <div style="flex:1; text-align:left; min-width:250px;">
         <div style="font-weight:800; font-size:1.1rem; color:#856404; margin-bottom:4px;">Special Offer: 10% OFF!</div>
         <div style="font-size:0.9rem; color:#92400e; line-height:1.4;">Leave us a 5-star rating & review on Google and get 10% OFF on your next 3 orders! Your feedback helps us grow.</div>
       </div>
-      <a href="https://g.page/r/CasEH8gGAhzLEAE/review" target="_blank" class="btn-orange" style="margin:0; background:#f59e0b; padding:12px 24px; font-size:0.95rem; white-space:nowrap;">⭐⭐⭐⭐⭐ Review Now</a>
+      <a href="https://g.page/r/CasEH8gGAhzLEBM/review" target="_blank" class="btn-orange" style="margin:0; background:#f59e0b; padding:12px 24px; font-size:0.95rem; white-space:nowrap;">⭐⭐⭐⭐⭐ Review Now</a>
     </div>
 
     <!-- Summary bar -->
@@ -966,7 +981,7 @@
           <span>+</span>
         </button>
         <div class="faq-answer">
-          Svaadh Wallet is a prepaid credit system. Load a minimum of <strong>₹100 via UPI</strong> and your balance auto-deducts with each order — no need to scan a QR code every time. Your balance is always visible at the top-right of the order form from Step 2 onwards. To add funds, tap the Wallet balance chip on the order page.
+          Svaadh Wallet is a prepaid credit system. Load a minimum of <strong>₹100 via UPI or Card</strong> through our secure payment gateway and funds credit instantly for 1-tap ordering. Your balance is always visible at the top-left of the order form from Step 2 onwards — tap the Wallet chip to add funds anytime.
         </div>
       </div>
 
@@ -976,8 +991,8 @@
           <span>+</span>
         </button>
         <div class="faq-answer">
-          Go to the "Manage Orders" dashboard on our website. Once your driver marks the order out for delivery, 
-          you will see a <strong>🚗 Out for Delivery</strong> status badge next to that order's timing.
+          Go to the "Manage Orders" dashboard on our website. Once your driver marks the order as dispatched, 
+          you will see a <strong>🚗 In Area</strong> badge next to that order's timing.
         </div>
       </div>
 
@@ -1000,17 +1015,6 @@
         <div class="faq-answer">
           Yes! We value our regular customers: <strong>5% off</strong> when your day's food total is ₹358+, <strong>7.5%
             off</strong> at ₹534+, and <strong>10% off</strong> at ₹825+. Discounts are applied automatically when you place your order!
-        </div>
-      </div>
-
-      <div class="faq-item">
-        <button class="faq-question" onclick="toggleFAQ(this)">
-          <span>Is there a minimum order amount?</span>
-          <span>+</span>
-        </button>
-        <div class="faq-answer">
-          No, there's no minimum order amount! Whether you want a single item or a full thali, we're happy to serve you.
-          However, a day's food total of ₹117+ (1 meal), ₹175+ (2 meals) or ₹209+ (3 meals) qualifies for free delivery, making it more economical to order more items.
         </div>
       </div>
 
@@ -1045,7 +1049,7 @@
           <span>+</span>
         </button>
         <div class="faq-answer">
-          We've been proudly serving the Hadapsar community since <strong>August 2023</strong>. What started as a small home kitchen has grown into a trusted cloud kitchen serving 15 areas across Hadapsar, thanks to our wonderful customers who love authentic homemade food.
+          We've been proudly serving the Hadapsar community since <strong>August 2023</strong>. What started as a small home kitchen has grown into a trusted cloud kitchen serving 14 areas across Hadapsar, thanks to our wonderful customers who love authentic homemade food.
         </div>
       </div>
 
@@ -1099,9 +1103,9 @@
   </section>
 
   <!-- Reviews & Chat -->
-  <script src="reviews.js"></script>
+  <script src="reviews.js?v=20261209"></script>
   <div id="chat-widget"></div>
-  <script src="chat.js"></script>
+  <script src="chat.js?v=20261209"></script>
 
   <!-- Footer -->
   <footer style="text-align:left;">

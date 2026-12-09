@@ -37,7 +37,12 @@ document.addEventListener("DOMContentLoaded", () => {
   chatBox.style.display = "none";
 
   toggle.addEventListener("click", () => {
-    chatBox.style.display = chatBox.style.display === "none" ? "flex" : "none";
+    const isHidden = chatBox.style.display === "none" || !chatBox.style.display;
+    chatBox.style.display = isHidden ? "flex" : "none";
+    if (isHidden) {
+      messages.scrollTop = messages.scrollHeight;
+      if (window.innerWidth > 480) userInput.focus();
+    }
   });
 
   closeBtn.addEventListener("click", () => {
@@ -111,13 +116,42 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // ── RENDER ─────────────────────────────────────────────────
+  function _escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function _formatChatText(rawText) {
+    let safe = _escapeHtml(rawText);
+    safe = safe.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    // Protect URLs first so digits/emails inside URLs are never re-wrapped
+    const linkTokens = [];
+    safe = safe.replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)])/g, function (url) {
+      const idx = linkTokens.push(`<a href="${url}" target="_blank" rel="noopener" style="color:#d84315;text-decoration:underline;font-weight:600;">${url}</a>`) - 1;
+      return `\u0000L${idx}\u0000`;
+    });
+    safe = safe.replace(/([\w.-]+@[\w.-]+\.[a-zA-Z]{2,})/g, function (email) {
+      const idx = linkTokens.push(`<a href="mailto:${email}" style="color:#d84315;text-decoration:underline;">${email}</a>`) - 1;
+      return `\u0000L${idx}\u0000`;
+    });
+    safe = safe.replace(/(\+?\d[\d\s-]{8,14}\d)/g, function (num) {
+      const clean = num.replace(/[\s-]/g, "");
+      if (clean.length < 10 || clean.length > 14) return num;
+      const idx = linkTokens.push(`<a href="tel:${clean}" style="color:#d84315;text-decoration:underline;">${num}</a>`) - 1;
+      return `\u0000L${idx}\u0000`;
+    });
+    safe = safe.replace(/\r?\n/g, "<br>");
+    return safe.replace(/\u0000L(\d+)\u0000/g, function (_, idx) { return linkTokens[Number(idx)]; });
+  }
+
   function appendMessage(text, sender, save = true) {
     const div = document.createElement("div");
     div.classList.add("message", sender);
-    div.innerHTML = text.replace(
-      /(https?:\/\/[^\s]+|[\w.-]+@[\w.-]+|\+?\d{7,})/g,
-      '<a href="$1" target="_blank" style="color:#f47c3c;text-decoration:none;">$1</a>'
-    );
+    div.innerHTML = _formatChatText(text);
     messages.appendChild(div);
     messages.scrollTop = messages.scrollHeight;
     if (save && !sender.includes("loading")) saveMessage(text, sender);
@@ -133,10 +167,14 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // ── SEND MESSAGE ────────────────────────────────────────────
+  let isSending = false;
   async function sendMessage() {
+    if (isSending) return;
     const text = userInput.value.trim();
     if (!text) return;
 
+    isSending = true;
+    sendBtn.disabled = true;
     appendMessage(text, "user");
     userInput.value = "";
     const loadingDiv = showLoading();
@@ -167,6 +205,9 @@ document.addEventListener("DOMContentLoaded", () => {
       console.error("Chat error:", error);
       loadingDiv.remove();
       appendMessage("Sorry, I'm having trouble connecting right now. Please try again in a moment or WhatsApp us at +91 93222 46765.", "bot");
+    } finally {
+      isSending = false;
+      sendBtn.disabled = false;
     }
   }
 

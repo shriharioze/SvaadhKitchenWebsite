@@ -335,7 +335,7 @@
         <button class="wm-btn" onclick="openWeeklyMenu()"><span>📅 View Upcoming Days' Tentative Menu</span></button>
       </div>
       <div style="text-align:center;font-size:0.72rem;color:var(--muted);padding:10px;margin-bottom:10px;">
-        Svaadh Kitchen v26.08.06.01
+        Svaadh Kitchen v26.12.09.01
       </div>
     </div>
 
@@ -343,7 +343,7 @@
     <div class="scr" id="s1">
       <div class="card">
         <h2>🗓️ Select Date(s)</h2>
-        <div class="sub">Mon–Fri only. Lunch closes 11:00 AM · Dinner closes 5:00 PM (same day).</div>
+        <div class="sub">Mon–Fri only. Lunch closes 10:30 AM · Dinner closes 4:30 PM (same day).</div>
         <div class="cal-head">
           <button class="cal-nav" id="calPrev">‹</button>
           <h3 id="calTitle"></h3>
@@ -360,7 +360,7 @@
         <button class="wm-btn" onclick="openWeeklyMenu()"><span>📅 View Upcoming Days' Tentative Menu</span></button>
       </div>
       <div style="text-align:center;font-size:0.72rem;color:var(--muted);padding:10px;margin-bottom:10px;">
-        Svaadh Kitchen v26.08.06.01
+        Svaadh Kitchen v26.12.09.01
       </div>
     </div>
 
@@ -436,7 +436,7 @@
         <button class="btn btn-primary" onclick="ia_resetForAnotherOrder()">Place Another Order</button>
       </div>
       <div style="text-align:center;font-size:0.72rem;color:var(--muted);padding:10px;">
-        Svaadh Kitchen v26.08.06.01
+        Svaadh Kitchen v26.12.09.01
       </div>
     </div>
 
@@ -455,7 +455,7 @@
     const API = "https://script.google.com/macros/s/AKfycbz-wwECc_mSh949babtRt8OAvFbnJJzH5X9JS_PsN-f-IMHeYkQMj54fwXRs6PevK0W/exec";
     const APPS_SCRIPT_URL = API;
     // Read claude.md and bump version number for pages with changes
-    const APP_VERSION = "v26.10.07.03";
+    const APP_VERSION = "v26.12.09.01";
     const STEPS = ["Account","Dates","Meals","Pay"];
     const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
     const $ = id => document.getElementById(id);
@@ -465,10 +465,11 @@
     function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2800); }
     async function api(action,params){ const u=new URL(API); u.searchParams.set("action",action); Object.entries(params||{}).forEach(([k,v])=>u.searchParams.set(k,v)); const r=await fetch(u); return r.json(); }
     async function post(b){ const r=await fetch(API,{method:"POST",body:JSON.stringify(b)}); return r.json(); }
+    const getIST = () => new Date(Date.now() + 330 * 60000);
     const isoOf = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-    const todayISO = () => isoOf(new Date());
+    const todayISO = () => getIST().toISOString().slice(0,10);
     function fmt12(h,m){ const ap=h<12?"AM":"PM"; const hh=((h+11)%12)+1; return `${hh}:${String(m).padStart(2,'0')} ${ap}`; }
-    function cutoffOf(meal){ const c=(S.cfg&&S.cfg.cutoffs&&S.cfg.cutoffs[meal])||(meal==="Lunch"?{h:11,m:0}:{h:17,m:0}); return c; }
+    function cutoffOf(meal){ const c=(S.cfg&&S.cfg.cutoffs&&S.cfg.cutoffs[meal])||(meal==="Lunch"?{h:10,m:30}:{h:16,m:30}); return c; }
 
     (function(){ $("dots").innerHTML = STEPS.map(()=>'<div class="step-dot"></div>').join(""); })();
 
@@ -487,7 +488,7 @@
     }
 
     (async function(){
-      try{ S.cfg=await api("ia_config"); }catch(e){ S.cfg={address:"S4 Towers, Magarpatta",meals:["Lunch","Dinner"],cutoffs:{Lunch:{h:11,m:0},Dinner:{h:17,m:0}}}; }
+      try{ S.cfg=await api("ia_config"); }catch(e){ S.cfg={address:"S4 Towers, Magarpatta",meals:["Lunch","Dinner"],cutoffs:{Lunch:{h:10,m:30},Dinner:{h:16,m:30}}}; }
       
       // Update available → surface it in the menu drawer (item + avatar dot),
       // NOT appended to the footer version label (which stays "Svaadh Kitchen vX").
@@ -900,19 +901,24 @@
     }
     function cartHasItems(){ return Object.values(S.cart).some(m=>Object.values(m).some(o=>Object.keys(o).length)); }
     function isOpen(date,meal){ const today=todayISO(); if(date<today) return false; if(date>today) return true;
-      const c=cutoffOf(meal); const n=new Date(); return n.getHours()<c.h || (n.getHours()===c.h && n.getMinutes()<c.m); }
+      const c=cutoffOf(meal); const n=getIST(); return n.getUTCHours()<c.h || (n.getUTCHours()===c.h && n.getUTCMinutes()<c.m); }
 
     // live cutoff countdown on the items step
     function tickCutoffs(){
       if(S.step!==2) return;
-      const today=todayISO(); const now=new Date();
+      const today=todayISO(); const istNow=getIST();
+      const [y,mo,da]=today.split('-').map(Number);
       S.dates.forEach(date=>{
         if(date!==today) return;
         (S.cfg.meals||["Lunch","Dinner"]).forEach(meal=>{
           const el=$(`cd-${date}-${meal}`); if(!el) return;
-          const c=cutoffOf(meal); const cut=new Date(); cut.setHours(c.h,c.m,0,0);
-          let ms=cut-now;
-          if(ms<=0){ // just closed — flip block to closed
+          const c=cutoffOf(meal); const cutMs=Date.UTC(y, mo-1, da, c.h, c.m, 0, 0);
+          let ms=cutMs - istNow.getTime();
+          if(ms<=0){ // just closed — flip block to closed & drop expired meal from cart
+            if(S.cart[date] && S.cart[date][meal]){
+              delete S.cart[date][meal];
+              if(!Object.keys(S.cart[date]).length) delete S.cart[date];
+            }
             const w=$(`m-${date}-${meal}`); if(w){ w.classList.remove("open");
               w.querySelector(".meta").innerHTML='<span class="closed">Closed</span>';
               w.querySelector(".macc-h").onclick=null; w.querySelector(".macc-body").innerHTML=""; }
@@ -971,8 +977,9 @@
 
       try{ localStorage.setItem("ia_hdfc_popup_active",JSON.stringify({ts:Date.now()})); }catch(_){}
 
-      const btn=$("iaGatewayBtn");
+      const btn=$("iaGatewayBtn"), nextBtn=$("next");
       if(btn){ btn.disabled=true; btn.textContent="⏳ Creating secure session…"; }
+      if(nextBtn) nextBtn.disabled=true;
       if(popup&&!popupBlocked){
         try{ popup.document.write(
           '<!DOCTYPE html><html><head><title>Connecting to HDFC…</title>'+
@@ -996,6 +1003,7 @@
         try{ if(popup) popup.close(); }catch(_){}
         try{ localStorage.removeItem("ia_hdfc_popup_active"); }catch(_){}
         if(btn){ btn.disabled=false; btn.innerHTML="\uD83D\uDD12 Pay \u20b9"+S.total+" via HDFC Gateway"; }
+        if($("next")) $("next").disabled=(S.total<=0);
         toast(res&&res.error||"Could not open gateway \u2014 try again.");
         return;
       }
@@ -1032,6 +1040,7 @@
       document.getElementById("iaCancelWait").onclick=()=>{
         cancelled=true; try{ popup.close(); }catch(_){} ov.remove();
         if(btn){ btn.disabled=false; btn.innerHTML="\uD83D\uDD12 Pay \u20b9"+S.total+" via HDFC Gateway"; }
+        if($("next")) $("next").disabled=(S.total<=0);
       };
 
       const runVerify=async(statusFromPopup)=>{
@@ -1044,6 +1053,7 @@
            ov.remove();
            toast("Payment was cancelled or failed. Please try again.");
            if(btn){ btn.disabled=false; btn.innerHTML="\uD83D\uDD12 Pay \u20b9"+S.total+" via HDFC Gateway"; }
+           if($("next")) $("next").disabled=(S.total<=0);
            return;
         }
         const t=document.getElementById("iaWaitTitle");
@@ -1256,9 +1266,18 @@
         return;
       }
 
+      // Hydrate session identity before showing Step 3 / Step 4 on same-tab HDFC return
+      try{
+        if(!S.phone) S.phone = localStorage.getItem("ia_phone") || "";
+        if(!S.pin)   S.pin   = localStorage.getItem("ia_pin")   || "";
+        if(!S.name)  S.name  = localStorage.getItem("ia_name")  || "";
+        if(S.phone)  markLoggedIn();
+      }catch(_){}
+
       show(3);
       const btn=$("iaGatewayBtn");
       if(btn){ btn.disabled=true; btn.textContent="Verifying payment…"; }
+      if($("next")) $("next").disabled=true;
       toast("Verifying your payment with HDFC…");
       const returnBody={_action:"ia_hdfc_verifyAndSubmit"};
       params.forEach((v,k)=>{ returnBody[k]=v; });
@@ -1445,7 +1464,7 @@
       if(!ok) return;
       toast("Cancelling…");
       try{
-        const res=await post({_action:"ia_cancelOrder",phone:S.phone,pin:S.pinReal,submission_id:sid});
+        const res=await post({_action:"ia_cancelOrder",phone:S.phone,pin:S.pin || S.pinReal,submission_id:sid});
         if(res.error){ toast("❌ "+res.error); return; }
         toast("✅ "+(res.message||"Order cancelled."));
         showManageOrders(); // refresh the list

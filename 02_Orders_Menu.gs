@@ -5703,8 +5703,8 @@ function _isMyGateEligibleAddressBackend(society, area, landmark) {
   const combined = (soc + " " + ar + " " + lm).toLowerCase();
   if (ar.toLowerCase() === "self pickup" || ar.toLowerCase() === "porter" || combined.indexOf("self pickup") !== -1) return false;
   if (MYGATE_NO_EXCLUSIONS_RE_BACKEND.test(combined)) return false;
-  if (combined.indexOf("amanora") === -1 && MYGATE_CYBERCITY_TOWER_RE_BACKEND.test(combined)) return false;
   if (MYGATE_RESIDENTIAL_SOCIETIES_RE_BACKEND.test(combined)) return true;
+  if (combined.indexOf("amanora") === -1 && MYGATE_CYBERCITY_TOWER_RE_BACKEND.test(combined)) return false;
   if (MYGATE_GENERIC_RESIDENTIAL_RE_BACKEND.test(soc)) return true;
   return false;
 }

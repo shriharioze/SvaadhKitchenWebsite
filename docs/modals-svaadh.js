@@ -13,17 +13,21 @@ const sAlert = (msg, title = "Svaadh Kitchen", icon = "ℹ️", subtitle = "") =
         <div class="s-modal-icon">${icon}</div>
         <div class="s-modal-title">${title}</div>
         <div class="s-modal-msg">${msg}</div>
-        ${subtitle ? `<div style="font-size:0.75rem; color:#888; font-style:italic; margin-top:-15px; margin-bottom:20px;">${subtitle}</div>` : ''}
+        ${subtitle ? `<div class="s-modal-sub">${subtitle}</div>` : ''}
         <div class="s-modal-footer">
           <button class="s-btn s-btn-primary" id="sModalOk">OK</button>
         </div>
       </div>
     `;
     document.body.appendChild(overlay);
-    document.getElementById('sModalOk').addEventListener('click', () => {
-      document.body.removeChild(overlay);
+    const done = () => {
+      document.removeEventListener('keydown', onEsc);
+      if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
       resolve(true);
-    });
+    };
+    const onEsc = (e) => { if (e.key === 'Escape') done(); };
+    document.addEventListener('keydown', onEsc);
+    overlay.querySelector('#sModalOk').addEventListener('click', done);
   });
 };
 
@@ -38,7 +42,7 @@ const sConfirm = (msg, title = "Confirm Action", icon = "⚠️", subtitle = "",
         <div class="s-modal-icon">${icon}</div>
         <div class="s-modal-title">${title}</div>
         <div class="s-modal-msg">${msg}</div>
-        ${subtitle ? `<div style="font-size:0.75rem; color:#888; font-style:italic; margin-top:-15px; margin-bottom:20px;">${subtitle}</div>` : ''}
+        ${subtitle ? `<div class="s-modal-sub">${subtitle}</div>` : ''}
         <div class="s-modal-footer">
           <button class="s-btn s-btn-secondary" id="sModalCancel">${cancelLabel}</button>
           <button class="s-btn s-btn-primary" id="sModalConfirm">${confirmLabel}</button>
@@ -47,15 +51,15 @@ const sConfirm = (msg, title = "Confirm Action", icon = "⚠️", subtitle = "",
     `;
     document.body.appendChild(overlay);
 
-    document.getElementById('sModalCancel').addEventListener('click', () => {
-      document.body.removeChild(overlay);
-      resolve(false);
-    });
-
-    document.getElementById('sModalConfirm').addEventListener('click', () => {
-      document.body.removeChild(overlay);
-      resolve(true);
-    });
+    const finish = (val) => {
+      document.removeEventListener('keydown', onEsc);
+      if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+      resolve(val);
+    };
+    const onEsc = (e) => { if (e.key === 'Escape') finish(false); };
+    document.addEventListener('keydown', onEsc);
+    overlay.querySelector('#sModalCancel').addEventListener('click', () => finish(false));
+    overlay.querySelector('#sModalConfirm').addEventListener('click', () => finish(true));
   });
 };
 
@@ -121,24 +125,31 @@ const sPromptRefund = (msg, title = "Refund Method", icon = "💰", subtitle = "
   return new Promise((resolve) => {
     const overlay = document.createElement('div');
     overlay.className = 's-modal-overlay';
-    overlay.style.zIndex = "40000"; // Absolute top
+    overlay.style.zIndex = "100001"; // Always above .s-modal-overlay & all secondary modals
     overlay.innerHTML = `
       <div class="s-modal">
         <div class="s-modal-icon">${icon}</div>
         <div class="s-modal-title">${title}</div>
         <div class="s-modal-msg">${msg}</div>
-        ${subtitle ? `<div style="font-size:0.75rem; color:#888; font-style:italic; margin-top:-15px; margin-bottom:20px;">${subtitle}</div>` : ''}
+        ${subtitle ? `<div class="s-modal-sub">${subtitle}</div>` : ''}
         <div class="s-modal-footer" style="flex-direction: column; gap: 8px;">
           <button class="s-btn s-btn-primary" id="sRefundWallet" style="width: 100%; border-radius:14px; padding:14px;">${lblWallet}</button>
           <button class="s-btn s-btn-secondary" id="sRefundUPI" style="width: 100%; border-radius:14px; padding:14px;">${lblUPI}</button>
-          <button class="s-btn s-btn-secondary" id="sRefundExit" style="width: 100%; opacity: 0.6; border: 1px dashed #ccc; margin-top:4px; font-size:0.8rem;">Don't Cancel</button>
+          <button class="s-btn s-btn-secondary s-btn-exit" id="sRefundExit" style="width: 100%; margin-top:4px; font-size:0.8rem;">Don't Cancel</button>
         </div>
       </div>
     `;
     document.body.appendChild(overlay);
-    document.getElementById('sRefundWallet').onclick = () => { document.body.removeChild(overlay); resolve("wallet"); };
-    document.getElementById('sRefundUPI').onclick = () => { document.body.removeChild(overlay); resolve("upi"); };
-    document.getElementById('sRefundExit').onclick = () => { document.body.removeChild(overlay); resolve("exit"); };
+    const finish = (choice) => {
+      document.removeEventListener('keydown', onEsc);
+      if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+      resolve(choice);
+    };
+    const onEsc = (e) => { if (e.key === 'Escape') finish("exit"); };
+    document.addEventListener('keydown', onEsc);
+    overlay.querySelector('#sRefundWallet').onclick = () => finish("wallet");
+    overlay.querySelector('#sRefundUPI').onclick = () => finish("upi");
+    overlay.querySelector('#sRefundExit').onclick = () => finish("exit");
   });
 };
 

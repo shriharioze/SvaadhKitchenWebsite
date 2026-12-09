@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Shipping &amp; Delivery Policy — Svaadh Kitchen</title>
 <meta name="description" content="Delivery areas, timings and shipping policy for Svaadh Kitchen.">
-<meta name="app-version" content="v26.10.28.01">
+<meta name="app-version" content="v26.12.09.01">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -20,10 +20,21 @@
   h2 { font-size:1.05rem; color:#1a1a1a; margin-top:22px; margin-bottom:8px; }
   p, li { font-size:0.92rem; color:#333; margin-bottom:10px; }
   ul { padding-left:22px; }
-  .back { display:inline-block; margin-top:30px; padding:10px 18px; background:#FF7043; color:#fff; text-decoration:none; border-radius:8px; font-weight:600; font-size:0.85rem; }
+  .nav-links { display:flex; gap:10px; flex-wrap:wrap; margin-top:30px; }
+  .back { display:inline-block; padding:10px 18px; background:#FF7043; color:#fff; text-decoration:none; border-radius:8px; font-weight:600; font-size:0.85rem; }
+  .back-sec { background:#1E1240; }
   footer { background:#FF7043; color:#fff; text-align:center; padding:14px 0; font-size:0.8rem; }
   footer a { color:#fff; text-decoration:underline; }
+  [data-theme="dark"] body { background:#181818; color:#e2e8f0; }
+  [data-theme="dark"] header, [data-theme="dark"] footer { background:#1a0f0f; }
+  [data-theme="dark"] h1 { color:#f87171; }
+  [data-theme="dark"] h2 { color:#f1f5f9; }
+  [data-theme="dark"] p, [data-theme="dark"] li { color:#cbd5e1; }
+  [data-theme="dark"] .sub { color:#94a3b8; }
+  [data-theme="dark"] a { color:#fb923c; }
+  [data-theme="dark"] .back, [data-theme="dark"] footer a { color:#fff; }
 </style>
+<script>document.documentElement.setAttribute('data-theme', localStorage.getItem('sk-theme') || 'light');</script>
 </head>
 <body>
 
@@ -36,13 +47,13 @@
 
 <div class="wrap">
   <h1>Shipping &amp; Delivery Policy</h1>
-  <p class="sub">Last updated: 28 October 2026</p>
+  <p class="sub">Last updated: 9 December 2026</p>
 
   <h2>1. Service areas &amp; storefronts</h2>
   <p>Svaadh Kitchen provides home-cooked vegetarian meal delivery across targeted zones in Pune:</p>
   <ul>
-    <li><strong>Hadapsar Main Hub:</strong> Serving major societies and residential hubs across Hadapsar (including Bhosale Nagar, Triveni Nagar, Magarpatta City, Amanora Park Town, Sasane Nagar, Malwadi, and nearby areas). The full list of selectable areas is provided during checkout.</li>
-    <li><strong>Ganga Serio Storefront (Kharadi):</strong> Dedicated storefront (<a href="https://www.svaadhkitchen.in/Liviano-Serio.html">Liviano-Serio</a>) serving Ganga Serio residents in Kharadi with free doorstep delivery for Lunch and Dinner.</li>
+    <li><strong>Hadapsar Main Hub:</strong> Serving 14 areas across Hadapsar (Bhosale Nagar, Triveni Nagar, Magarpatta City, Amanora Park Town, DP Road, Malwadi, SadeSatraNali, Kirtane Baug, Tupe Patil Road, BG Shirke Road, Pune-Solapur Road up to Gadital, Vihar Chowk, Hadapsar Mandai, and Gadital). The full list of selectable areas is provided during checkout.</li>
+    <li><strong>Ganga Serio Storefront (Kharadi):</strong> Dedicated storefront (<a href="https://www.svaadhkitchen.in/Liviano-Serio.html">Liviano-Serio</a>) exclusively for Ganga Serio residents (Wings A–G2). <strong>Self Pickup</strong> from G2 804, Ganga Serio is active now at zero fee; doorstep delivery within the society is launching soon.</li>
   </ul>
 
   <h2>2. Free delivery zones</h2>
@@ -75,11 +86,11 @@
     <li><strong>Lunch:</strong> typically 10:30 AM – 1:30 PM</li>
     <li><strong>Dinner:</strong> typically 6:00 PM – 9:00 PM</li>
   </ul>
-  <p>Exact delivery times depend on distance and delivery route sequence. You can track your order status in real time (e.g., "🚗 Out for Delivery") inside <strong>Manage Orders</strong>.</p>
+  <p>Exact delivery times depend on distance and delivery route sequence. You can track your order status in real time (e.g., "🚗 In Area" once dispatched) inside <strong>Manage Orders</strong>.</p>
 
   <h2>5. Self Pickup &amp; Porter courier options</h2>
   <ul>
-    <li><strong>Hadapsar Kitchen:</strong> A 104, Shree Laxmi Vihar Society, Bhosale Nagar, Hadapsar, Pune 411028.</li>
+    <li><strong>Hadapsar Kitchen:</strong> Main Gate Security Cabin, Shree Laxmi Vihar Society, Bhosale Nagar, Hadapsar, Pune 411028 (or Flat A-104 on kitchen request).</li>
     <li><strong>Ganga Serio (Kharadi):</strong> G2 804, Ganga Serio, Kharadi, Pune.</li>
     <li><strong>Delivery Slot Caps &amp; Porter:</strong> On high-demand days when delivery slots fill up, you can still place your order by choosing <strong>Self Pickup</strong> (free) or booking a <strong>Porter courier</strong> to collect your meal directly from our kitchen counter.</li>
   </ul>
@@ -100,7 +111,10 @@
   <a href="https://wa.me/919322246765">+91 93222 46765</a> or call our team at
   <a href="tel:+919930748908">+91 99307 48908</a>.</p>
 
-  <a href="https://svaadhkitchen.in" class="back">← Back to home</a>
+  <div class="nav-links">
+    <a href="order.html" class="back">🍱 Go to Order Page</a>
+    <a href="https://svaadhkitchen.in" class="back back-sec">← Back to home</a>
+  </div>
 </div>
 
 <footer>

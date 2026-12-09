@@ -128,23 +128,26 @@ var _AV_COLORS = ['#DB4437', '#4285F4', '#0F9D58', '#F4B400'];
  * Priority: memory → localStorage cache → network fetch.
  * On any error it silently keeps the static SK_REVIEWS data.
  */
-function tryFetchLiveReviews() {
-  if (!SK_LIVE.enabled) return;   // not configured yet — skip quietly
-
-  // 1. Check localStorage cache ─────────────────────────
+function tryApplyCachedReviews() {
+  if (!SK_LIVE.enabled) return false;
   try {
     var raw = localStorage.getItem(SK_LIVE.cacheKey);
     if (raw) {
       var cached = JSON.parse(raw);
-      if (Date.now() - cached.ts < SK_LIVE.cacheTtlMs) {
-        _applyLiveData(cached.data);   // update SK_REVIEWS in-memory
-        renderReviews();               // re-render with live data
-        return;                        // done — no network call needed
+      if (Date.now() - cached.ts < SK_LIVE.cacheTtlMs && cached.data) {
+        _applyLiveData(cached.data);
+        return true;
       }
     }
   } catch (cacheErr) { /* ignore corrupt cache */ }
+  return false;
+}
+
+function tryFetchLiveReviews(alreadyAppliedCache) {
+  if (!SK_LIVE.enabled || alreadyAppliedCache) return;   // not configured or cache fresh — skip quietly
 
   // 2. Network fetch via Apps Script proxy ──────────────
+  var prevSig = SK_REVIEWS.summary.total + ':' + SK_REVIEWS.reviews.slice(0, 8).map(function(r){ return r.name + ':' + r.text; }).join('|');
   fetch(SK_LIVE.url, {
     method: 'POST',
     body  : JSON.stringify({ _action: 'getReviews' })
@@ -165,7 +168,8 @@ function tryFetchLiveReviews() {
         JSON.stringify({ ts: Date.now(), data: data }));
     } catch (ignore) {}
 
-    renderReviews();   // update the UI with fresh data
+    var nextSig = SK_REVIEWS.summary.total + ':' + SK_REVIEWS.reviews.slice(0, 8).map(function(r){ return r.name + ':' + r.text; }).join('|');
+    if (nextSig !== prevSig) renderReviews();   // update UI only if live data differs
   })
   .catch(function() {
     // Silently fall back to static data — no error shown to user
@@ -299,9 +303,10 @@ function _esc(str) {
 }
 
 // ── Init ────────────────────────────────────────────────
-// 1. Render static data immediately (zero network delay).
-// 2. Silently try to fetch live data in background and re-render if successful.
+// 1. Apply valid cached live data synchronously before initial render (no re-shuffle flash).
+// 2. Render once immediately, then background-fetch if cache missing/stale.
 document.addEventListener('DOMContentLoaded', function() {
-  renderReviews();          // instant render with static data
-  tryFetchLiveReviews();    // background live fetch (no-op if disabled)
+  var hadCache = tryApplyCachedReviews();
+  renderReviews();          // single initial render
+  tryFetchLiveReviews(hadCache);
 });

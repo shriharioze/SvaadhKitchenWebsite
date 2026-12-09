@@ -162,7 +162,7 @@
 <script>
   const API="https://script.google.com/macros/s/AKfycbz-wwECc_mSh949babtRt8OAvFbnJJzH5X9JS_PsN-f-IMHeYkQMj54fwXRs6PevK0W/exec";
   const $=id=>document.getElementById(id);
-  const today=()=>new Date().toISOString().slice(0,10);
+  const today=()=>new Date(Date.now()+330*60000).toISOString().slice(0,10);
   let A={pin:"",sessionPin:""};
 
   async function api(action,params){ const u=new URL(API); u.searchParams.set("action",action);
@@ -192,9 +192,12 @@
 
   // Set Menu
   async function loadMenu(){
-    const r=await api("ia_getMenu",{dates:$("mDate").value});
-    const info=(r.menu&&r.menu[$("mDate").value]&&r.menu[$("mDate").value][$("mMeal").value])||{items:[]};
-    $("menuItems").innerHTML=""; info.items.forEach(it=>addItem(it.name,it.price)); if(!info.items.length) addItem("","");
+    $("menuItems").innerHTML='<div class="muted" style="padding:10px 0;">Loading menu…</div>';
+    try {
+      const r=await api("ia_getMenu",{dates:$("mDate").value});
+      const info=(r.menu&&r.menu[$("mDate").value]&&r.menu[$("mDate").value][$("mMeal").value])||{items:[]};
+      $("menuItems").innerHTML=""; info.items.forEach(it=>addItem(it.name,it.price)); if(!info.items.length) addItem("","");
+    } catch(e) { $("menuItems").innerHTML='<div class="muted" style="color:#b91c1c;">Failed to load menu.</div>'; }
   }
   function addItem(nm,pr){
     const d=document.createElement("div"); d.className="mi";
@@ -203,28 +206,38 @@
   }
   async function saveMenu(){
     const items=[...document.querySelectorAll("#menuItems .mi")].map(r=>({name:r.querySelector(".nm").value.trim(),price:Number(r.querySelector(".pr").value)||0,cat:"Item"})).filter(i=>i.name&&i.price>0);
-    const res=await post({_action:"ia_setMenu",pin:PIN(),date:$("mDate").value,meal:$("mMeal").value,items_json:JSON.stringify(items)});
-    alert(res.success?"Menu saved.":(res.error||"Failed."));
+    const btn = event && event.currentTarget; if (btn) { btn.disabled = true; btn._orig = btn.textContent; btn.textContent = "Saving…"; }
+    try {
+      const res=await post({_action:"ia_setMenu",pin:PIN(),date:$("mDate").value,meal:$("mMeal").value,items_json:JSON.stringify(items)});
+      alert(res.success?"Menu saved.":(res.error||"Failed."));
+    } catch(e) { alert("Network error saving menu."); }
+    finally { if (btn) { btn.disabled = false; btn.textContent = btn._orig || "Save Menu"; } }
   }
   // Approvals
   async function loadAppr(){
-    const r=await api("ia_pendingApprovals",{pin:PIN()}); const b=$("apprBody"); b.innerHTML="";
+    const b=$("apprBody"); b.innerHTML='<tr><td colspan="6" class="muted">Loading pending approvals…</td></tr>';
+    let r; try { r=await api("ia_pendingApprovals",{pin:PIN()}); } catch(e) { b.innerHTML='<tr><td colspan="6" style="color:#b91c1c;">Failed to load approvals.</td></tr>'; return; }
+    b.innerHTML="";
     (r.orders||[]).forEach(o=>{ const tr=document.createElement("tr");
       tr.innerHTML=`<td>${o.date}</td><td>${o.meal}</td><td>${o.name}<br><span class="muted">${o.phone}</span></td><td class="muted">${o.summary||""}</td><td>₹${o.subtotal}</td><td><button class="btn btn-g">Mark Paid</button></td>`;
-      tr.querySelector("button").onclick=async()=>{ const res=await post({_action:"ia_approve",pin:PIN(),submission_id:o.submission_id,date:o.date,meal:o.meal,admin:"admin"}); if(res.success) tr.remove(); else alert(res.error||"Failed."); };
+      const payBtn = tr.querySelector("button");
+      payBtn.onclick=async()=>{ payBtn.disabled=true; payBtn.textContent="Saving…"; try{ const res=await post({_action:"ia_approve",pin:PIN(),submission_id:o.submission_id,date:o.date,meal:o.meal,admin:"admin"}); if(res.success) tr.remove(); else { alert(res.error||"Failed."); payBtn.disabled=false; payBtn.textContent="Mark Paid"; } } catch(e){ alert("Network error."); payBtn.disabled=false; payBtn.textContent="Mark Paid"; } };
       b.appendChild(tr); });
     if(!b.children.length) b.innerHTML='<tr><td colspan="6" class="muted">No pending payments.</td></tr>';
   }
   // Orders
   async function loadOrders(){
-    const r=await api("ia_adminOrders",{pin:PIN(),from:$("oFrom").value,to:$("oTo").value}); const b=$("ordBody"); b.innerHTML="";
+    const b=$("ordBody"); b.innerHTML='<tr><td colspan="6" class="muted">Loading orders…</td></tr>';
+    let r; try { r=await api("ia_adminOrders",{pin:PIN(),from:$("oFrom").value,to:$("oTo").value}); } catch(e) { b.innerHTML='<tr><td colspan="6" style="color:#b91c1c;">Failed to load orders.</td></tr>'; return; }
+    b.innerHTML="";
     (r.orders||[]).forEach(o=>{ const paid=String(o.payment_status).toLowerCase()==="paid";
       b.innerHTML+=`<tr><td>${o.date}</td><td>${o.meal}</td><td>${o.name}<br><span class="muted">${o.phone}</span></td><td class="muted">${o.summary||""}</td><td>₹${o.subtotal}</td><td><span class="pill ${paid?"paid":"pend"}">${o.payment_status}</span></td></tr>`; });
     if(!b.children.length) b.innerHTML='<tr><td colspan="6" class="muted">No orders.</td></tr>';
   }
   // Analytics
   async function loadAna(){
-    const r=await api("ia_analytics",{pin:PIN(),from:$("aFrom").value,to:$("aTo").value});
+    $("anaKpi").innerHTML='<div class="muted">Loading analytics…</div>';
+    let r; try { r=await api("ia_analytics",{pin:PIN(),from:$("aFrom").value,to:$("aTo").value}); } catch(e) { $("anaKpi").innerHTML='<div style="color:#b91c1c;">Failed to load analytics.</div>'; return; }
     $("anaKpi").innerHTML=`
       <div class="b"><div class="v">${r.order_count||0}</div><div class="l">Order lines</div></div>
       <div class="b"><div class="v">${r.unique_customers||0}</div><div class="l">Customers</div></div>
@@ -236,7 +249,9 @@
   }
   // Customers
   async function loadCust(){
-    const r=await api("ia_customers",{pin:PIN()}); const b=$("custBody"); b.innerHTML="";
+    const b=$("custBody"); b.innerHTML='<tr><td colspan="4" class="muted">Loading employees…</td></tr>';
+    let r; try { r=await api("ia_customers",{pin:PIN()}); } catch(e) { b.innerHTML='<tr><td colspan="4" style="color:#b91c1c;">Failed to load employees.</td></tr>'; return; }
+    b.innerHTML="";
     (r.customers||[]).forEach(c=>{ b.innerHTML+=`<tr><td>${c.name||""}</td><td>${c.phone}</td><td class="muted">${c.created_at||""}</td><td class="muted">${c.last_order||""}</td></tr>`; });
     if(!b.children.length) b.innerHTML='<tr><td colspan="4" class="muted">No employees yet.</td></tr>';
   }

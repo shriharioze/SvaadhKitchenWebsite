@@ -1,4 +1,8 @@
 /* Read claude.md and bump version number for pages with changes */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
 #chat-widget {
   position: fixed;
   bottom: 20px;
@@ -22,8 +26,13 @@
 .chat-box {
   display: none;
   flex-direction: column;
+  position: absolute;
+  bottom: 74px;
+  right: 0;
   width: 350px;
   height: 450px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 110px);
   background: #fff9f3;
   border-radius: 15px;
   box-shadow: 0 4px 12px rgba(0,0,0,0.2);
@@ -33,17 +42,18 @@
 /* Mobile responsiveness */
 @media (max-width: 480px) {
   #chat-widget {
-    bottom: 10px;
-    right: 10px;
+    bottom: 12px;
+    right: 12px;
   }
   
   .chat-box {
-    width: calc(100vw - 40px);
+    width: calc(100vw - 24px);
     height: calc(100vh - 120px);
+    height: calc(100dvh - 120px);
     max-width: 350px;
     max-height: 500px;
-    bottom: 70px;
-    right: 10px;
+    bottom: 72px;
+    right: 12px;
     position: fixed;
   }
   
@@ -351,69 +361,115 @@
 }
 
 .contact-item {
-  background: var(--bg-white);
-  padding: 2rem;
-  border-radius: var(--border-radius-lg);
-  box-shadow: var(--shadow-md);
+  background: #fff;
+  padding: 1.75rem;
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.08);
   text-align: center;
-  transition: var(--transition);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .contact-item:hover {
-  transform: translateY(-5px);
-  box-shadow: var(--shadow-lg);
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.12);
 }
 
 .contact-item h3 {
-  color: var(--primary-color);
-  margin-bottom: 1rem;
-  font-size: 1.25rem;
+  color: #f47c3c;
+  margin-bottom: 0.75rem;
+  font-size: 1.2rem;
   font-weight: 600;
 }
 
 .contact-item p {
-  color: var(--text-light);
+  color: #555;
   line-height: 1.6;
   margin-bottom: 0;
 }
 
 .contact-item a {
-  color: var(--primary-color);
+  color: #e65100;
   text-decoration: none;
-  font-weight: 500;
-  transition: var(--transition);
+  font-weight: 600;
 }
 
 .contact-item a:hover {
-  color: var(--primary-dark);
   text-decoration: underline;
 }
 
 .map-container {
-  background: var(--bg-white);
-  padding: 2rem;
-  border-radius: var(--border-radius-lg);
-  box-shadow: var(--shadow-md);
+  background: #fff;
+  padding: 1.75rem;
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.08);
   text-align: center;
 }
 
 .map-container h3 {
-  color: var(--primary-color);
-  margin-bottom: 1.5rem;
-  font-size: 1.25rem;
+  color: #f47c3c;
+  margin-bottom: 1.2rem;
+  font-size: 1.2rem;
   font-weight: 600;
 }
 
 .map-container iframe {
-  border-radius: var(--border-radius);
+  border-radius: 10px;
   overflow: hidden;
 }
 
 .map-note {
   margin-top: 1rem;
-  color: var(--text-muted);
+  color: #666;
   font-size: 0.875rem;
   font-style: italic;
+}
+
+.about-highlights {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+  max-width: 960px;
+  margin: 24px auto;
+}
+
+.highlight-item {
+  background: #fff;
+  border: 1px solid #ffe0b2;
+  border-radius: 14px;
+  padding: 20px 18px;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+}
+
+.highlight-item h3 {
+  color: #f47c3c;
+  margin: 0 0 8px;
+  font-size: 1.1rem;
+}
+
+.highlight-item p {
+  color: #555;
+  font-size: 0.92rem;
+  margin: 0;
+}
+
+.learn-more {
+  display: inline-block;
+  margin-top: 8px;
+  font-weight: 600;
+}
+
+[data-theme="dark"] .contact-item,
+[data-theme="dark"] .map-container,
+[data-theme="dark"] .highlight-item {
+  background: #242424;
+  border-color: #333;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+}
+
+[data-theme="dark"] .contact-item p,
+[data-theme="dark"] .highlight-item p,
+[data-theme="dark"] .map-note {
+  color: #cbd5e1;
 }
 
 /* Mobile responsiveness for contact section */
@@ -557,6 +613,7 @@
   border-radius: 8px;
   padding: 8px;
   font-family: inherit;
+  font-size: 16px;
 }
 
 .chat-input button {
@@ -569,13 +626,15 @@
   cursor: pointer;
 }
 
+.chat-input button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .menu-section {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 2rem;
-  padding: 2rem;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 50px 20px;
 }
 
 .menu-item {
@@ -604,13 +663,18 @@
 }
 
 footer a {
-  color: #2c2c2c; /* dark grey for contrast */
-  font-weight: 500;
+  color: #fff;
+  text-decoration: underline;
+  font-weight: 600;
 }
 
 footer a:hover {
-  color: #000; /* slightly darker on hover */
+  color: #ffe0b2;
   text-decoration: underline;
+}
+
+[data-theme="dark"] footer a {
+  color: #f0a070;
 }
 
 /* Header and Logo Styling */

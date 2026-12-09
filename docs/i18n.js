@@ -77,7 +77,7 @@
 
     // ── Step 3 ───────────────────────────────────────────
     step3_title: "🗓️ Select Delivery Dates",
-    step3_tip: "🚚 <strong>Free delivery</strong> if meal total ≥ ₹117 (or Bhosale Nagar) &nbsp;·&nbsp; 🎉 <strong>5% off</strong> ≥ ₹358/day &nbsp;·&nbsp; <strong>7.5% off</strong> ≥ ₹534/day &nbsp;·&nbsp; <strong>10% off</strong> ≥ ₹825/day",
+    step3_tip: "🚚 <strong>Free delivery</strong> if meal total ≥ ₹117 (or Bhosale / Triveni Nagar) &nbsp;·&nbsp; 🎉 <strong>5% off</strong> ≥ ₹358/day &nbsp;·&nbsp; <strong>7.5% off</strong> ≥ ₹534/day &nbsp;·&nbsp; <strong>10% off</strong> ≥ ₹825/day",
 
     // ── Step 4 ───────────────────────────────────────────
     step4_title: "🍱 Choose Your Meals",
@@ -135,7 +135,7 @@
     toast_indian_phone: "Enter a valid Indian mobile number (must start with 6–9)",
     toast_first_name: "Enter your first name",
     toast_last_name: "Enter your last name",
-    toast_email: "fill email or any compulsory blank field",
+    toast_email: "Please enter your email address",
     toast_email_invalid: "Enter a valid email address (e.g. you@example.com)",
     toast_flat: "Enter your flat number",
     toast_society: "Enter your society / building name",
@@ -215,7 +215,7 @@
     review_promo_text: "Loved the food? Get 10% OFF on your next 3 orders!",
     review_promo_sub: "Leave us a 5-star rating & review on Google to unlock your reward.",
     review_promo_cta: "Leave a Review & Get Discount",
-    review_promo_link: "https://g.page/r/CasEH8gGAhzLEAE/review"
+    review_promo_link: "https://g.page/r/CasEH8gGAhzLEBM/review"
   };
 
   // ── Core API ─────────────────────────────────────────────
