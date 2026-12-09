@@ -991,6 +991,7 @@ function doPost(e) {
     if (action === "previewCancellation") return jsonRes(_deleteOrderInternal(body.phone, body.rowId, body.refundType || "wallet", { dryRun: true, excludeIds: body.excludeIds }));
     if (action === "previewCancellationBatch") return jsonRes(deleteOrdersBatch(body.phone, body.items, { dryRun: true, isAdmin: isAdmin }));
     if (action === "getCustomerOrders") return jsonRes(getCustomerOrders(body.phone, _lsStorefront(body)));
+    if (action === "getCustomerArchivedOrders") return jsonRes(getCustomerArchivedOrders(body));
     if (action === "fetchArchivedAddress") return jsonRes(fetchArchivedAddress(body.phone));
     if (action === "requestPinResetOtp") return jsonRes(requestPinResetOtp(body.phone, _lsStorefront(body))); // Forgot PIN: email a 6-digit OTP to the on-file address
     if (action === "verifyPinResetOtp") return jsonRes(verifyPinResetOtp(body.phone, body.otp, body.newPin, _lsStorefront(body))); // Forgot PIN: verify OTP + set the new PIN (POST — newPin never in a URL)

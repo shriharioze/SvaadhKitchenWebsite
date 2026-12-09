@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="robots" content="index, follow">
   <meta name="author" content="Svaadh Kitchen">
-  <meta name="app-version" content="v26.12.09.02">
+  <meta name="app-version" content="v26.12.09.03">
 
   <!-- PWA & Mobile Web App -->
   <link rel="manifest" href="manifest.json">
@@ -1950,6 +1950,314 @@
       background: #450a0a !important;
       border-color: #991b1b !important;
       color: #fca5a5 !important;
+    }
+
+    /* Archived Order History Modal & Light/Dark Styling */
+    .arch-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      z-index: 40000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      backdrop-filter: blur(4px);
+    }
+    .arch-card {
+      background: #ffffff;
+      color: #1e293b;
+      border-radius: 18px;
+      max-width: 520px;
+      width: 100%;
+      max-height: 90vh;
+      max-height: 90dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      font-family: inherit;
+    }
+    .arch-head {
+      padding: 16px 18px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .arch-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #1E1240;
+      margin: 0;
+    }
+    .arch-sub {
+      font-size: 0.74rem;
+      color: #64748b;
+      margin-top: 2px;
+    }
+    .arch-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .arch-months {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 10px 16px;
+      border-bottom: 1px solid #f1f5f9;
+      flex-shrink: 0;
+      -webkit-overflow-scrolling: touch;
+    }
+    .arch-month-pill {
+      flex-shrink: 0;
+      padding: 6px 12px;
+      border-radius: 99px;
+      border: 1.5px solid #e2e8f0;
+      background: #f8fafc;
+      color: #475569;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .arch-month-pill.active {
+      background: #1E1240;
+      border-color: #1E1240;
+      color: #ffffff;
+    }
+    .arch-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 14px 16px 18px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .arch-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .arch-stat {
+      background: #faf7f5;
+      border: 1px solid #ece3dc;
+      border-radius: 12px;
+      padding: 9px 10px;
+      text-align: center;
+    }
+    .arch-stat-v {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #1E1240;
+    }
+    .arch-stat-l {
+      font-size: 0.68rem;
+      color: #64748b;
+      margin-top: 2px;
+      font-weight: 600;
+    }
+    .arch-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .arch-filters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .arch-filter-btn {
+      padding: 4px 10px;
+      border-radius: 99px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #475569;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .arch-filter-btn.active {
+      background: #e65100;
+      border-color: #e65100;
+      color: #fff;
+    }
+    .arch-exports {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .arch-exp-btn {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #1E1240;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .arch-row {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 9px;
+      background: #ffffff;
+    }
+    .arch-row.is-canc {
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+    .arch-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #1E1240;
+    }
+    .arch-row-items {
+      font-size: 0.76rem;
+      color: #475569;
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+    .arch-row-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+    }
+    .arch-btn-trigger {
+      margin-top: 8px;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #0284c7;
+      background: #f0f9ff;
+      color: #0369a1;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .arch-pin-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 18px 16px;
+      text-align: center;
+    }
+    .arch-pin-input {
+      width: 150px;
+      margin: 10px auto;
+      padding: 10px;
+      font-size: 1.35rem;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: 0.45em;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      background: #fff;
+      color: #1E1240;
+      display: block;
+    }
+    [data-theme="dark"] .arch-card {
+      background: #1e293b !important;
+      color: #f1f5f9 !important;
+      border: 1px solid #334155;
+    }
+    [data-theme="dark"] .arch-head,
+    [data-theme="dark"] .arch-months {
+      border-color: #334155 !important;
+    }
+    [data-theme="dark"] .arch-title {
+      color: #f8fafc !important;
+    }
+    [data-theme="dark"] .arch-sub {
+      color: #94a3b8 !important;
+    }
+    [data-theme="dark"] .arch-close {
+      background: #334155 !important;
+      color: #e2e8f0 !important;
+    }
+    [data-theme="dark"] .arch-month-pill {
+      background: #0f172a !important;
+      border-color: #334155 !important;
+      color: #cbd5e1 !important;
+    }
+    [data-theme="dark"] .arch-month-pill.active {
+      background: #e65100 !important;
+      border-color: #e65100 !important;
+      color: #fff !important;
+    }
+    [data-theme="dark"] .arch-stat {
+      background: #0f172a !important;
+      border-color: #334155 !important;
+    }
+    [data-theme="dark"] .arch-stat-v {
+      color: #f8fafc !important;
+    }
+    [data-theme="dark"] .arch-stat-l {
+      color: #94a3b8 !important;
+    }
+    [data-theme="dark"] .arch-filter-btn,
+    [data-theme="dark"] .arch-exp-btn {
+      background: #0f172a !important;
+      border-color: #475569 !important;
+      color: #e2e8f0 !important;
+    }
+    [data-theme="dark"] .arch-filter-btn.active {
+      background: #e65100 !important;
+      border-color: #e65100 !important;
+      color: #fff !important;
+    }
+    [data-theme="dark"] .arch-row {
+      background: #0f172a !important;
+      border-color: #334155 !important;
+    }
+    [data-theme="dark"] .arch-row.is-canc {
+      background: #3b1717 !important;
+      border-color: #7f1d1d !important;
+    }
+    [data-theme="dark"] .arch-row-top {
+      color: #f8fafc !important;
+    }
+    [data-theme="dark"] .arch-row-items {
+      color: #cbd5e1 !important;
+    }
+    [data-theme="dark"] .arch-btn-trigger {
+      background: #0f2942 !important;
+      border-color: #0284c7 !important;
+      color: #7dd3fc !important;
+    }
+    [data-theme="dark"] .arch-pin-box {
+      background: #0f172a !important;
+      border-color: #334155 !important;
+      color: #f1f5f9 !important;
+    }
+    [data-theme="dark"] .arch-pin-input {
+      background: #1e293b !important;
+      border-color: #475569 !important;
+      color: #f8fafc !important;
     }
 
     .omr-del-btn {
@@ -4144,6 +4452,9 @@
       <button type="button" class="pd-item" onclick="closeProfileDrawer(); showManageOrders();">
         <span class="pd-icon">🛒</span><span class="pd-label">Manage Orders</span>
       </button>
+      <button type="button" class="pd-item" onclick="closeProfileDrawer(); openArchivedOrdersModal();">
+        <span class="pd-icon">📜</span><span class="pd-label">Archived Orders <span style="font-size:0.7rem; color:#888; font-weight:500;">(full monthly history)</span></span>
+      </button>
       <button type="button" class="pd-item" id="pdMyGateItem" style="display:none;" onclick="closeProfileDrawer(); openFrequentMyGateModal();">
         <span class="pd-icon">🏢</span><span class="pd-label">MyGate Frequent Pass <span id="pdMyGateBadge" style="font-size:0.68rem; color:#64748b; font-weight:600; margin-left:4px;"></span></span>
       </button>
@@ -5642,7 +5953,7 @@
     // ═══════════════════════════════════════════════════════════
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz-wwECc_mSh949babtRt8OAvFbnJJzH5X9JS_PsN-f-IMHeYkQMj54fwXRs6PevK0W/exec"; // PRODUCTION
     // Read claude.md and bump version number for pages with changes
-    const APP_VERSION = "v26.12.09.02";
+    const APP_VERSION = "v26.12.09.03";
     // ══ LIVIANO-SERIO STOREFRONT MARKER ════════════════════════════════════
     // This page is the Liviano-Serio storefront (single fixed drop location).
     // STOREFRONT is injected into EVERY POST body by apiPost() below — the
@@ -9940,6 +10251,7 @@
       localStorage.removeItem('sk_logged_in_pin');
       localStorage.removeItem('sk_profile_ls');
       localStorage.removeItem('sk_profile');
+      window._archOrderCache = {};
       location.reload();
     }
 
@@ -15125,10 +15437,341 @@
         }
         const archiveNoteHtml = `
       <div class="mo-archive-note">
-        📦 <strong class="mo-archive-strong">Don't see some older orders?</strong> To keep the app fast and reliable as our records grow, we periodically move older orders into a secure archive. Nothing is lost — your full history is safely stored on our side. Need an older order? Just <a href="https://wa.me/919322246765" target="_blank" rel="noopener" style="color:#0284c7;font-weight:600;">message us</a> and we'll pull it up. 🙏
+        📦 <strong class="mo-archive-strong">Looking for older orders?</strong> Older records are stored month-wise in your private Svaadh Kitchen archive. View your full history or download a monthly statement anytime:
+        <button type="button" class="arch-btn-trigger" onclick="openArchivedOrdersModal()">📜 View Older &amp; Archived Orders</button>
       </div>`;
         pastWrap.innerHTML = pastHeaderHtml + `<div id="pastContent" class="collapsible-content ${window.orderViewState.past ? "open" : ""}">${pastRowsHtml}${archiveNoteHtml}</div>`;
       } catch (err) { upcomingWrap.innerHTML = `<p style="font-size:0.82rem;color:#1E1240;text-align:center;">Error: ${err.message}</p>`; }
+    }
+
+    // ── CUSTOMER ARCHIVED ORDER HISTORY MODAL ────────────────────────────────
+    window._archOrderCache = window._archOrderCache || {};
+    let _archState = { month: "", filter: "All", availableMonths: [], orders: [], summary: null, customerName: "", loading: false, pinRequired: false, pinErr: "" };
+
+    function _archEsc(s) {
+      return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+    }
+
+    function _archMonthLabel(ym) {
+      if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return ym || "";
+      const [y, m] = ym.split("-").map(Number);
+      return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" });
+    }
+
+    function _archGetStoredPin() {
+      let lsPin = "";
+      try { lsPin = localStorage.getItem("sk_logged_in_pin") || ""; } catch (_) {}
+      return String((S.profile && S.profile.pin) || lsPin || "").trim();
+    }
+
+    function closeArchivedOrdersModal() {
+      const ov = document.getElementById("archOrdersModal");
+      if (ov) ov.remove();
+      if (_archState._onEsc) {
+        document.removeEventListener("keydown", _archState._onEsc);
+        _archState._onEsc = null;
+      }
+      if (!document.getElementById("manageOrdersPanel") || document.getElementById("manageOrdersPanel").style.display === "none") {
+        document.body.style.overflow = "";
+      }
+    }
+
+    function openArchivedOrdersModal(initialMonth) {
+      if (!S.phone) { toast("Please log in with your mobile number first."); return; }
+      closeArchivedOrdersModal();
+
+      const ov = document.createElement("div");
+      ov.id = "archOrdersModal";
+      ov.className = "arch-overlay";
+      ov.innerHTML =
+        `<div class="arch-card" role="dialog" aria-modal="true" aria-label="Archived Order History">` +
+          `<div class="arch-head">` +
+            `<div><h3 class="arch-title">📜 Order Archive</h3><div class="arch-sub" id="archSubTitle">Private monthly order history</div></div>` +
+            `<button type="button" class="arch-close" onclick="closeArchivedOrdersModal()" aria-label="Close">✕</button>` +
+          `</div>` +
+          `<div class="arch-months" id="archMonthsBar"></div>` +
+          `<div class="arch-body" id="archModalBody"><p style="text-align:center;padding:28px;color:#64748b;font-size:0.84rem;">Loading your order history…</p></div>` +
+        `</div>`;
+      document.body.appendChild(ov);
+      document.body.style.overflow = "hidden";
+      ov.addEventListener("click", function (e) { if (e.target === ov) closeArchivedOrdersModal(); });
+      _archState._onEsc = function (e) { if (e.key === "Escape") closeArchivedOrdersModal(); };
+      document.addEventListener("keydown", _archState._onEsc);
+
+      _archState.filter = "All";
+      _archState.pinErr = "";
+      const pin = _archGetStoredPin();
+      if (!pin) {
+        _archState.pinRequired = true;
+        _renderArchivedOrdersModal();
+      } else {
+        _archState.pinRequired = false;
+        _loadArchivedMonth(initialMonth || "", false);
+      }
+    }
+
+    async function _submitArchivePin() {
+      const inp = document.getElementById("archPinInput");
+      const pinVal = String(inp ? inp.value : "").trim();
+      if (!/^\d{4}$/.test(pinVal)) {
+        _archState.pinErr = "Please enter your 4-digit PIN.";
+        _renderArchivedOrdersModal();
+        return;
+      }
+      if (S.profile) S.profile.pin = pinVal;
+      try { localStorage.setItem("sk_logged_in_pin", pinVal); } catch (_) {}
+      _archState.pinErr = "";
+      _archState.pinRequired = false;
+      await _loadArchivedMonth(_archState.month || "", true);
+    }
+
+    async function _loadArchivedMonth(monthKey, forceRefresh) {
+      const pin = _archGetStoredPin();
+      if (!pin) { _archState.pinRequired = true; _renderArchivedOrdersModal(); return; }
+      const sf = (typeof STOREFRONT !== "undefined" && STOREFRONT) ? STOREFRONT : "";
+      const cacheKey = `${sf || "SK"}_${S.phone}_${monthKey || "DEFAULT"}`;
+
+      if (!forceRefresh && window._archOrderCache[cacheKey]) {
+        const d = window._archOrderCache[cacheKey];
+        _archState.month = d.selected_month;
+        _archState.availableMonths = d.available_months || [];
+        _archState.orders = d.orders || [];
+        _archState.summary = d.summary || null;
+        _archState.customerName = d.customer_name || (S.profile && S.profile.name) || "";
+        _archState.loading = false;
+        _archState.pinRequired = false;
+        _renderArchivedOrdersModal();
+        return;
+      }
+
+      _archState.loading = true;
+      _renderArchivedOrdersModal();
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            _action: "getCustomerArchivedOrders",
+            phone: S.phone,
+            pin: pin,
+            storefront: sf,
+            month: monthKey || ""
+          })
+        }).then(r => r.json());
+
+        if (!res || !res.success) {
+          _archState.loading = false;
+          if (res && res.authError) {
+            _archState.pinRequired = true;
+            _archState.pinErr = res.error || "Incorrect PIN. Please try again.";
+          } else {
+            const body = document.getElementById("archModalBody");
+            if (body) body.innerHTML = `<p style="text-align:center;padding:24px;color:#dc2626;font-size:0.84rem;">${_archEsc((res && res.error) || "Could not load archive.")}</p>`;
+            return;
+          }
+          _renderArchivedOrdersModal();
+          return;
+        }
+
+        const normKey = `${sf || "SK"}_${S.phone}_${res.selected_month}`;
+        window._archOrderCache[normKey] = res;
+        if (!monthKey) window._archOrderCache[cacheKey] = res;
+        _archState.month = res.selected_month;
+        _archState.availableMonths = res.available_months || [];
+        _archState.orders = res.orders || [];
+        _archState.summary = res.summary || null;
+        _archState.customerName = res.customer_name || (S.profile && S.profile.name) || "";
+        _archState.loading = false;
+        _archState.pinRequired = false;
+        _archState.pinErr = "";
+        _renderArchivedOrdersModal();
+      } catch (err) {
+        _archState.loading = false;
+        const body = document.getElementById("archModalBody");
+        if (body) body.innerHTML = `<p style="text-align:center;padding:24px;color:#dc2626;font-size:0.84rem;">Network error loading archive. Please retry.</p>`;
+      }
+    }
+
+    function _setArchFilter(f) {
+      _archState.filter = f;
+      _renderArchivedOrdersModal();
+    }
+
+    function _getFilteredArchOrders() {
+      const list = _archState.orders || [];
+      const f = _archState.filter || "All";
+      if (f === "All") return list;
+      if (f === "Cancelled") return list.filter(o => !!o.cancelled);
+      return list.filter(o => !o.cancelled && o.meal === f);
+    }
+
+    function _renderArchivedOrdersModal() {
+      const monthsBar = document.getElementById("archMonthsBar");
+      const body = document.getElementById("archModalBody");
+      const sub = document.getElementById("archSubTitle");
+      if (!monthsBar || !body) return;
+
+      if (sub) {
+        sub.textContent = _archState.customerName
+          ? `${_archState.customerName} · +91 ${S.phone}`
+          : `+91 ${S.phone} · Verified session`;
+      }
+
+      if (_archState.pinRequired) {
+        monthsBar.innerHTML = "";
+        monthsBar.style.display = "none";
+        body.innerHTML =
+          `<div class="arch-pin-box">` +
+            `<div style="font-size:1.5rem;margin-bottom:4px;">🔐</div>` +
+            `<div style="font-weight:800;font-size:0.95rem;margin-bottom:4px;">Verify Your 4-Digit PIN</div>` +
+            `<div style="font-size:0.78rem;color:#64748b;">For your privacy, archived order records require PIN verification.</div>` +
+            `<input id="archPinInput" class="arch-pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off" onkeydown="if(event.key==='Enter')_submitArchivePin()">` +
+            (_archState.pinErr ? `<div style="color:#dc2626;font-size:0.76rem;font-weight:600;margin-bottom:8px;">${_archEsc(_archState.pinErr)}</div>` : "") +
+            `<button type="button" onclick="_submitArchivePin()" style="padding:10px 22px;border:none;border-radius:10px;background:#1E1240;color:#fff;font-size:0.86rem;font-weight:700;cursor:pointer;">Unlock Archive</button>` +
+          `</div>`;
+        setTimeout(() => { try { document.getElementById("archPinInput")?.focus(); } catch (_) {} }, 40);
+        return;
+      }
+
+      monthsBar.style.display = "flex";
+      monthsBar.innerHTML = (_archState.availableMonths || []).map(mk =>
+        `<button type="button" class="arch-month-pill ${mk === _archState.month ? "active" : ""}" onclick="_loadArchivedMonth('${_archEsc(mk)}')">${_archEsc(_archMonthLabel(mk))}</button>`
+      ).join("") +
+        `<button type="button" class="arch-month-pill" onclick="_loadArchivedMonth('${_archEsc(_archState.month)}', true)" title="Refresh this month">🔄</button>`;
+
+      if (_archState.loading) {
+        body.innerHTML = `<p style="text-align:center;padding:34px;color:#64748b;font-size:0.84rem;">Loading ${_archEsc(_archMonthLabel(_archState.month))} records…</p>`;
+        return;
+      }
+
+      const sum = _archState.summary || { active_count: 0, cancelled_count: 0, total_spent: 0 };
+      const isLs = (typeof STOREFRONT !== "undefined" && STOREFRONT === "LS");
+      const filterOpts = isLs ? ["All", "Lunch", "Dinner", "Cancelled"] : ["All", "Breakfast", "Lunch", "Dinner", "Cancelled"];
+      const filtered = _getFilteredArchOrders();
+
+      const summaryHtml =
+        `<div class="arch-summary">` +
+          `<div class="arch-stat"><div class="arch-stat-v">${sum.active_count}</div><div class="arch-stat-l">Orders</div></div>` +
+          `<div class="arch-stat"><div class="arch-stat-v">₹${Number(sum.total_spent || 0).toLocaleString("en-IN")}</div><div class="arch-stat-l">Total Spent</div></div>` +
+          `<div class="arch-stat"><div class="arch-stat-v">${sum.cancelled_count}</div><div class="arch-stat-l">Cancelled</div></div>` +
+        `</div>`;
+
+      const toolbarHtml =
+        `<div class="arch-toolbar">` +
+          `<div class="arch-filters">` +
+            filterOpts.map(f => `<button type="button" class="arch-filter-btn ${_archState.filter === f ? "active" : ""}" onclick="_setArchFilter('${f}')">${f}</button>`).join("") +
+          `</div>` +
+          `<div class="arch-exports">` +
+            `<button type="button" class="arch-exp-btn" onclick="_printArchivedSummary()" ${!(_archState.orders || []).length ? "disabled" : ""}>🖨️ Print / PDF</button>` +
+            `<button type="button" class="arch-exp-btn" onclick="_downloadArchivedCsv()" ${!(_archState.orders || []).length ? "disabled" : ""}>⬇️ CSV</button>` +
+          `</div>` +
+        `</div>`;
+
+      let rowsHtml = "";
+      if (!filtered.length) {
+        rowsHtml = `<p style="text-align:center;padding:24px;color:#64748b;font-size:0.82rem;">No orders found in ${_archEsc(_archMonthLabel(_archState.month))}${_archState.filter !== "All" ? ` (${_archEsc(_archState.filter)})` : ""}.</p>`;
+      } else {
+        rowsHtml = filtered.map((o, idx) => {
+          const canReorder = !o.cancelled && o.items_raw && Object.keys(o.items_raw).length > 0 && o.meal !== "Breakfast";
+          const m = String(o.payment_method || "").toLowerCase();
+          const payLbl = m.includes("wallet") ? "💳 Wallet" : (m.includes("gateway") ? "📱 UPI · Gateway" : "📱 UPI");
+          const statChip = o.cancelled
+            ? `<span class="mo-pay-chip-default" style="background:#fee2e2;color:#991b1b;">🚫 ${_archEsc(o.payment_status || "Cancelled")}</span>`
+            : (o.deliveredAt
+                ? `<span class="mo-pay-chip-default" style="background:#dcfce7;color:#166534;">✅ Delivered</span>`
+                : `<span class="mo-pay-chip-default">${_archEsc(o.payment_status || payLbl)}</span>`);
+          return `<div class="arch-row ${o.cancelled ? "is-canc" : ""}">` +
+            `<div class="arch-row-top">` +
+              `<span>${_archEsc(formatDate(o.date))} — ${_archEsc(o.meal)}</span>` +
+              `<span>₹${Number(o.total || 0)}</span>` +
+            `</div>` +
+            `<div class="arch-row-items">${_archEsc(o.summary || "—")}</div>` +
+            `<div class="arch-row-meta">` +
+              `${statChip}` +
+              `<span class="mo-pay-chip-default">${_archEsc(payLbl)}</span>` +
+              (canReorder ? `<button type="button" class="mo-reorder-btn" onclick="_archReorder(${idx})">📋 Reorder</button>` : "") +
+            `</div>` +
+          `</div>`;
+        }).join("");
+      }
+
+      body.innerHTML = summaryHtml + toolbarHtml + rowsHtml;
+    }
+
+    async function _archReorder(idx) {
+      const list = _getFilteredArchOrders();
+      const o = list[idx];
+      if (!o || !o.items_raw) return;
+      await _startReorder(o.meal, JSON.stringify(o.items_raw));
+      if (S.reorderPending) closeArchivedOrdersModal();
+    }
+
+    function _downloadArchivedCsv() {
+      const orders = _archState.orders || [];
+      if (!orders.length) return toast("No orders to export.");
+      const csvCell = (val) => {
+        let s = String(val == null ? "" : val).replace(/\r?\n/g, " ");
+        if (/^[=+\-@\t\r]/.test(s) && !/^-\d+(\.\d+)?$/.test(s)) s = "'" + s;
+        return '"' + s.replace(/"/g, '""') + '"';
+      };
+      const lines = [["Date","Meal","Items","Total (INR)","Status","Payment Method","Delivered At","Order ID"].map(csvCell).join(",")];
+      orders.forEach(o => {
+        lines.push([o.date, o.meal, o.summary, Number(o.total || 0), o.payment_status, o.payment_method, o.deliveredAt || "", o.rowId].map(csvCell).join(","));
+      });
+      const sum = _archState.summary || {};
+      lines.push(["", "TOTAL SPENT (Active)", `${sum.active_count || 0} orders`, Number(sum.total_spent || 0), "", "", "", ""].map(csvCell).join(","));
+
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `SvaadhKitchen_${_archState.month || "Orders"}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast("⬇️ Monthly CSV downloaded!");
+    }
+
+    function _printArchivedSummary() {
+      const orders = _archState.orders || [];
+      if (!orders.length) return toast("No orders to print.");
+      const sum = _archState.summary || {};
+      const mLabel = _archMonthLabel(_archState.month);
+      const sfTitle = (typeof STOREFRONT !== "undefined" && STOREFRONT === "LS") ? "Svaadh Kitchen · Liviano-Serio" : "Svaadh Kitchen";
+      const rows = orders.slice().reverse().map(o =>
+        `<tr style="${o.cancelled ? "color:#991b1b;background:#fef2f2;" : ""}">` +
+          `<td>${_archEsc(o.date)}</td>` +
+          `<td>${_archEsc(o.meal)}</td>` +
+          `<td>${_archEsc(o.summary || "—")}</td>` +
+          `<td>${_archEsc(o.payment_status || "")}</td>` +
+          `<td style="text-align:right;font-weight:700;">₹${Number(o.total || 0)}</td>` +
+        `</tr>`
+      ).join("");
+      const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${_archEsc(sfTitle)} — ${_archEsc(mLabel)} Summary</title>` +
+        `<style>body{font-family:Arial,sans-serif;padding:24px;color:#111;max-width:820px;margin:0 auto;}h1{margin:0 0 4px;color:#1E1240;font-size:20px;}.meta{font-size:12px;color:#555;margin-bottom:16px;}.kpis{display:flex;gap:12px;margin-bottom:16px;}.kpi{flex:1;border:1px solid #ddd;border-radius:8px;padding:10px;text-align:center;}.kpi b{font-size:16px;display:block;color:#1E1240;}table{width:100%;border-collapse:collapse;font-size:12px;}th,td{border:1px solid #ddd;padding:7px 8px;text-align:left;}th{background:#f5f3ff;color:#1E1240;}.pbtn{margin-bottom:14px;padding:8px 16px;background:#1E1240;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:700;}@media print{.pbtn{display:none;}}</style></head>` +
+        `<body><button class="pbtn" onclick="window.print()">🖨️ Print / Save as PDF</button>` +
+        `<h1>${_archEsc(sfTitle)} — Monthly Order Statement</h1>` +
+        `<div class="meta"><b>Month:</b> ${_archEsc(mLabel)} &nbsp;|&nbsp; <b>Customer:</b> ${_archEsc(_archState.customerName || "Customer")} (+91 ${_archEsc(S.phone)})</div>` +
+        `<div class="kpis"><div class="kpi"><b>${sum.active_count || 0}</b>Active Orders</div><div class="kpi"><b>₹${Number(sum.total_spent || 0).toLocaleString("en-IN")}</b>Total Spent</div><div class="kpi"><b>${sum.cancelled_count || 0}</b>Cancelled</div></div>` +
+        `<table><thead><tr><th>Date</th><th>Meal</th><th>Items</th><th>Status</th><th style="text-align:right;">Amount</th></tr></thead><tbody>${rows}</tbody></table>` +
+        `</body></html>`;
+
+      const win = window.open("", "_blank");
+      if (win && !win.closed) {
+        win.document.open();
+        win.document.write(html);
+        win.document.close();
+        try { win.focus(); win.print(); } catch (_) {}
+      } else {
+        const iframe = document.createElement("iframe");
+        iframe.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;";
+        document.body.appendChild(iframe);
+        iframe.contentDocument.open();
+        iframe.contentDocument.write(html);
+        iframe.contentDocument.close();
+        try { iframe.contentWindow.focus(); iframe.contentWindow.print(); } catch (_) {}
+        setTimeout(() => { try { iframe.remove(); } catch (_) {} }, 60000);
+      }
     }
 
     function toggleOrders(type, event) {

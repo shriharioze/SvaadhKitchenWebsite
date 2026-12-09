@@ -3841,6 +3841,18 @@ function archiveDueOrders(dryRun, todayISO) {
       Logger.log('IA archive: ' + eIA.message);
     }
 
+    try {
+      var touchedArchiveMonths = {};
+      Object.keys(byMonth).forEach(function (mk) { touchedArchiveMonths[mk] = true; });
+      Object.keys(byMonthLS).forEach(function (mk) { touchedArchiveMonths[mk] = true; });
+      if (typeof iaByMonth === "object" && iaByMonth) {
+        Object.keys(iaByMonth).forEach(function (mk) { touchedArchiveMonths[mk] = true; });
+      }
+      if (typeof _invalidateArchiveMonthCaches === "function") {
+        _invalidateArchiveMonthCaches(Object.keys(touchedArchiveMonths));
+      }
+    } catch (_) {}
+
     // Single rebuild of the live SK sheet. Date-preserving write.
     var allKeep = keep.filter(function (r) { return r.join('').trim() !== ''; });
     var lastRow = ws.getLastRow(), lastCol = ws.getLastColumn();
@@ -4245,6 +4257,391 @@ function getOrdersInRangeWithArchive(dateFrom, dateTo) {
     combined.push(r);
   });
   return combined;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CUSTOMER SELF-SERVICE ARCHIVED ORDER HISTORY (PIN-GATED + SHARDED CACHE)
+// ─────────────────────────────────────────────────────────────────────────────
+
+function _getArchiveMonthFileMap(forceRefresh) {
+  var cache = CacheService.getScriptCache();
+  var cacheKey = "arch_file_map_v1";
+  var sp = PropertiesService.getScriptProperties();
+
+  if (!forceRefresh) {
+    try {
+      var cached = cache.get(cacheKey);
+      if (cached) return JSON.parse(cached);
+    } catch (_) {}
+    try {
+      var saved = sp.getProperty("ARCH_FILE_MAP_JSON");
+      if (saved) {
+        var parsedSaved = JSON.parse(saved);
+        if (parsedSaved && Object.keys(parsedSaved).length) {
+          try { cache.put(cacheKey, saved, 21600); } catch (_) {}
+          return parsedSaved;
+        }
+      }
+    } catch (_) {}
+  }
+
+  var existingVers = {};
+  try {
+    var oldJson = sp.getProperty("ARCH_FILE_MAP_JSON");
+    if (oldJson) {
+      var oldMap = JSON.parse(oldJson);
+      Object.keys(oldMap || {}).forEach(function (mk) {
+        if (oldMap[mk] && oldMap[mk].ver) existingVers[mk] = oldMap[mk].ver;
+      });
+    }
+  } catch (_) {}
+
+  var archives = _listArchiveFilesInRange("2025-01-01", "2099-12-31");
+  var map = {};
+  var pad = function (n) { return n < 10 ? "0" + n : String(n); };
+  archives.forEach(function (meta) {
+    var mk = meta.year + "-" + pad(meta.month);
+    if (!map[mk]) map[mk] = { ids: [], ver: existingVers[mk] || "1" };
+    map[mk].ids.push(meta.file.getId());
+  });
+
+  try {
+    var ser = JSON.stringify(map);
+    if (ser.length <= 95 * 1024) cache.put(cacheKey, ser, 21600);
+    sp.setProperty("ARCH_FILE_MAP_JSON", ser);
+  } catch (_) {}
+
+  return map;
+}
+
+function _invalidateArchiveMonthCaches(monthsArr) {
+  var cache = CacheService.getScriptCache();
+  var sp = PropertiesService.getScriptProperties();
+  try { cache.remove("arch_file_map_v1"); } catch (_) {}
+  var stamp = String(Date.now());
+  var prevMap = {};
+  try {
+    var oldJson = sp.getProperty("ARCH_FILE_MAP_JSON");
+    if (oldJson) prevMap = JSON.parse(oldJson) || {};
+  } catch (_) {}
+  (monthsArr || []).forEach(function (mk) {
+    if (!mk) return;
+    if (!prevMap[mk]) prevMap[mk] = { ids: [], ver: stamp };
+    prevMap[mk].ver = stamp;
+  });
+  try { sp.setProperty("ARCH_FILE_MAP_JSON", JSON.stringify(prevMap)); } catch (_) {}
+  return _getArchiveMonthFileMap(true);
+}
+
+function _verifyCustomerPinForArchive(phone, pin, storefront) {
+  var sf = storefront === "IA" ? "IA" : (storefront === "LS" ? "LS" : "");
+  var normP = (typeof _normalizePhone === "function")
+    ? _normalizePhone(phone)
+    : String(phone || "").replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
+  var pinStr = String(pin == null ? "" : pin).trim();
+  if (!normP || normP.length < 10) {
+    return { ok: false, authError: true, error: "Valid 10-digit mobile number required." };
+  }
+  if (!pinStr) {
+    return { ok: false, authError: true, error: "Please enter your 4-digit PIN to view your archived orders." };
+  }
+
+  var cache = CacheService.getScriptCache();
+  var failKey = "arch_pin_fail_" + (sf || "SK") + "_" + normP;
+  var fails = 0;
+  try { fails = Number(cache.get(failKey)) || 0; } catch (_) {}
+  if (fails >= 8) {
+    return { ok: false, authError: true, error: "Too many incorrect PIN attempts. Please wait 15 minutes and try again." };
+  }
+
+  var ss = getSpreadsheet();
+  var custRow = null;
+  var custName = "";
+  var storedPin = "";
+
+  if (sf === "IA") {
+    var iaWs = ia_getTab(IA_TAB_CUSTOMERS, IA_CUSTOMERS_HEADERS);
+    custRow = ia_rows(iaWs).find(function (r) { return ia_normPhone(r.Phone) === normP; }) || null;
+    if (custRow) {
+      custName = String(custRow.Name || "").trim();
+      storedPin = String(custRow.PIN == null ? "" : custRow.PIN).trim();
+    }
+  } else {
+    var custWs = (typeof _customersTabFor === "function")
+      ? _customersTabFor(ss, sf)
+      : getOrCreateTab(ss, TAB_CUSTOMERS, CUSTOMERS_HEADERS);
+    custRow = getAllRows(custWs).find(function (r) { return _normalizePhone(r.Phone) === normP; }) || null;
+    if (custRow) {
+      custName = String(custRow.Customer_Name || "").trim();
+      storedPin = String(custRow.PIN == null ? "" : custRow.PIN).trim();
+    }
+  }
+
+  if (!custRow) {
+    try { cache.put(failKey, String(fails + 1), 900); } catch (_) {}
+    return { ok: false, authError: true, error: "Account not found. Please verify your mobile number." };
+  }
+  if (!storedPin) {
+    return { ok: false, authError: true, error: "No PIN is set on your account yet. Please log in to set your PIN." };
+  }
+
+  var matched = (typeof _pinMatch === "function")
+    ? _pinMatch(pinStr, storedPin)
+    : (pinStr === storedPin);
+  if (!matched) {
+    try { cache.put(failKey, String(fails + 1), 900); } catch (_) {}
+    return { ok: false, authError: true, error: "Incorrect PIN. Please check your 4-digit PIN." };
+  }
+
+  try { cache.remove(failKey); } catch (_) {}
+  return { ok: true, phone: normP, name: custName, sf: sf };
+}
+
+function _buildArchivedOrderObj(rowObj, sf, fmtDate) {
+  var d = fmtDate(sf === "IA" ? (rowObj.Date || rowObj.Order_Date) : rowObj.Order_Date);
+  var meal = String((sf === "IA" ? (rowObj.Meal || rowObj.Meal_Type) : rowObj.Meal_Type) || "").trim();
+  var stat = String(rowObj.Payment_Status || "").trim();
+  var isCanc = (typeof _isOrderCancelled === "function")
+    ? _isOrderCancelled(stat)
+    : stat.toLowerCase().indexOf("cancel") !== -1;
+
+  var itemsRaw = {};
+  var summary = "";
+  if (sf === "IA") {
+    try {
+      var parsedIa = JSON.parse(rowObj.Items_JSON || "[]");
+      if (Array.isArray(parsedIa)) {
+        parsedIa.forEach(function (it) {
+          if (it && it.name && (Number(it.qty) || 0) > 0) {
+            itemsRaw[String(it.name)] = Number(it.qty) || 0;
+          }
+        });
+      } else if (parsedIa && typeof parsedIa === "object") {
+        itemsRaw = parsedIa;
+      }
+    } catch (_) {}
+    summary = String(rowObj.Item_Summary || "").trim();
+    if (!summary) {
+      summary = Object.keys(itemsRaw).map(function (k) { return itemsRaw[k] + "× " + k; }).join(", ") || "—";
+    }
+  } else {
+    try {
+      var parsed = JSON.parse(rowObj.Items_JSON || "{}");
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) itemsRaw = parsed;
+    } catch (_) {}
+    summary = (typeof _buildSummary === "function") ? _buildSummary(rowObj) : "—";
+  }
+
+  var payMethod = sf === "IA"
+    ? (String(rowObj.Payment_Ref || "").toUpperCase().indexOf("HDFC") !== -1 ? "Gateway" : "UPI")
+    : String(rowObj.Payment_Method || "").trim();
+  var totalVal = sf === "IA"
+    ? (Number(rowObj.Subtotal) || Number(rowObj.Net_Total) || 0)
+    : (Number(rowObj.Net_Total) || 0);
+  var deliv = sf === "IA"
+    ? (rowObj.Delivered_At instanceof Date ? Utilities.formatDate(rowObj.Delivered_At, "Asia/Kolkata", "yyyy-MM-dd HH:mm") : String(rowObj.Delivered_At || "").trim())
+    : ((typeof _deliveredAtValue === "function" ? _deliveredAtValue(rowObj.Delivered) : "") || "");
+
+  return {
+    phone:          (typeof _normalizePhone === "function") ? _normalizePhone(rowObj.Phone) : String(rowObj.Phone || "").trim(),
+    rowId:          String(rowObj.Submission_ID || "").trim(),
+    date:           d,
+    meal:           meal,
+    summary:        summary,
+    items_raw:      itemsRaw,
+    total:          totalVal,
+    payment_status: stat,
+    payment_method: payMethod,
+    wallet_credit:  Number(rowObj.Wallet_Credit) || 0,
+    deliveredAt:    deliv || null,
+    cancelled:      isCanc
+  };
+}
+
+function _readCustomerArchivedBucket(normP, sf, monthKey, fileId, ver, fmtDate) {
+  var cache = CacheService.getScriptCache();
+  var sfTag = sf || "SK";
+  var bucketIdx = parseInt(normP.slice(-4) || "0", 10) % 20;
+  var vTag = String(ver || "1");
+  var targetKey = "arch_c1_" + sfTag + "_" + monthKey + "_" + fileId + "_" + vTag + "_b" + bucketIdx;
+
+  try {
+    var cached = cache.get(targetKey);
+    if (cached) {
+      var arr = JSON.parse(cached);
+      if (Array.isArray(arr)) {
+        return arr.filter(function (o) { return o.phone === normP; });
+      }
+    }
+  } catch (_) {}
+
+  var aSS = SpreadsheetApp.openById(fileId);
+  var sheet = null;
+  if (sf === "IA") sheet = aSS.getSheetByName("IA_Orders");
+  else if (sf === "LS") sheet = aSS.getSheetByName("LS_Orders");
+  else sheet = aSS.getSheetByName("SK_Orders") || aSS.getSheetByName("Orders");
+  if (!sheet) return [];
+
+  var data = sheet.getDataRange().getValues();
+  if (data.length < 2) return [];
+  var headers = data[0];
+  var phoneIdx = headers.indexOf("Phone");
+  if (phoneIdx === -1) return [];
+
+  var buckets = {};
+  for (var b = 0; b < 20; b++) buckets[b] = [];
+  var myRows = [];
+
+  for (var r = 1; r < data.length; r++) {
+    var row = data[r];
+    var rowPhone = (typeof _normalizePhone === "function")
+      ? _normalizePhone(row[phoneIdx])
+      : String(row[phoneIdx] || "").replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
+    if (!rowPhone) continue;
+
+    var obj = {};
+    for (var c = 0; c < headers.length; c++) obj[headers[c]] = row[c];
+    var compact = _buildArchivedOrderObj(obj, sf, fmtDate);
+    if (!compact.date || compact.date.slice(0, 7) !== monthKey) continue;
+
+    var rb = parseInt(rowPhone.slice(-4) || "0", 10) % 20;
+    buckets[rb].push(compact);
+    if (rowPhone === normP) myRows.push(compact);
+  }
+
+  try {
+    var toPut = {};
+    var batchCount = 0;
+    for (var bi = 0; bi < 20; bi++) {
+      var k = "arch_c1_" + sfTag + "_" + monthKey + "_" + fileId + "_" + vTag + "_b" + bi;
+      var s = JSON.stringify(buckets[bi]);
+      if (s.length <= 90 * 1024) {
+        toPut[k] = s;
+        batchCount++;
+        if (batchCount >= 5) {
+          cache.putAll(toPut, 21600);
+          toPut = {};
+          batchCount = 0;
+        }
+      }
+    }
+    if (batchCount > 0) cache.putAll(toPut, 21600);
+  } catch (_) {}
+
+  return myRows;
+}
+
+function getCustomerArchivedOrders(body) {
+  body = body || {};
+  var sf = body.storefront === "IA" ? "IA" : (body.storefront === "LS" ? "LS" : "");
+  var auth = _verifyCustomerPinForArchive(body.phone, body.pin, sf);
+  if (!auth.ok) {
+    return { success: false, authError: true, error: auth.error };
+  }
+
+  var normP = auth.phone;
+  var today = Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyy-MM-dd");
+  var currentMonth = today.slice(0, 7);
+  var fmtDate = function (v) {
+    return v instanceof Date
+      ? Utilities.formatDate(v, "Asia/Kolkata", "yyyy-MM-dd")
+      : String(v || "").trim().slice(0, 10);
+  };
+
+  var ss = getSpreadsheet();
+  var liveRowsRaw = [];
+  if (sf === "IA") {
+    var iaWs = ia_getTab(IA_TAB_ORDERS, IA_ORDERS_HEADERS);
+    liveRowsRaw = ia_rows(iaWs).filter(function (r) { return ia_normPhone(r.Phone) === normP; });
+  } else {
+    var ordWs = (typeof _lsOrdersWs === "function")
+      ? _lsOrdersWs(ss, sf)
+      : getOrCreateTab(ss, TAB_ORDERS, ORDERS_HEADERS);
+    liveRowsRaw = getAllRows(ordWs).filter(function (r) { return _normalizePhone(r.Phone) === normP; });
+  }
+
+  var liveMonths = {};
+  var liveCompacts = [];
+  liveRowsRaw.forEach(function (r) {
+    var comp = _buildArchivedOrderObj(r, sf, fmtDate);
+    if (!comp.date || comp.date > today) return;
+    liveCompacts.push(comp);
+    var mk = comp.date.slice(0, 7);
+    if (mk && /^\d{4}-\d{2}$/.test(mk)) liveMonths[mk] = true;
+  });
+
+  var fileMap = _getArchiveMonthFileMap(false);
+  var monthSet = {};
+  Object.keys(fileMap || {}).forEach(function (mk) {
+    if (mk <= currentMonth) monthSet[mk] = true;
+  });
+  Object.keys(liveMonths).forEach(function (mk) { monthSet[mk] = true; });
+  monthSet[currentMonth] = true;
+
+  var availableMonths = Object.keys(monthSet).sort(function (a, b) { return b.localeCompare(a); });
+  var reqMonth = String(body.month || "").trim();
+  var selectedMonth = (reqMonth && /^\d{4}-\d{2}$/.test(reqMonth) && monthSet[reqMonth])
+    ? reqMonth
+    : (availableMonths.find(function (m) { return m !== currentMonth; }) || availableMonths[0] || currentMonth);
+
+  var merged = [];
+  var seen = {};
+  var addRow = function (comp) {
+    if (!comp || comp.date.slice(0, 7) !== selectedMonth) return;
+    var key = [comp.rowId, comp.date, comp.meal].join("|");
+    if (seen[key]) return;
+    seen[key] = true;
+    var clean = Object.assign({}, comp);
+    delete clean.phone; // return customer-scoped fields only
+    merged.push(clean);
+  };
+
+  liveCompacts.forEach(addRow);
+
+  var meta = fileMap[selectedMonth];
+  if (meta && Array.isArray(meta.ids)) {
+    meta.ids.forEach(function (fid) {
+      try {
+        var archList = _readCustomerArchivedBucket(normP, sf, selectedMonth, fid, meta.ver, fmtDate);
+        archList.forEach(addRow);
+      } catch (e) {
+        Logger.log("getCustomerArchivedOrders read error (" + fid + "): " + e.message);
+      }
+    });
+  }
+
+  var MEAL_RANK = { Breakfast: 1, Lunch: 2, Dinner: 3 };
+  merged.sort(function (a, b) {
+    if (a.date !== b.date) return b.date.localeCompare(a.date);
+    return (MEAL_RANK[a.meal] || 9) - (MEAL_RANK[b.meal] || 9);
+  });
+
+  var activeCount = 0, cancelledCount = 0, totalSpent = 0;
+  var byMeal = { Breakfast: 0, Lunch: 0, Dinner: 0 };
+  merged.forEach(function (o) {
+    if (o.cancelled) {
+      cancelledCount++;
+    } else {
+      activeCount++;
+      totalSpent += Number(o.total) || 0;
+      if (byMeal[o.meal] !== undefined) byMeal[o.meal]++;
+    }
+  });
+
+  return {
+    success: true,
+    storefront: sf,
+    customer_name: auth.name,
+    selected_month: selectedMonth,
+    available_months: availableMonths,
+    orders: merged,
+    summary: {
+      active_count: activeCount,
+      cancelled_count: cancelledCount,
+      total_spent: Math.round(totalSpent * 100) / 100,
+      by_meal: byMeal
+    }
+  };
 }
 
 /**
