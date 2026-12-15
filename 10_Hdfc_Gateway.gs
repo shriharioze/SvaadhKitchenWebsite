@@ -384,7 +384,30 @@ function _computeAuthoritativeTotal(savedOrders, phone, storefront) {
   const orderHistRows = getAllRows(getOrCreateTab(ss, TAB_ORDERS, ORDERS_HEADERS));
   const customerKnownAreas = new Set();
   customerKnownAreas.add("Self Pickup");
+  customerKnownAreas.add("Porter");
   if (cRow && cRow.Area) customerKnownAreas.add(String(cRow.Area).trim());
+  if (cRow && cRow.Meal_Addresses) {
+    try {
+      const _maObj = JSON.parse(cRow.Meal_Addresses);
+      if (_maObj && typeof _maObj === "object") {
+        Object.keys(_maObj).forEach(function(m) {
+          const a = _maObj[m] && String(_maObj[m].area || "").trim();
+          if (a) customerKnownAreas.add(a);
+        });
+      }
+    } catch (_) {}
+  }
+  if (cRow && cRow.Saved_Addresses) {
+    try {
+      const _saList = JSON.parse(cRow.Saved_Addresses);
+      if (Array.isArray(_saList)) {
+        _saList.forEach(function(s) {
+          const a = s && String(s.area || "").trim();
+          if (a) customerKnownAreas.add(a);
+        });
+      }
+    } catch (_) {}
+  }
   orderHistRows.forEach(function(r) {
     if (_normalizePhone(r.Phone) !== phoneStr) return;
     const a = String(r.Area || "").trim();
@@ -392,7 +415,7 @@ function _computeAuthoritativeTotal(savedOrders, phone, storefront) {
   });
   // For brand-new customers (no row in SK_Customers AND no order history),
   // accept whatever area they specify (legitimate first order).
-  const isBrandNewCustomer = (!cRow && customerKnownAreas.size === 1); // only "Self Pickup"
+  const isBrandNewCustomer = (!cRow && customerKnownAreas.size <= 2); // only "Self Pickup" / "Porter"
 
   // ── Existing same-day orders (for combined totals + retroactive credit) ──
   const dateList = Object.keys(savedOrders).sort();
@@ -564,7 +587,7 @@ function _computeAuthoritativeTotal(savedOrders, phone, storefront) {
       // Otherwise treat as non-free → delivery charged. Logs tamper attempts.
       const areaIsTrusted = isBrandNewCustomer || customerKnownAreas.has(mealArea);
       const isFreeArea = areaIsTrusted && (freeAreaNames.indexOf(mealArea) !== -1);
-      if (!areaIsTrusted && mealArea && !isPickup) {
+      if (!areaIsTrusted && mealArea && !isPickup && !isPorter) {
         console.warn("⚠️ AREA NOT IN CUSTOMER HISTORY — orderId-area=" + mealArea
           + " phone=" + phoneStr + " — treating as non-free (delivery applies).");
       }
@@ -1417,10 +1440,11 @@ function hdfc_savePendingOrder(body) {
         const bfSub = Number(bfObj.subtotal) || 0;
         const hasItems = bfObj.items && Object.values(bfObj.items).some(q => Number(q) > 0);
         if ((bfSub > 0 || hasItems) && bfSub < MIN_BREAKFAST_ORDER_VALUE) {
-          const bfSoc = String(bfObj.society || _pendingMealAddrs.Breakfast?.society || _pendingProfile.society || "");
-          const bfWing = String(bfObj.wing || _pendingMealAddrs.Breakfast?.wing || _pendingProfile.wing || "");
-          const bfFlat = String(bfObj.flat || _pendingMealAddrs.Breakfast?.flat || _pendingProfile.flat || "");
-          const bfArea = String(bfObj.area || _pendingMealAddrs.Breakfast?.area || _pendingProfile.area || "");
+          const _hasResBf = !!(bfObj.addrResolved || bfObj.addr_resolved);
+          const bfSoc = _hasResBf ? String(bfObj.society || "") : String(bfObj.society || _pendingMealAddrs.Breakfast?.society || _pendingProfile.society || "");
+          const bfWing = _hasResBf ? String(bfObj.wing || "") : String(bfObj.wing || _pendingMealAddrs.Breakfast?.wing || _pendingProfile.wing || "");
+          const bfFlat = _hasResBf ? String(bfObj.flat || "") : String(bfObj.flat || _pendingMealAddrs.Breakfast?.flat || _pendingProfile.flat || "");
+          const bfAreaRes = _hasResBf ? String(bfObj.area || "") : String(bfObj.area || _pendingMealAddrs.Breakfast?.area || _pendingProfile.area || "");
           const incomingAk = typeof _makeAddrKey === "function" ? _makeAddrKey(bfSoc, bfWing, bfFlat) : "";
           let hasExactStop = false;
           if (incomingAk || (bfSoc && bfFlat)) {
@@ -1430,7 +1454,7 @@ function hdfc_savePendingOrder(body) {
               const recentRows = getRecentRows(ws, 2000);
               const delIdx = _activeDeliveryIndex(recentRows, dateKey);
               if (typeof _activeDeliveryHasExactMatch === "function") {
-                hasExactStop = _activeDeliveryHasExactMatch(delIdx && delIdx.Breakfast, bfSoc, bfWing, bfFlat, bfArea);
+                hasExactStop = _activeDeliveryHasExactMatch(delIdx && delIdx.Breakfast, bfSoc, bfWing, bfFlat, bfAreaRes);
               } else if (incomingAk && delIdx && delIdx.Breakfast && delIdx.Breakfast.addr && delIdx.Breakfast.addr[incomingAk]) {
                 hasExactStop = true;
               }

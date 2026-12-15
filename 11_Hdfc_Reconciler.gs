@@ -302,13 +302,15 @@ function _buildSubmitBodyFromPending(orderId, entry, statusCheck) {
       const mealAddr = (entry.mealAddrs && entry.mealAddrs[meal]) ? entry.mealAddrs[meal] : {};
       const area     = String(m.area || mealAddr.area || profile.area || "").trim();
       const isPickup = area.toLowerCase().indexOf("pickup") !== -1;
-      const mWing    = isPickup ? "" : String(m.wing || mealAddr.wing || profile.wing || "");
-      const mFlat    = isPickup ? "" : String(m.flat || mealAddr.flat || profile.flat || "");
-      const mFloor   = isPickup ? "" : String(m.floor || mealAddr.floor || profile.floor || "");
-      const mSociety = isPickup ? "" : String(m.society || mealAddr.society || profile.society || "");
-      const mDelPt   = String(m.delivery_point || mealAddr.delivery_point || profile.delivery_point || "");
-      const mMaps    = isPickup ? "" : String(m.maps || mealAddr.maps || profile.maps || "");
-      const mLandmark= isPickup ? "" : String(m.landmark || mealAddr.landmark || profile.landmark || "");
+      const isPorter = area.toLowerCase() === "porter";
+      const hasExplicitMealAddr = !!(m.addrResolved || m.addr_resolved);
+      const mWing    = isPickup ? "" : (hasExplicitMealAddr ? String(m.wing || "")     : String(m.wing || mealAddr.wing || profile.wing || ""));
+      const mFlat    = isPickup ? "" : (hasExplicitMealAddr ? String(m.flat || "")     : String(m.flat || mealAddr.flat || profile.flat || ""));
+      const mFloor   = isPickup ? "" : (hasExplicitMealAddr ? String(m.floor || "")    : String(m.floor || mealAddr.floor || profile.floor || ""));
+      const mSociety = isPickup ? "" : (hasExplicitMealAddr ? String(m.society || "")  : String(m.society || mealAddr.society || profile.society || ""));
+      const mDelPt   = hasExplicitMealAddr ? String(m.delivery_point || "door")         : String(m.delivery_point || mealAddr.delivery_point || profile.delivery_point || "");
+      const mMaps    = isPickup ? "" : (hasExplicitMealAddr ? String(m.maps || "")     : String(m.maps || mealAddr.maps || profile.maps || ""));
+      const mLandmark= isPickup ? "" : (hasExplicitMealAddr ? String(m.landmark || "") : String(m.landmark || mealAddr.landmark || profile.landmark || ""));
 
       const buildAddr = function() {
         if (isPickup) return _lsPickupLabel(String(entry.storefront || "").trim().toUpperCase() === "LS" ? "LS" : "");
@@ -317,7 +319,8 @@ function _buildSubmitBodyFromPending(orderId, entry, statusCheck) {
         if (mFlat)    parts.push("Flat " + mFlat);
         if (mFloor)   parts.push(mFloor.endsWith("Floor") || mFloor.endsWith("floor") ? mFloor : mFloor + " Floor");
         if (mSociety) parts.push(mSociety);
-        if (area)     parts.push(area);
+        if (area && !isPorter) parts.push(area);
+        if (isPorter) return parts.length ? ("Porter (customer-booked courier) → " + parts.join(", ")) : "Porter (customer-booked courier · Kitchen A-104 pickup)";
         return parts.join(", ");
       };
 
@@ -327,8 +330,9 @@ function _buildSubmitBodyFromPending(orderId, entry, statusCheck) {
         notesKitchen:   m.notesKitchen  || m.notes || "",
         notesDelivery:  m.notesDelivery || "",
         subtotal:       Number(m.subtotal) || 0,
+        addrResolved:   hasExplicitMealAddr,
         address:        buildAddr(),
-        area:           isPickup ? "Self Pickup" : area,
+        area:           isPickup ? "Self Pickup" : (isPorter ? "Porter" : area),
         wing:           mWing,
         flat:           mFlat,
         floor:          mFloor,

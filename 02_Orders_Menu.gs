@@ -112,6 +112,7 @@ function getCustomer(phone, storefront) {
     landmark:           r.Landmark || "",
     payment_preference: r.Payment_Freq || "Daily Payment",
     meal_addresses:     r.Meal_Addresses || "",
+    saved_addresses:    _resolveCustomerSavedAddresses(r),
     email:              r.Email || "",
     promoCount: (function(v){
       if (v === "" || v === null || v === undefined) return null;
@@ -246,6 +247,7 @@ function verifyLogin(phone, pin, storefront) {
       landmark:           r.Landmark || "",
       payment_preference: r.Payment_Freq || "Daily Payment",
       meal_addresses:     r.Meal_Addresses || "",
+      saved_addresses:    _resolveCustomerSavedAddresses(r),
       email:              r.Email || "",   // for the Forgot-PIN OTP + blank-email nudge
       promoCount: (function(v){
         if (v === "" || v === null || v === undefined) return null;
@@ -3158,11 +3160,15 @@ function _submitOrderInternal(body) {
         // Exempt for Free Delivery areas (Bhosale Nagar, Triveni Nagar), Self Pickup,
         // or if an active delivery is already scheduled to the exact same flat address on this date.
         if (_mt === "Breakfast") {
-          const _area = String(_m.area || profile.area || "").trim();
+          const _hasResBf = !!(_m.addrResolved || _m.addr_resolved);
+          const _area = String((_hasResBf ? _m.area : (_m.area || profile.area)) || "").trim();
           const _isPickup = _area.toLowerCase().includes("pickup");
           const _isFreeArea = freeAreaNames.indexOf(_area) !== -1;
           if (!_isPickup && !_isFreeArea) {
-            const _isExactStop = _activeDeliveryHasExactMatch(_delIdxW && _delIdxW.Breakfast, _m.society || profile.society, _m.wing || profile.wing, _m.flat || profile.flat, _area);
+            const _bfSoc = _hasResBf ? (_m.society || "") : (_m.society || profile.society);
+            const _bfWing = _hasResBf ? (_m.wing || "") : (_m.wing || profile.wing);
+            const _bfFlat = _hasResBf ? (_m.flat || "") : (_m.flat || profile.flat);
+            const _isExactStop = _activeDeliveryHasExactMatch(_delIdxW && _delIdxW.Breakfast, _bfSoc, _bfWing, _bfFlat, _area);
             if (!_isExactStop) {
               const _bfSub = Number(_m.subtotal) || 0;
               let _hasBfItems = false;
@@ -3181,10 +3187,16 @@ function _submitOrderInternal(body) {
           }
         }
 
+        const _hasResCap = !!(_m.addrResolved || _m.addr_resolved);
+        const _capArea = _hasResCap ? (_m.area || "") : (_m.area || profile.area || "");
+        const _capSoc = _hasResCap ? (_m.society || "") : (_m.society || profile.society || "");
+        const _capFlat = _hasResCap ? (_m.flat || "") : (_m.flat || profile.flat || "");
+        const _capLm = _hasResCap ? (_m.landmark || "") : (_m.landmark || profile.landmark || "");
+        const _capAddrStr = _hasResCap ? (_m.address || "") : (_m.address || profile.address || profile.full_address || "");
         const closedState = _ordersClosedW[_mt];
         if (closedState === true) { _wViolations.push(_mt + " orders are closed for " + _d + "."); continue; }
         if (closedState === "restricted") {
-          const _area = String(_m.area || profile.area || "").toLowerCase();
+          const _area = String(_capArea).toLowerCase();
           if (!(_area.includes("bhosale") || _area.includes("triveni") || _area.includes("pickup") || _area.includes("porter"))) {
             _wViolations.push(_mt + " orders are restricted to specific areas for " + _d + "."); continue;
           }
@@ -3202,7 +3214,7 @@ function _submitOrderInternal(body) {
           // Cap is a DELIVERY limit. Self Pickup / Porter bypass it ONLY when the
           // admin left alternatives ON for this meal (default). If turned OFF, the
           // meal is a hard sold-out — block delivery AND pickup/porter.
-          const _mAreaW = String(_m.area || profile.area || "").toLowerCase();
+          const _mAreaW = String(_capArea).toLowerCase();
           const _mIsDeliveryW = (_mAreaW.indexOf("pickup") === -1 && _mAreaW !== "porter");
           const _altOnW = (_capAltW[_mt] !== false);
           if (_mIsDeliveryW) {
@@ -3218,7 +3230,7 @@ function _submitOrderInternal(body) {
             } else if (_mt === "Breakfast") {
               // For Breakfast, NO OTHER BYPASSES apply (no free areas except the two above, no big meals, no exempt locs)
               const _idxMtW = _delIdxW && _delIdxW[_mt];
-              const _socAlreadyW  = _activeDeliveryHasSocietyMatch(_idxMtW, _m.society || profile.society || "", _m.area || profile.area || "");
+              const _socAlreadyW  = _activeDeliveryHasSocietyMatch(_idxMtW, _capSoc, _capArea);
               const _phW = _normalizePhone(profile.phone || "");
               const _selfAlreadyW = !!(_phW && _idxMtW && _idxMtW.ph[_phW]);
               if (!_socAlreadyW && !_selfAlreadyW) {
@@ -3228,17 +3240,17 @@ function _submitOrderInternal(body) {
                 continue;
               }
             } else {
-            const _isFreeAreaW = freeAreaNames.indexOf(_m.area || profile.area || "") !== -1;
+            const _isFreeAreaW = freeAreaNames.indexOf(_capArea) !== -1;
             // Owner-approved exempt LOCATIONS (WeWork; Cybercity Magarpatta towers
             // 1–12 — customers collect at the gate) keep delivery even at the cap.
-            const _locExemptW = _isCapExemptLocation(_m.society || profile.society, _m.area || profile.area);
+            const _locExemptW = _isCapExemptLocation(_capSoc, _capArea);
             // Shree Laxmi Vihar society, Momstory & Metapercept — don't count toward cap AND never blocked
             // (owner-approved, synced with _countActiveMealOrders).
-            const _exAddrW = _normSocietyBase(String(_m.society || profile.society || "") + " " + String(_m.address || profile.address || profile.full_address || "") + " " + String(_m.flat || profile.flat || "") + " " + String(_m.landmark || profile.landmark || ""));
+            const _exAddrW = _normSocietyBase(String(_capSoc) + " " + String(_capAddrStr) + " " + String(_capFlat) + " " + String(_capLm));
             const _isExemptLocW = _exAddrW.indexOf("shreelaxmivihar") !== -1 || _exAddrW.indexOf("momstory") !== -1 || _exAddrW.indexOf("metapercept") !== -1;
             // Free BT slots: when active for this meal, Bhosale Nagar & Triveni Nagar orders are exempt from delivery cap
             const _isFreeBTW = _ordersClosedW && (_ordersClosedW[_mt] === "free_bt" || _ordersClosedW[_mt] === "free_bt_slots");
-            const _mFullBT = (_exAddrW + " " + String(_m.area || profile.area || "")).toLowerCase();
+            const _mFullBT = (_exAddrW + " " + String(_capArea)).toLowerCase();
             const _isBTOrderW = _isFreeBTW && (_mFullBT.indexOf("bhosale") !== -1 || _mFullBT.indexOf("triveni") !== -1 || _mFullBT.indexOf("triverni") !== -1);
             // Per-meal bypass CAPPED MEAL keeps delivery even at the cap (big orders
             // are worth the slot) — but only while alternatives are ON; a cap_alt=false
@@ -3249,7 +3261,7 @@ function _submitOrderInternal(body) {
             const _bigMealW = _altOnW && (Number(_m.subtotal) || 0) >= _bypassMinW;
             if (!_isFreeAreaW && !_bigMealW && !_locExemptW && !_isExemptLocW && !_isBTOrderW) {
               const _idxMtW = _delIdxW && _delIdxW[_mt];
-              const _socAlreadyW  = _activeDeliveryHasSocietyMatch(_idxMtW, _m.society || profile.society || "", _m.area || profile.area || "");
+              const _socAlreadyW  = _activeDeliveryHasSocietyMatch(_idxMtW, _capSoc, _capArea);
               // This same customer already has a delivery for this date+meal →
               // adding more is the same stop, let them through past the cap.
               const _phW = _normalizePhone(profile.phone || "");
@@ -3715,23 +3727,25 @@ function _submitOrderInternal(body) {
       });
 
       // Address fields handling. Self Pickup clears the address (customer comes to
-      // us). Porter KEEPS the customer address (the courier they book delivers to
-      // them) but is tagged area="Porter" so backend/kitchen know it isn't our
-      // delivery and the cap doesn't count it.
-      const wing    = isPickup ? "" : (meal.wing    || profile.wing    || "");
-      const flat    = isPickup ? "" : (meal.flat    || profile.flat    || "");
-      const floor   = isPickup ? "" : (meal.floor   || profile.floor   || "");
-      const society = isPickup ? "" : (meal.society || profile.society || (_isLS ? LS_SOCIETY_NAME : ""));
+      // us). Porter KEEPS the customer address when provided (courier delivers to them)
+      // but is tagged area="Porter" so backend/kitchen know it isn't our delivery.
+      // When meal.addrResolved is true, empty fields belong intentionally to THAT address
+      // (e.g. standalone Home without a Wing) and must NOT fall back to profile.
+      const _hasResRow = !!(meal.addrResolved || meal.addr_resolved);
+      const wing    = isPickup ? "" : (_hasResRow ? (meal.wing || "")    : (meal.wing    || profile.wing    || ""));
+      const flat    = isPickup ? "" : (_hasResRow ? (meal.flat || "")    : (meal.flat    || profile.flat    || ""));
+      const floor   = isPickup ? "" : (_hasResRow ? (meal.floor || "")   : (meal.floor   || profile.floor   || ""));
+      const society = isPickup ? "" : (_hasResRow ? (meal.society || "") : (meal.society || profile.society || (_isLS ? LS_SOCIETY_NAME : "")));
       const area    = isPickup ? "Self Pickup" : (isPorter ? "Porter" : mealArea);
 
       const _custAddrLine = [wing && `Wing ${wing}`, flat && `Flat ${flat}`, floor && `${floor} Floor`, society].filter(Boolean).join(", ");
       const fullAddr = isPickup
                         ? _lsPickupLabel(_sf)
                         : isPorter
-                        ? ("Porter (customer-booked courier) → " + (_custAddrLine || "address not provided"))
+                        ? (_custAddrLine ? ("Porter (customer-booked courier) → " + _custAddrLine) : "Porter (customer-booked courier · Kitchen A-104 pickup)")
                         : [_custAddrLine, area].filter(Boolean).join(", ");
-      const mapsLink = isPickup ? "" : (meal.maps || profile.maps || "");
-      const landmark = isPickup ? "" : (meal.landmark || profile.landmark || "");
+      const mapsLink = isPickup ? "" : (_hasResRow ? (meal.maps || "")     : (meal.maps || profile.maps || ""));
+      const landmark = isPickup ? "" : (_hasResRow ? (meal.landmark || "") : (meal.landmark || profile.landmark || ""));
 
       // Build row array aligned to ORDERS_HEADERS
       const row = new Array(ORDERS_HEADERS.length).fill("");
@@ -4189,6 +4203,15 @@ function _upsertCustomer(ss, profile, storefront) {
     // GUARD: Skip when Self Pickup / Porter — the JSON would contain the temporary
     // non-delivery area for every meal, wiping the customer's real addresses.
     if (profile.meal_addresses !== undefined && !_isNonDeliveryArea) update("Meal_Addresses", profile.meal_addresses);
+    if (profile.saved_addresses !== undefined) {
+      const _saList = _sanitizeSavedAddressesList(profile.saved_addresses);
+      if (_saList.length > 0 || (typeof profile.allow_empty_saved === "boolean" && profile.allow_empty_saved)) {
+        if (!hIdx["Saved_Addresses"]) {
+          Object.assign(hIdx, _ensureCustomerSavedAddressesCol(ws));
+        }
+        update("Saved_Addresses", JSON.stringify(_saList));
+      }
+    }
     if (profile.standardOrder !== undefined) update("Standard_Order", profile.standardOrder);
     if (profile.onAccount !== undefined) update("On_Account", profile.onAccount);
     if (profile.billingCycle !== undefined) update("Billing_Cycle", profile.billingCycle);
@@ -4211,6 +4234,7 @@ function _upsertCustomer(ss, profile, storefront) {
       profile.billingCycle = "Monthly";
       profile.payment_preference = "Monthly";
     }
+    const _isNonDeliveryAreaNew = _isNonDeliveryAreaName(profile.area);
 
     // For new records, construct a clean Row Array mapping directly to our schema
     const newRow = CUSTOMERS_HEADERS.map(h => {
@@ -4231,6 +4255,23 @@ function _upsertCustomer(ss, profile, storefront) {
         case "Created_At":      val = getISTTimestamp(); break;
         case "PIN":             val = profile.pin || ""; break;
         case "Meal_Addresses":  val = profile.meal_addresses || ""; break;
+        case "Saved_Addresses":
+          val = (function() {
+            const _sa = _sanitizeSavedAddressesList(profile.saved_addresses);
+            if (_sa.length) return JSON.stringify(_sa);
+            if (!_isNonDeliveryAreaNew && profile.area && (profile.society || profile.area)) {
+              const _seeded = _sanitizeSavedAddressesList([{
+                id: "addr_1", label: "Home", isDefault: true,
+                area: profile.area || "", wing: profile.wing || "", flat: profile.flat || "",
+                floor: profile.floor || "", society: profile.society || "",
+                delivery_point: profile.delivery_point || "door",
+                maps: profile.maps || "", landmark: profile.landmark || ""
+              }]);
+              return _seeded.length ? JSON.stringify(_seeded) : "";
+            }
+            return "";
+          })();
+          break;
         case "Standard_Order":  val = profile.standardOrder || ""; break;
         case "Billing_Cycle":   val = profile.billingCycle || "Daily"; break;
         case "On_Account":      val = profile.onAccount || "No"; break;
@@ -4699,7 +4740,16 @@ function getCustomerOrders(phone, storefront) {
         mygate_code:        String(r.MyGate_Code || "").trim(),
         society:            String(r.Society || "").trim(),
         area:               String(r.Area || "").trim(),
-        landmark:           String(r.Landmark || "").trim()
+        landmark:           String(r.Landmark || "").trim(),
+        wing:               String(r.Wing || "").trim(),
+        flat:               String(r.Flat || "").trim(),
+        floor:              String(r.Floor || "").trim(),
+        delivery_point:     String(r.Delivery_Point || "").trim(),
+        maps:               String(r.Maps_Link || "").trim(),
+        full_address:       String(r.Full_Address || "").trim(),
+        packed:             (r.Packed === true || String(r.Packed || "").trim().toLowerCase() === "true" || String(r.Packed || "").trim().toLowerCase() === "yes"),
+        delivery_charge:    Number(r.Delivery_Charge) || 0,
+        small_order_fee:    Number(r.Small_Order_Fee) || 0
       };
     });
 
@@ -4785,6 +4835,7 @@ function getCustomerOrders(phone, storefront) {
     // disable the Cancel button once a meal's cutoff has passed.
     today_cutoffs: _effectiveCutoffsForDate(today),
     mygate_pass: mgPassSummary,
+    saved_addresses: custRowForMg ? _resolveCustomerSavedAddresses(custRowForMg) : [],
     month_summary: {
       month: monthName,
       total: monthTotal,
@@ -5488,6 +5539,37 @@ function _deleteOrderInternal(phone, rowId, refundType, opts) {
             : `Adjusted -₹${adjustment} (overDiscount:${overDiscount}, deliveryOwed:${deliveryOwed}, smallFeeOwed:${smallFeeOwed}, loyaltyClawback:${loyaltyClawback})`)
         : "";
 
+      // If this order later paid extra delivery/small-order fees via Svaadh Wallet
+      // during an address change, return that wallet-funded portion to Wallet so
+      // gateway refunds never exceed the original captured payment amount.
+      let addrWalletReturn = 0;
+      let cashRefundAmt = refundAmt;
+      if (refundAmt > 0) {
+        try {
+          const wWsChk = (typeof _walletTabFor === "function") ? _walletTabFor(ss, r._lsTab ? "LS" : "") : getOrCreateTab(ss, TAB_WALLET, WALLET_HEADERS);
+          const wRowsChk = getAllRows(wWsChk);
+          let netAddrWalletPaid = 0;
+          const sidUpper = String(rowId).trim().toUpperCase();
+          wRowsChk.forEach(function(w) {
+            if (_normalizePhone(w.Phone) !== _normalizePhone(phone)) return;
+            if (String(w.Reference_ID || "").trim().toUpperCase() !== sidUpper) return;
+            const wVer = String(w.Verified || "").trim().toUpperCase();
+            if (wVer !== "TRUE" && wVer !== "YES" && wVer !== "VERIFIED") return;
+            const tLow = String(w.Txn_Type || "").trim().toLowerCase();
+            const amt = Math.abs(_cleanNum(_get(w, "Amount")));
+            if (tLow.indexOf("address change delivery deduction") !== -1) netAddrWalletPaid += amt;
+            else if (tLow.indexOf("address change refund") !== -1) netAddrWalletPaid -= amt;
+          });
+          if (netAddrWalletPaid > 0) {
+            addrWalletReturn = Math.min(refundAmt, Math.round(netAddrWalletPaid * 100) / 100);
+            cashRefundAmt = Math.max(0, Math.round((refundAmt - addrWalletReturn) * 100) / 100);
+            if (addrWalletReturn > 0) {
+              _appendWalletTransaction(phone, custName, "Address Change Refund (Order Cancelled)", addrWalletReturn, true, String(rowId), r._lsTab ? "LS" : "");
+            }
+          }
+        } catch (_) {}
+      }
+
       // Gateway-paid order → fire the HDFC auto-refund (money back to the original
       // payment method). On ANY error, fall back to the manual UPI queue so a refund
       // is never lost. The REFUND_SUCCEEDED webhook later flips the row to "Refunded"
@@ -5505,19 +5587,19 @@ function _deleteOrderInternal(phone, rowId, refundType, opts) {
         String(r.Payment_Method || "").trim() === "Split (HDFC)"
       );
       let _autoRefundOk = false, _autoRefundErr = "";
-      if (_isGatewayPaid && refundAmt > 0 && typeof hdfc_initiateRefund === "function") {
+      if (_isGatewayPaid && cashRefundAmt > 0 && typeof hdfc_initiateRefund === "function") {
         try {
           // unique_request_id MUST be "RF" + Submission_ID — that's exactly what
           // reconcilePendingRefunds reconstructs to match this row against the
           // gateway's refunds block (the Order-Status polling backstop). It's also
           // stable per row → idempotent (a re-cancel hits HDFC's duplicate guard).
           const _reqId = ("RF" + rowId).replace(/[^A-Za-z0-9]/g, "").slice(0, 20);
-          const _rf = hdfc_initiateRefund(_gwOrderId, refundAmt, _reqId);
+          const _rf = hdfc_initiateRefund(_gwOrderId, cashRefundAmt, _reqId);
           if (_rf && _rf.success) {
             _autoRefundOk = true;
             // Status "Processing" (NOT "Pending") so reconcilePendingRefunds picks it
             // up; the ORDER_REFUNDED webhook also flips it to "Refunded" in real time.
-            refWs.appendRow([rowId, phone, custName, refundAmt, r.Meal_Type, orderDateStr, "Processing", now,
+            refWs.appendRow([rowId, phone, custName, cashRefundAmt, r.Meal_Type, orderDateStr, "Processing", now,
               (note ? note + " | " : "") + "Auto-refund HDFC " + _gwOrderId + " req=" + _reqId, "gateway"]);
           } else {
             _autoRefundErr = (_rf && _rf.error) || "unknown";
@@ -5528,7 +5610,7 @@ function _deleteOrderInternal(phone, rowId, refundType, opts) {
           console.warn("Auto-refund exception (" + _gwOrderId + "): " + e.message + " — queuing manual UPI.");
         }
       }
-      if (!_autoRefundOk) {
+      if (!_autoRefundOk && cashRefundAmt > 0) {
         // A gateway-paid order that couldn't auto-refund (e.g. HDFC refund access not yet
         // enabled) is tagged "auto-refund FAILED" + its gateway id, so retryQueuedRefunds()
         // can re-attempt it in bulk once HDFC enables refunds. Genuinely-manual (non-gateway)
@@ -5536,14 +5618,17 @@ function _deleteOrderInternal(phone, rowId, refundType, opts) {
         const _fbNote = _isGatewayPaid
           ? ((note ? note + " | " : "") + "auto-refund FAILED (" + (_autoRefundErr || "no gateway refund access") + ") HDFC " + _gwOrderId)
           : note;
-        refWs.appendRow([rowId, phone, custName, refundAmt, r.Meal_Type, orderDateStr, "Pending", now, _fbNote, "upi"]);
+        refWs.appendRow([rowId, phone, custName, cashRefundAmt, r.Meal_Type, orderDateStr, "Pending", now, _fbNote, "upi"]);
       }
 
+      const walletSplitSuffix = addrWalletReturn > 0 ? ` (+ ₹${addrWalletReturn} refunded to Svaadh Wallet)` : "";
       const upiLine = cancellationCharge > 0
         ? `₹0 refunded via UPI — ₹${cancellationCharge} charged to your Wallet (will be collected on your next order).`
+        : (cashRefundAmt <= 0 && addrWalletReturn > 0)
+        ? `₹${addrWalletReturn} refunded to your Svaadh Wallet.`
         : (_autoRefundOk
-            ? `₹${refundAmt} refund has been initiated to your original payment method — it usually arrives within 3-5 working days.`
-            : `₹${refundAmt} refund request raised — we'll process it within 1-2 days.`);
+            ? `₹${cashRefundAmt} refund has been initiated to your original payment method${walletSplitSuffix} — it usually arrives within 3-5 working days.`
+            : `₹${cashRefundAmt} refund request raised${walletSplitSuffix} — we'll process it within 1-2 days.`);
       msg = buildRefundBreakdown() + `\n\n` + upiLine;
     }
   } 
@@ -6352,6 +6437,694 @@ function swapOrderSabji(body) {
     return { success: false, error: "Failed to swap sabji: " + (err && err.message) };
   } finally {
     try { lock.releaseLock(); } catch(e) {}
+  }
+}
+
+// ============================================================
+// MULTI-ADDRESS BOOK & ORDER ADDRESS SWITCH (BEFORE CUTOFF)
+// ============================================================
+const _MAX_SAVED_ADDRESSES = 5;
+
+function _isNonDeliveryAreaName(area) {
+  const al = String(area || "").trim().toLowerCase();
+  return al.indexOf("pickup") !== -1 || al === "porter";
+}
+
+function _formatFullAddrString(a) {
+  a = a || {};
+  const area = String(a.area || "").trim();
+  const al = area.toLowerCase();
+  if (al.indexOf("pickup") !== -1) {
+    return (typeof _lsPickupLabel === "function") ? _lsPickupLabel("") : "Self Pickup (A 104, Shree laxmi vihar society)";
+  }
+  const custLine = [
+    a.wing && ("Wing " + a.wing),
+    a.flat && ("Flat " + a.flat),
+    a.floor && (String(a.floor).toLowerCase().endsWith("floor") ? a.floor : a.floor + " Floor"),
+    a.society
+  ].filter(Boolean).join(", ");
+  if (al === "porter") {
+    return custLine
+      ? ("Porter (customer-booked courier) → " + custLine)
+      : "Porter (customer-booked courier · Kitchen A-104 pickup)";
+  }
+  return [custLine, area].filter(Boolean).join(", ");
+}
+
+function _savedAddrSig(a) {
+  if (!a) return "";
+  const area = String(a.area || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+  const soc  = (typeof _normSocietyKey === "function" ? _normSocietyKey(a.society || "") : String(a.society || "")).toLowerCase().replace(/[^a-z0-9]/g, "");
+  const wing = String(a.wing || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+  const flat = String(a.flat || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+  return [area, soc, wing, flat].join("|");
+}
+
+function _sanitizeSavedAddressItem(a, idx) {
+  if (!a || typeof a !== "object") return null;
+  let area = String(a.area || "").trim();
+  if (area.toLowerCase() === "mandai") area = "Hadapsar Mandai";
+  if (!area || _isNonDeliveryAreaName(area)) return null;
+
+  let society = String(a.society || "").trim();
+  if (society && typeof _getCanonicalSocietyDisplay === "function") {
+    society = _getCanonicalSocietyDisplay(society);
+  }
+  if (!society && !area) return null;
+
+  const rawId = String(a.id || "").trim().replace(/[^a-zA-Z0-9_-]/g, "");
+  const rawLabel = String(a.label || "").trim().slice(0, 32);
+  const label = rawLabel || (idx === 0 ? "Home" : ("Address " + (idx + 1)));
+
+  return {
+    id:             rawId || ("addr_" + (idx + 1)),
+    label:          label,
+    isDefault:      !!a.isDefault,
+    area:           area,
+    wing:           String(a.wing || "").trim(),
+    flat:           String(a.flat || "").trim(),
+    floor:          String(a.floor || "").trim(),
+    society:        society,
+    delivery_point: String(a.delivery_point || "door").trim() || "door",
+    maps:           _sanitizeMapsLink(a.maps || ""),
+    landmark:       String(a.landmark || "").trim()
+  };
+}
+
+function _sanitizeSavedAddressesList(raw) {
+  let arr = raw;
+  if (typeof raw === "string") {
+    const s = raw.trim();
+    if (!s) return [];
+    try { arr = JSON.parse(s); } catch (e) { return []; }
+  }
+  if (!Array.isArray(arr)) return [];
+
+  const seenIds = {};
+  const out = [];
+  for (let i = 0; i < arr.length && out.length < _MAX_SAVED_ADDRESSES; i++) {
+    const clean = _sanitizeSavedAddressItem(arr[i], out.length);
+    if (!clean) continue;
+    let id = clean.id;
+    let n = 2;
+    while (seenIds[id]) {
+      id = clean.id + "_" + n;
+      n++;
+    }
+    clean.id = id;
+    seenIds[id] = true;
+    out.push(clean);
+  }
+  if (out.length > 0) {
+    let defIdx = -1;
+    out.forEach(function(item, idx) {
+      if (item.isDefault) defIdx = idx;
+    });
+    if (defIdx === -1) defIdx = 0;
+    out.forEach(function(item, idx) { item.isDefault = (idx === defIdx); });
+  }
+  return out;
+}
+
+function _resolveCustomerSavedAddresses(r) {
+  if (!r || typeof r !== "object") return [];
+  const stored = _sanitizeSavedAddressesList(r.Saved_Addresses);
+  if (stored.length > 0) return stored;
+
+  // Lazy migration for existing customers without Saved_Addresses yet
+  const list = [];
+  const seenSigs = {};
+  const pArea = String(r.Area || "").trim();
+  const pSoc  = String(r.Society || "").trim();
+  if (pArea && !_isNonDeliveryAreaName(pArea) && (pSoc || pArea)) {
+    const first = _sanitizeSavedAddressItem({
+      id: "addr_1",
+      label: "Home",
+      isDefault: true,
+      area: pArea,
+      wing: r.Wing || "",
+      flat: r.Flat || "",
+      floor: r.Floor || "",
+      society: pSoc,
+      delivery_point: r.Delivery_Point || "door",
+      maps: r.Maps_Link || "",
+      landmark: r.Landmark || ""
+    }, 0);
+    if (first) {
+      list.push(first);
+      seenSigs[_savedAddrSig(first)] = true;
+    }
+  }
+
+  if (r.Meal_Addresses) {
+    try {
+      const ma = typeof r.Meal_Addresses === "string" ? JSON.parse(r.Meal_Addresses) : r.Meal_Addresses;
+      if (ma && typeof ma === "object") {
+        ["Breakfast", "Lunch", "Dinner"].forEach(function(m) {
+          if (list.length >= _MAX_SAVED_ADDRESSES) return;
+          const ad = ma[m];
+          if (!ad || !ad.area || _isNonDeliveryAreaName(ad.area)) return;
+          const provisional = _sanitizeSavedAddressItem({
+            id: "addr_" + (list.length + 1),
+            label: (m === "Lunch" && list.length === 1) ? "Office" : ("Address " + (list.length + 1)),
+            isDefault: list.length === 0,
+            area: ad.area,
+            wing: ad.wing || "",
+            flat: ad.flat || "",
+            floor: ad.floor || "",
+            society: ad.society || "",
+            delivery_point: ad.delivery_point || "door",
+            maps: ad.maps || "",
+            landmark: ad.landmark || ""
+          }, list.length);
+          if (!provisional) return;
+          const sig = _savedAddrSig(provisional);
+          if (sig && !seenSigs[sig]) {
+            seenSigs[sig] = true;
+            list.push(provisional);
+          }
+        });
+      }
+    } catch (_) {}
+  }
+
+  if (list.length > 0 && !list.some(function(x) { return x.isDefault; })) {
+    list[0].isDefault = true;
+  }
+  return list;
+}
+
+function _ensureCustomerSavedAddressesCol(ws) {
+  const hIdx = headerIndex(ws);
+  if (!hIdx["Saved_Addresses"]) {
+    ws.getRange(1, ws.getLastColumn() + 1).setValue("Saved_Addresses");
+    SpreadsheetApp.flush();
+    return headerIndex(ws);
+  }
+  return hIdx;
+}
+
+function saveSavedAddresses(body) {
+  body = body || {};
+  const phone = _normalizePhone(body.phone || "");
+  if (!phone) return { success: false, error: "Phone number is required." };
+
+  const lock = LockService.getScriptLock();
+  try { lock.waitLock(15000); } catch (e) { return { success: false, error: "System busy. Please try again." }; }
+
+  try {
+    const ss = getSpreadsheet();
+    const sf = (typeof _lsStorefront === "function") ? _lsStorefront(body) : "";
+    const ws = (typeof _customersTabFor === "function") ? _customersTabFor(ss, sf) : getOrCreateTab(ss, TAB_CUSTOMERS, CUSTOMERS_HEADERS);
+    const hIdx = _ensureCustomerSavedAddressesCol(ws);
+    const rows = getAllRows(ws);
+    const existing = rows.find(function(r) { return _normalizePhone(r.Phone) === phone; });
+    if (!existing) return { success: false, error: "Customer profile not found." };
+
+    const cleanList = _sanitizeSavedAddressesList(body.saved_addresses);
+    if (Array.isArray(body.saved_addresses) && body.saved_addresses.length > _MAX_SAVED_ADDRESSES) {
+      return { success: false, error: "You can save up to " + _MAX_SAVED_ADDRESSES + " addresses." };
+    }
+
+    const rowNum = existing._row;
+    ws.getRange(rowNum, hIdx["Saved_Addresses"]).setValue(JSON.stringify(cleanList));
+
+    const def = cleanList.find(function(x) { return x.isDefault; }) || cleanList[0] || null;
+    if (def) {
+      const fullAddr = _formatFullAddrString(def);
+      const finalMaps = def.maps || _deriveMapsLink(fullAddr, def.society || "");
+      const upd = function(col, val) { if (hIdx[col] && val !== undefined) ws.getRange(rowNum, hIdx[col]).setValue(val); };
+      upd("Area",           def.area);
+      upd("Wing",           def.wing || "");
+      upd("Flat",           def.flat || "");
+      upd("Floor",          def.floor || "");
+      upd("Society",        def.society || "");
+      upd("Full_Address",   fullAddr);
+      upd("Maps_Link",      finalMaps);
+      upd("Landmark",       def.landmark || "");
+      upd("Delivery_Point", _getDeliveryPointLabel(def.delivery_point));
+    }
+
+    if (body.meal_addresses !== undefined && hIdx["Meal_Addresses"]) {
+      let maStr = "";
+      try {
+        const maObj = typeof body.meal_addresses === "string" ? JSON.parse(body.meal_addresses) : body.meal_addresses;
+        if (maObj && typeof maObj === "object") {
+          ["Breakfast", "Lunch", "Dinner"].forEach(function(m) {
+            if (maObj[m]) {
+              if (maObj[m].maps !== undefined) maObj[m].maps = _sanitizeMapsLink(maObj[m].maps);
+              if (maObj[m].society !== undefined && typeof _getCanonicalSocietyDisplay === "function") {
+                maObj[m].society = _getCanonicalSocietyDisplay(maObj[m].society);
+              }
+              if (maObj[m].area && String(maObj[m].area).trim().toLowerCase() === "mandai") {
+                maObj[m].area = "Hadapsar Mandai";
+              }
+            }
+          });
+          maStr = JSON.stringify(maObj);
+        }
+      } catch (_) {}
+      if (maStr) ws.getRange(rowNum, hIdx["Meal_Addresses"]).setValue(maStr);
+    }
+
+    SpreadsheetApp.flush();
+    return {
+      success: true,
+      saved_addresses: cleanList,
+      default_address: def
+    };
+  } catch (err) {
+    console.error("saveSavedAddresses failed:", err && err.message);
+    return { success: false, error: "Could not save addresses: " + (err && err.message) };
+  } finally {
+    try { lock.releaseLock(); } catch (_) {}
+  }
+}
+
+/**
+ * Updates the delivery address (or Pickup / Porter) of an upcoming order BEFORE cutoff.
+ * Supports dryRun preview so UI can show exact fee/wallet/negative-balance impact first.
+ */
+function updateOrderAddress(body) {
+  body = body || {};
+  const phone = _normalizePhone(body.phone || "");
+  if (!phone) return { success: false, error: "Phone number is required." };
+
+  let targetIds = [];
+  if (Array.isArray(body.rowIds) && body.rowIds.length) {
+    targetIds = body.rowIds.map(function(x) { return String(x || "").trim().toUpperCase(); }).filter(Boolean);
+  } else if (body.rowId) {
+    targetIds = [String(body.rowId).trim().toUpperCase()];
+  }
+  if (!targetIds.length) return { success: false, error: "Missing order identifier." };
+  const targetIdSet = new Set(targetIds);
+
+  const rawAddr = body.address || {};
+  const dryRun = !!body.dryRun;
+  const confirmNegativeWallet = !!body.confirmNegativeWallet;
+
+  let newArea = String(rawAddr.area || "").trim();
+  if (newArea.toLowerCase() === "mandai") newArea = "Hadapsar Mandai";
+  if (!newArea) return { success: false, error: "Please choose an area or pickup mode." };
+
+  const newIsPickup = (newArea.toLowerCase().indexOf("pickup") !== -1);
+  const newIsPorter = (newArea.toLowerCase() === "porter");
+  const newIsPickupOrPorter = newIsPickup || newIsPorter;
+  const canonArea = newIsPickup ? "Self Pickup" : (newIsPorter ? "Porter" : newArea);
+
+  let newWing = newIsPickup ? "" : String(rawAddr.wing || "").trim();
+  let newFlat = newIsPickup ? "" : String(rawAddr.flat || "").trim();
+  let newFloor = newIsPickup ? "" : String(rawAddr.floor || "").trim();
+  let newSoc = newIsPickup ? "" : String(rawAddr.society || "").trim();
+  if (newSoc && typeof _getCanonicalSocietyDisplay === "function") {
+    newSoc = _getCanonicalSocietyDisplay(newSoc);
+  }
+  let newLm = newIsPickup ? "" : String(rawAddr.landmark || "").trim();
+  const rawMaps = newIsPickup ? "" : String(rawAddr.maps || "").trim();
+  const newMaps = rawMaps ? _sanitizeMapsLink(rawMaps) : "";
+  const newDpCode = String(rawAddr.delivery_point || "door").trim() || "door";
+
+  if (!newIsPickupOrPorter && !newSoc) {
+    return { success: false, error: "Society / Building name is required for delivery." };
+  }
+  if (rawMaps && !newMaps) {
+    return { success: false, error: "Please enter a valid Google Maps link (or leave it blank)." };
+  }
+  if (!newIsPickupOrPorter && /\bpg\b/i.test([newSoc, newWing, newFlat, newFloor, newLm].join(" ")) && !newMaps) {
+    return { success: false, error: "For PG addresses, a Google Maps link is required." };
+  }
+
+  // Blocklist check on target delivery address
+  if (!newIsPickupOrPorter && typeof getBlocklist === "function") {
+    const bl = getBlocklist() || [];
+    const caLow = canonArea.toLowerCase(), csLow = newSoc.toLowerCase(), cfLow = newFlat.toLowerCase();
+    const hitBl = bl.some(function(b) {
+      if (b.type !== "address" || !b.value) return false;
+      return caLow.includes(b.value) || csLow.includes(b.value) || cfLow.includes(b.value);
+    });
+    if (hitBl) return { success: false, error: "Sorry, delivery is currently unavailable for that address." };
+  }
+
+  const lock = LockService.getScriptLock();
+  try { lock.waitLock(15000); } catch (e) { return { success: false, error: "System busy. Please try again in a moment." }; }
+
+  try {
+    const ss = getSpreadsheet();
+    const ordersWs = getOrCreateTab(ss, TAB_ORDERS, ORDERS_HEADERS);
+    const allOrderRows = getAllRows(ordersWs);
+    const hIdx = headerIndex(ordersWs);
+
+    const targets = allOrderRows.filter(function(r) {
+      return _normalizePhone(r.Phone) === phone && targetIdSet.has(String(r.Submission_ID || "").trim().toUpperCase());
+    });
+    if (targets.length !== targetIdSet.size) {
+      // Check if order belongs to LS so we can give a clear message instead of generic not found
+      if (typeof _lsOrdersWs === "function") {
+        try {
+          const lsWs = ss.getSheetByName(typeof TAB_LS_ORDERS !== "undefined" ? TAB_LS_ORDERS : "LS_Orders");
+          if (lsWs) {
+            const inLs = getAllRows(lsWs).some(function(x) {
+              return _normalizePhone(x.Phone) === phone && targetIdSet.has(String(x.Submission_ID || "").trim().toUpperCase());
+            });
+            if (inLs) return { success: false, error: "Address change in Manage Orders is not available for Liviano-Serio orders." };
+          }
+        } catch (_) {}
+      }
+      return { success: false, error: "Order not found or does not belong to this phone number." };
+    }
+
+    const fmtD = function(v) {
+      return v instanceof Date ? Utilities.formatDate(v, "Asia/Kolkata", "yyyy-MM-dd") : String(v || "").trim().slice(0, 10);
+    };
+    const now = getISTDate();
+    const today = Utilities.formatDate(now, "Asia/Kolkata", "yyyy-MM-dd");
+    const hourIST = now.getHours() + now.getMinutes() / 60;
+
+    let orderDateStr = "", mealKey = "";
+    for (let i = 0; i < targets.length; i++) {
+      const t = targets[i];
+      if (_isOrderCancelled(t.Payment_Status)) {
+        return { success: false, error: "Cancelled orders cannot be edited." };
+      }
+      if (_deliveredAtValue(t.Delivered)) {
+        return { success: false, error: "Delivered orders cannot be edited." };
+      }
+      const pFlag = t.Packed === true || String(t.Packed || "").trim().toLowerCase() === "true" || String(t.Packed || "").trim().toLowerCase() === "yes";
+      if (pFlag) {
+        return { success: false, error: "This order is already packed for dispatch — address can no longer be changed." };
+      }
+      const td = fmtD(t.Order_Date);
+      const tmNorm = String(t.Meal_Type || "").trim().toLowerCase();
+      const tm = tmNorm.charAt(0).toUpperCase() + tmNorm.slice(1);
+      if (!orderDateStr) { orderDateStr = td; mealKey = tm; }
+      else if (orderDateStr !== td || mealKey !== tm) {
+        return { success: false, error: "Please update one meal at a time." };
+      }
+    }
+
+    if (orderDateStr < today) {
+      return { success: false, error: "Cannot change address for past orders." };
+    }
+    if (orderDateStr === today) {
+      const effCutoffs = _effectiveCutoffsForDate(orderDateStr);
+      const cutoffHour = effCutoffs[mealKey];
+      if (cutoffHour !== undefined && hourIST >= cutoffHour) {
+        return { success: false, error: "Cutoff for " + mealKey + " (" + orderDateStr + ") has passed. Address changes are closed." };
+      }
+    }
+
+    // Lookup customer record (Fee_Exempt, FnF, MyGate Frequent Pass)
+    const custWs = getOrCreateTab(ss, TAB_CUSTOMERS, CUSTOMERS_HEADERS);
+    const cRows = getAllRows(custWs);
+    const cRow = cRows.find(function(x) { return _normalizePhone(x.Phone) === phone; }) || null;
+    const custName = String((cRow && cRow.Customer_Name) || targets[0].Customer_Name || "Customer").trim();
+    const isFeeExempt = !!(cRow && (cRow.Fee_Exempt === "Yes" || cRow.Fee_Exempt === true));
+    const isFnF = !!(cRow && (cRow.Friends_Family === "Yes" || cRow.Friends_Family === true));
+
+    const allAreas = getAreas() || [];
+    const freeAreaNames = allAreas.filter(function(a) { return a.free; }).map(function(a) { return a.name; });
+    const newIsFreeArea = (freeAreaNames.indexOf(canonArea) !== -1);
+
+    // Menu closures, restricted areas, and Delivery Cap check (excluding target rows themselves)
+    const menuRowsAll = getAllRows(getOrCreateTab(ss, TAB_MENU, []));
+    const menuRowW = _findMenuRowOrCycle(menuRowsAll, orderDateStr);
+    let ordersClosedW = {};
+    try { if (menuRowW && menuRowW.Orders_Closed) ordersClosedW = JSON.parse(menuRowW.Orders_Closed); } catch (_) {}
+    let orderCapW = {};
+    try { if (menuRowW && menuRowW.Order_Cap_JSON) orderCapW = JSON.parse(menuRowW.Order_Cap_JSON); } catch (_) {}
+    orderCapW = _effectiveOrderCaps(orderCapW);
+    let capAltW = {};
+    try { if (menuRowW && menuRowW.Cap_Alt_JSON) capAltW = JSON.parse(menuRowW.Cap_Alt_JSON); } catch (_) {}
+
+    const closedState = ordersClosedW[mealKey];
+    if (closedState === true) {
+      return { success: false, error: mealKey + " orders are closed for " + orderDateStr + "." };
+    }
+    if (closedState === "restricted") {
+      const caL = canonArea.toLowerCase();
+      if (!(caL.includes("bhosale") || caL.includes("triveni") || newIsPickupOrPorter)) {
+        return { success: false, restrictedBlocked: true, error: mealKey + " delivery on " + orderDateStr + " is restricted to Bhosale Nagar, Triveni Nagar, Self Pickup, or Porter." };
+      }
+    }
+
+    const rowsWithoutTargets = allOrderRows.filter(function(r) {
+      return !targetIdSet.has(String(r.Submission_ID || "").trim().toUpperCase());
+    });
+    const capCountsW = _countActiveMealOrders(rowsWithoutTargets, orderDateStr, ordersClosedW);
+    const delIdxW = _activeDeliveryIndex(rowsWithoutTargets, orderDateStr);
+
+    if (!newIsPickupOrPorter) {
+      const capW = capCountsW ? Number(orderCapW[mealKey] || 0) : 0;
+      const capExceeded = capW > 0 && capCountsW && ((capCountsW[mealKey] || 0) >= capW);
+      if (capExceeded) {
+        const isEnkinW = custName.toLowerCase().indexOf("enkin") !== -1;
+        const isMetaperceptW = (phone === "7517913755" || custName.toLowerCase().indexOf("metapercept") !== -1);
+        const caL = canonArea.toLowerCase();
+        const isBhosaleOrTriveniW = caL.includes("bhosale") || caL.includes("triveni");
+        if (!isEnkinW && !isFnF && !isMetaperceptW && !isBhosaleOrTriveniW) {
+          const altOn = (capAltW[mealKey] !== false);
+          const idxMtW = delIdxW && delIdxW[mealKey];
+          const socAlready = _activeDeliveryHasSocietyMatch(idxMtW, newSoc, canonArea);
+          const selfAlready = !!(idxMtW && idxMtW.ph && idxMtW.ph[phone]);
+          let bypassOk = socAlready || selfAlready;
+          if (!bypassOk && mealKey !== "Breakfast") {
+            const locExemptW = _isCapExemptLocation(newSoc, canonArea);
+            const exAddrW = _normSocietyBase([newSoc, newWing, newFlat, newLm].join(" "));
+            const isExemptLocW = exAddrW.indexOf("shreelaxmivihar") !== -1 || exAddrW.indexOf("momstory") !== -1 || exAddrW.indexOf("metapercept") !== -1;
+            const isFreeBT = ordersClosedW && (ordersClosedW[mealKey] === "free_bt" || ordersClosedW[mealKey] === "free_bt_slots");
+            const isBTOrder = isFreeBT && ((exAddrW + " " + canonArea).toLowerCase().indexOf("bhosale") !== -1 || (exAddrW + " " + canonArea).toLowerCase().indexOf("triveni") !== -1);
+            const maxSub = targets.reduce(function(m, t) { return Math.max(m, Number(t.Food_Subtotal) || 0); }, 0);
+            const bypassMin = CAP_DELIVERY_BYPASS_MIN[mealKey] || 200;
+            const bigMeal = altOn && maxSub >= bypassMin;
+            if (newIsFreeArea || bigMeal || locExemptW || isExemptLocW || isBTOrder) bypassOk = true;
+          }
+          if (!bypassOk) {
+            return {
+              success: false,
+              capBlocked: true,
+              error: altOn
+                ? (mealKey + " delivery slots are full for " + orderDateStr + ". You can still switch to Self Pickup or Porter.")
+                : (mealKey + " delivery is sold out for " + orderDateStr + ".")
+            };
+          }
+        }
+      }
+    }
+
+    // Breakfast ₹40 minimum guard when moving into Paid Delivery
+    if (mealKey === "Breakfast" && !newIsPickup && !newIsFreeArea) {
+      const hasUnderMin = targets.some(function(t) {
+        const sub = Number(t.Food_Subtotal) || 0;
+        return sub > 0 && sub < MIN_BREAKFAST_ORDER_VALUE;
+      });
+      if (hasUnderMin) {
+        const exactStop = _activeDeliveryHasExactMatch(delIdxW && delIdxW.Breakfast, newSoc, newWing, newFlat, canonArea);
+        if (!exactStop) {
+          return {
+            success: false,
+            bfMinBlocked: true,
+            error: "Breakfast orders below ₹" + MIN_BREAKFAST_ORDER_VALUE + " can only use Free Delivery areas or Self Pickup (unless another breakfast delivery is already scheduled to that exact flat)."
+          };
+        }
+      }
+    }
+
+    // Day-level free delivery & fee delta computation (exact match to submitOrder + bulk rules)
+    const sameDayAll = allOrderRows.filter(function(r) {
+      return _normalizePhone(r.Phone) === phone && fmtD(r.Order_Date) === orderDateStr && !_isOrderCancelled(r.Payment_Status);
+    });
+    const combinedDayFood = sameDayAll.reduce(function(s, r) { return s + (Number(r.Food_Subtotal) || 0); }, 0);
+    const activeMealsCount = new Set(sameDayAll.filter(function(r) { return (Number(r.Food_Subtotal) || 0) > 0; }).map(function(r) { return String(r.Meal_Type).trim(); })).size;
+    const dynTh = activeMealsCount <= 1 ? (PRICING_V2 ? 117 : 100) : activeMealsCount === 2 ? (PRICING_V2 ? 175 : 150) : (PRICING_V2 ? 209 : 180);
+    const isDayFree = isFeeExempt || (combinedDayFood >= dynTh);
+    const combinedMealFood = sameDayAll
+      .filter(function(r) { return String(r.Meal_Type || "").trim().toLowerCase() === mealKey.toLowerCase(); })
+      .reduce(function(s, r) { return s + (Number(r.Food_Subtotal) || 0); }, 0);
+    const smallFeeTh = PRICING_V2 ? 59 : 50;
+
+    let totalOldFee = 0, totalNewFee = 0, paidDelta = 0, unpaidDelta = 0;
+    const perRowPlan = targets.map(function(t) {
+      const tSub = Number(t.Food_Subtotal) || 0;
+      const oldDel = Number(t.Delivery_Charge) || 0;
+      const oldSmall = Number(t.Small_Order_Fee) || 0;
+      const oldNet = Number(t.Net_Total) || 0;
+      let newDel = oldDel, newSmall = oldSmall, rowDelta = 0;
+      if (!isDayFree) {
+        newDel = (!newIsPickupOrPorter && !newIsFreeArea && tSub > 0) ? 12 : 0;
+        newSmall = (!newIsPickupOrPorter && (mealKey === "Lunch" || mealKey === "Dinner") && tSub > 0 && combinedMealFood < smallFeeTh) ? 12 : 0;
+        rowDelta = (newDel + newSmall) - (oldDel + oldSmall);
+      }
+      totalOldFee += (oldDel + oldSmall);
+      totalNewFee += (newDel + newSmall);
+
+      const pStatLow = String(t.Payment_Status || "").trim().toLowerCase();
+      const pMethLow = String(t.Payment_Method || "").trim().toLowerCase();
+      const isOA = pMethLow.indexOf("on account") !== -1 || pStatLow === "on account";
+      const isPendingUpi = (pStatLow === "pending");
+      if (isOA || isPendingUpi) unpaidDelta += rowDelta;
+      else paidDelta += rowDelta;
+
+      return {
+        row: t,
+        oldDel: oldDel,
+        oldSmall: oldSmall,
+        oldNet: oldNet,
+        newDel: newDel,
+        newSmall: newSmall,
+        newNet: Math.max(0, oldNet + rowDelta),
+        rowDelta: rowDelta,
+        isUnpaid: (isOA || isPendingUpi)
+      };
+    });
+
+    const curBal = _calculateWalletBalance(phone);
+    const projectedBal = Math.round((curBal - paidDelta) * 100) / 100;
+    const MAX_NEG_WALLET_DUES = -100;
+
+    if (paidDelta > 0 && projectedBal < MAX_NEG_WALLET_DUES) {
+      return {
+        success: false,
+        walletLimitReached: true,
+        currentWalletBalance: curBal,
+        projectedWalletBalance: projectedBal,
+        feeDelta: paidDelta,
+        error: "Wallet dues limit (-₹" + Math.abs(MAX_NEG_WALLET_DUES) + ") reached. Please recharge your Svaadh Wallet before adding extra delivery charges."
+      };
+    }
+    if (!dryRun && paidDelta > 0 && projectedBal < 0 && !confirmNegativeWallet) {
+      return {
+        success: false,
+        requiresNegativeWalletConfirm: true,
+        currentWalletBalance: curBal,
+        projectedWalletBalance: projectedBal,
+        feeDelta: paidDelta,
+        error: "Switching to " + canonArea + " adds ₹" + paidDelta + " delivery fee, taking your Svaadh Wallet to -₹" + Math.abs(projectedBal) + ". Please confirm to proceed."
+      };
+    }
+
+    const newAddrObj = {
+      area: canonArea, wing: newWing, flat: newFlat, floor: newFloor,
+      society: newSoc, delivery_point: newDpCode, maps: newMaps, landmark: newLm
+    };
+    const newFullAddr = _formatFullAddrString(newAddrObj);
+    const newDpLabel = _getDeliveryPointLabel(newDpCode);
+    const newMgEligible = !newIsPickupOrPorter && (typeof _isMyGateEligibleAddressBackend === "function" ? _isMyGateEligibleAddressBackend(newSoc, canonArea, newLm) : false);
+    const custMgPass = (newMgEligible && cRow && typeof _getActiveCustomerMyGatePass === "function")
+      ? _getActiveCustomerMyGatePass(cRow, orderDateStr)
+      : { active: false, code: "" };
+
+    const resolveRowMgCode = function(t) {
+      if (!newMgEligible) return "";
+      if (custMgPass && custMgPass.active && custMgPass.code) return custMgPass.code;
+      const oldSocKey = (typeof _normSocietyKey === "function") ? _normSocietyKey(t.Society || "") : String(t.Society || "").trim().toLowerCase();
+      const newSocKey = (typeof _normSocietyKey === "function") ? _normSocietyKey(newSoc || "") : String(newSoc || "").trim().toLowerCase();
+      if (oldSocKey && oldSocKey === newSocKey) return String(t.MyGate_Code || "").trim();
+      return "";
+    };
+    const previewMgCode = resolveRowMgCode(targets[0]);
+
+    if (dryRun) {
+      return {
+        success: true,
+        dryRun: true,
+        eligible: true,
+        date: orderDateStr,
+        meal: mealKey,
+        rowIds: targets.map(function(t) { return t.Submission_ID; }),
+        oldArea: String(targets[0].Area || "").trim(),
+        newArea: canonArea,
+        newFullAddress: newFullAddr,
+        oldFee: totalOldFee,
+        newFee: totalNewFee,
+        feeDelta: paidDelta + unpaidDelta,
+        walletImpact: paidDelta,
+        billImpact: unpaidDelta,
+        currentWalletBalance: curBal,
+        projectedWalletBalance: projectedBal,
+        requiresNegativeWalletConfirm: (paidDelta > 0 && projectedBal < 0),
+        mygate_eligible: newMgEligible,
+        mygate_code: previewMgCode
+      };
+    }
+
+    // Commit changes atomically under LockService
+    const reqCols = ["MyGate_Code"];
+    reqCols.forEach(function(cn) {
+      if (!hIdx[cn]) {
+        ordersWs.getRange(1, ordersWs.getLastColumn() + 1).setValue(cn);
+        hIdx[cn] = ordersWs.getLastColumn();
+      }
+    });
+    const tsTag = Utilities.formatDate(now, "Asia/Kolkata", "dd MMM HH:mm");
+    const derivedMaps = newIsPickup ? "" : (newMaps || _deriveMapsLink(newFullAddr, newSoc));
+
+    perRowPlan.forEach(function(item) {
+      const r = item.row;
+      const rn = r._row;
+      const setCell = function(col, v) { if (hIdx[col]) ordersWs.getRange(rn, hIdx[col]).setValue(v); };
+      setCell("Area",           canonArea);
+      setCell("Wing",           newWing);
+      setCell("Flat",           newFlat);
+      setCell("Floor",          newFloor);
+      setCell("Society",        newSoc);
+      setCell("Full_Address",   newFullAddr);
+      setCell("Maps_Link",      derivedMaps);
+      setCell("Landmark",       newLm);
+      setCell("Delivery_Point", newDpLabel);
+      setCell("MyGate_Code",    resolveRowMgCode(r));
+
+      if (item.rowDelta !== 0) {
+        setCell("Delivery_Charge", item.newDel);
+        setCell("Small_Order_Fee", item.newSmall);
+        setCell("Net_Total",       item.newNet);
+      }
+
+      const prevDelNote = String(r.Special_Notes_Delivery || "").trim();
+      const cleanedPrevNote = prevDelNote.replace(/\s*\|?\s*\[Addr updated @[^\]]+\]/g, "").trim();
+      const noteTag = `[Addr updated @ ${tsTag}]`;
+      setCell("Special_Notes_Delivery", cleanedPrevNote ? (cleanedPrevNote + " | " + noteTag) : noteTag);
+    });
+
+    const primarySid = String(targets[0].Submission_ID || "").trim();
+    if (paidDelta < 0) {
+      _appendWalletTransaction(phone, custName, "Address Change Refund (" + mealKey + " " + orderDateStr + ")", Math.abs(paidDelta), true, primarySid, "");
+    } else if (paidDelta > 0) {
+      _appendWalletTransaction(phone, custName, "Address Change Delivery Deduction (" + mealKey + " " + orderDateStr + ")", paidDelta, true, primarySid, "");
+    }
+
+    SpreadsheetApp.flush();
+
+    let resultMsg = `Delivery address updated for ${mealKey} (${orderDateStr}).`;
+    if (paidDelta < 0) {
+      resultMsg += ` ₹${Math.abs(paidDelta)} has been refunded to your Svaadh Wallet.`;
+    } else if (paidDelta > 0) {
+      resultMsg += (projectedBal < 0)
+        ? ` ₹${paidDelta} extra fee added to your Wallet (balance is now -₹${Math.abs(projectedBal)}, auto-adjusted on your next order).`
+        : ` ₹${paidDelta} deducted from your Svaadh Wallet (new balance ₹${projectedBal}).`;
+    } else if (unpaidDelta !== 0) {
+      resultMsg += ` Updated order bill total reflected (${unpaidDelta > 0 ? "+" : "-"}₹${Math.abs(unpaidDelta)}).`;
+    }
+
+    return {
+      success: true,
+      date: orderDateStr,
+      meal: mealKey,
+      rowIds: targets.map(function(t) { return t.Submission_ID; }),
+      newArea: canonArea,
+      newFullAddress: newFullAddr,
+      feeDelta: paidDelta + unpaidDelta,
+      walletImpact: paidDelta,
+      billImpact: unpaidDelta,
+      newWalletBalance: projectedBal,
+      mygate_eligible: newMgEligible,
+      mygate_code: previewMgCode,
+      message: resultMsg
+    };
+  } catch (err) {
+    console.error("updateOrderAddress failed:", err && err.message, err && err.stack);
+    return { success: false, error: "Could not update order address: " + (err && err.message) };
+  } finally {
+    try { lock.releaseLock(); } catch (_) {}
   }
 }
 

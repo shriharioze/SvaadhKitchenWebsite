@@ -988,6 +988,8 @@ function doPost(e) {
     if (action === "deleteOrdersBatch") return jsonRes(deleteOrdersBatch(body.phone, body.items, { dryRun: false, isAdmin: isAdmin }));
     if (action === "postponeBulkOrder") return jsonRes(postponeBulkOrder(body)); // reschedule a bulk day (15-day/month); phone-verified + capped inside
     if (action === "swapOrderSabji") return jsonRes(swapOrderSabji(body)); // swap Dry <-> Curry sabji (strict size parity; before cutoff)
+    if (action === "updateOrderAddress") return jsonRes(updateOrderAddress(body)); // change upcoming order address before cutoff (cap + fee delta + negative wallet aware)
+    if (action === "saveSavedAddresses") return jsonRes(saveSavedAddresses(body)); // persist max-5 labeled saved addresses (+ default profile sync)
     if (action === "previewCancellation") return jsonRes(_deleteOrderInternal(body.phone, body.rowId, body.refundType || "wallet", { dryRun: true, excludeIds: body.excludeIds }));
     if (action === "previewCancellationBatch") return jsonRes(deleteOrdersBatch(body.phone, body.items, { dryRun: true, isAdmin: isAdmin }));
     if (action === "getCustomerOrders") return jsonRes(getCustomerOrders(body.phone, _lsStorefront(body)));

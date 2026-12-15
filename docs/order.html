@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="robots" content="index, follow">
   <meta name="author" content="Svaadh Kitchen">
-  <meta name="app-version" content="v26.12.15.03">
+  <meta name="app-version" content="v26.12.15.04">
 
   <!-- PWA & Mobile Web App -->
   <link rel="manifest" href="manifest.json">
@@ -1731,6 +1731,274 @@
     [data-theme="dark"] .omr-swap-btn:hover {
       background: #541c0a;
     }
+
+    .omr-addr-btn {
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1.5px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 0.73rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .omr-addr-btn:hover {
+      background: #dbeafe;
+      border-color: #93c5fd;
+    }
+    [data-theme="dark"] .omr-addr-btn {
+      background: #172554;
+      border-color: #1e40af;
+      color: #93c5fd;
+    }
+    [data-theme="dark"] .omr-addr-btn:hover {
+      background: #1e3a8a;
+    }
+    .omr-addr-pill {
+      font-size: 0.72rem;
+      color: #475569;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 7px;
+      padding: 4px 8px;
+      margin: 5px 0 3px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      max-width: 100%;
+      line-height: 1.35;
+    }
+    [data-theme="dark"] .omr-addr-pill {
+      background: #272220;
+      border-color: #3f3834;
+      color: #cbd5e1;
+    }
+
+    /* Multi-Address Book (Step 2) & Step 5 Bill Picker */
+    .addr-book-wrap {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1.5px dashed #e8ddd7;
+    }
+    .addr-book-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .addr-book-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #1E1240;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .addr-book-count {
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: #f3e8ff;
+      color: #5b21b6;
+      padding: 2px 7px;
+      border-radius: 99px;
+    }
+    .addr-book-add-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1.5px solid #2D1A5E;
+      background: #fff;
+      color: #2D1A5E;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .addr-book-add-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .addr-book-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .addr-book-card {
+      border: 1.5px solid #e8ddd7;
+      background: #fcfaf8;
+      border-radius: 12px;
+      padding: 11px 13px;
+    }
+    .addr-book-card.is-default {
+      border-color: #10b981;
+      background: #f0fdf4;
+    }
+    .addr-book-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .addr-book-label {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .addr-book-def-badge {
+      font-size: 0.63rem;
+      font-weight: 700;
+      background: #10b981;
+      color: #fff;
+      padding: 2px 7px;
+      border-radius: 99px;
+      text-transform: uppercase;
+    }
+    .addr-book-text {
+      font-size: 0.77rem;
+      color: #475569;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+    .addr-book-meta {
+      font-size: 0.69rem;
+      color: #64748b;
+      margin-top: 3px;
+    }
+    .addr-book-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .addr-book-btn {
+      padding: 4px 10px;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      font-size: 0.71rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .addr-book-btn.danger {
+      border-color: #fecaca;
+      color: #b91c1c;
+      background: #fef2f2;
+    }
+    .saved-meal-picker-card {
+      border: 1.5px solid #e8ddd7;
+      border-radius: 12px;
+      padding: 12px 13px;
+      margin-bottom: 12px;
+      background: #fcfaf8;
+    }
+    .saved-meal-preview {
+      margin-top: 8px;
+      font-size: 0.76rem;
+      color: #475569;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 7px 10px;
+      line-height: 1.45;
+    }
+    .bill-addr-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 4px 0 8px;
+      padding: 6px 9px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+    }
+    .bill-addr-select {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #1e293b;
+      font-family: inherit;
+      cursor: pointer;
+      outline: none;
+      padding: 2px 0;
+    }
+    .bill-day-hdr-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .bill-day-shortcut {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      font-family: inherit;
+      cursor: pointer;
+      max-width: 195px;
+    }
+    .bill-bulk-addr-bar {
+      background: #f5f3ff;
+      border: 1px solid #ddd6fe;
+      border-radius: 11px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+    .addr-label-chip {
+      padding: 6px 11px;
+      border-radius: 99px;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .addr-label-chip.active {
+      border-color: #2D1A5E;
+      background: #f3e8ff;
+      color: #2D1A5E;
+    }
+    [data-theme="dark"] .addr-book-wrap { border-top-color: #3f3834; }
+    [data-theme="dark"] .addr-book-title { color: #e2e8f0; }
+    [data-theme="dark"] .addr-book-count { background: #3b2064; color: #e9d5ff; }
+    [data-theme="dark"] .addr-book-add-btn { background: #2a2438; border-color: #8b5cf6; color: #ddd6fe; }
+    [data-theme="dark"] .addr-book-card,
+    [data-theme="dark"] .saved-meal-picker-card { background: #262220; border-color: #3f3834; }
+    [data-theme="dark"] .addr-book-card.is-default { background: #0f291e; border-color: #10b981; }
+    [data-theme="dark"] .addr-book-label { color: #f1f5f9; }
+    [data-theme="dark"] .addr-book-text,
+    [data-theme="dark"] .addr-book-meta { color: #cbd5e1; }
+    [data-theme="dark"] .addr-book-btn { background: #332e2b; border-color: #524a46; color: #f1f5f9; }
+    [data-theme="dark"] .addr-book-btn.danger { background: #451a1a; border-color: #991b1b; color: #fca5a5; }
+    [data-theme="dark"] .saved-meal-preview { background: #1e1b19; border-color: #3f3834; color: #e2e8f0; }
+    [data-theme="dark"] .bill-addr-row { background: #262220; border-color: #3f3834; }
+    [data-theme="dark"] .bill-addr-select { color: #f1f5f9; }
+    [data-theme="dark"] .bill-addr-select option { background: #1e1b19; color: #f1f5f9; }
+    [data-theme="dark"] .bill-day-shortcut { background: #262220; border-color: #475569; color: #e2e8f0; }
+    [data-theme="dark"] .bill-bulk-addr-bar { background: #231b38; border-color: #4c3b7a; }
+    [data-theme="dark"] .addr-label-chip { background: #2a2624; border-color: #4b4440; color: #e2e8f0; }
+    [data-theme="dark"] .addr-label-chip.active { background: #3b2064; border-color: #a78bfa; color: #f3e8ff; }
 
     .omr-mygate-chip {
       display: inline-flex;
@@ -4826,6 +5094,15 @@
 
         <!-- SINGLE ADDRESS (shown when sameAddr=true) -->
         <div id="singleAddrBlock">
+          <!-- Returning user with Saved Addresses: clean dropdown picker -->
+          <div id="singleSavedModeWrap" style="display:none;margin-bottom:12px;">
+            <div class="form-group" style="margin-bottom:8px;">
+              <label>📍 Delivery / Pickup Location *</label>
+              <select id="singleSavedAddrSelect" onchange="onSingleSavedAddrChange(this.value)"></select>
+            </div>
+            <div id="singleSavedAddrPreview" class="saved-meal-preview" style="display:none;"></div>
+          </div>
+          <div id="singleInlineFormWrap">
           <div class="delivery-mode-toggle">
             <button type="button" class="dm-btn active" id="dm_delivery_single"
               onclick="setDeliveryMode('single','delivery')"><span>🚚</span> Delivery</button>
@@ -4914,10 +5191,42 @@
             <!-- Live Address Preview Card -->
             <div id="single_addrPreview" class="addr-live-preview"></div>
           </div>
+          </div><!-- /singleInlineFormWrap -->
         </div>
 
         <!-- PER-MEAL ADDRESSES (shown when sameAddr=false) -->
         <div id="perMealAddrBlock" style="display:none;">
+          <!-- Returning user with Saved Addresses: clean B/L/D dropdowns -->
+          <div id="perMealSavedModeWrap" style="display:none;">
+            <div class="info-box" style="margin-bottom:12px;">
+              <strong>Tip:</strong> Pick a saved address (or Self Pickup / Porter) for each meal. Leave a meal blank if you won't be ordering it.
+            </div>
+            <div class="saved-meal-picker-card">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                <span style="font-size:1rem;">🌅</span>
+                <div class="addr-section-title" data-i18n="bf_addr_title">Breakfast Delivery Address</div>
+              </div>
+              <select id="bf_savedAddrSelect" class="saved-meal-select" onchange="onPerMealSavedAddrChange('Breakfast', this.value)"></select>
+              <div id="bf_savedPreview" class="saved-meal-preview" style="display:none;"></div>
+            </div>
+            <div class="saved-meal-picker-card">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                <span style="font-size:1rem;">☀️</span>
+                <div class="addr-section-title" data-i18n="l_addr_title">Lunch Delivery Address</div>
+              </div>
+              <select id="l_savedAddrSelect" class="saved-meal-select" onchange="onPerMealSavedAddrChange('Lunch', this.value)"></select>
+              <div id="l_savedPreview" class="saved-meal-preview" style="display:none;"></div>
+            </div>
+            <div class="saved-meal-picker-card">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                <span style="font-size:1rem;">🌙</span>
+                <div class="addr-section-title" data-i18n="d_addr_title">Dinner Delivery Address</div>
+              </div>
+              <select id="d_savedAddrSelect" class="saved-meal-select" onchange="onPerMealSavedAddrChange('Dinner', this.value)"></select>
+              <div id="d_savedPreview" class="saved-meal-preview" style="display:none;"></div>
+            </div>
+          </div>
+          <div id="perMealInlineFormWrap">
           <div class="info-box" style="margin-bottom:14px;" data-i18n-html="per_meal_tip">
             <strong>Tip:</strong> Fill in each meal's delivery address separately. Leave a section blank if you won't be
             ordering that meal.
@@ -5180,7 +5489,11 @@
               <div id="d_addrPreview" class="addr-live-preview"></div>
             </div>
           </div>
+          </div><!-- /perMealInlineFormWrap -->
         </div>
+
+        <!-- SAVED ADDRESS BOOK (Max 5) -->
+        <div id="savedAddressBookWrap" class="addr-book-wrap" style="display:none;"></div>
       </div>
 
 
@@ -5224,7 +5537,7 @@
               style="flex:1;padding:9px 6px;border:none;border-radius:10px;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;font-weight:800;font-size:0.85rem;cursor:pointer;box-shadow:0 3px 10px rgba(234,88,12,0.3);line-height:1.2;">Month<br><span style="font-size:0.62rem;font-weight:700;opacity:0.9;">10% off</span></button>
           </div>
           <div style="font-size:0.66rem;color:#9a6a3a;margin-top:9px;line-height:1.4;">
-            🗓️ Sundays &amp; holidays are skipped automatically · plans change? Cancel any day before its cutoff for a refund.
+            🗓️ Sundays &amp; holidays are skipped automatically · plans change? Cancel any day before its cutoff for a refund, or change any meal's delivery address before cutoff in Manage Orders.
           </div>
         </div>
 
@@ -6214,7 +6527,7 @@
     // ═══════════════════════════════════════════════════════════
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz-wwECc_mSh949babtRt8OAvFbnJJzH5X9JS_PsN-f-IMHeYkQMj54fwXRs6PevK0W/exec"; // PRODUCTION
     // Read claude.md and bump version number for pages with changes
-    const APP_VERSION = "v26.12.15.03";
+    const APP_VERSION = "v26.12.15.04";
     const UPI_VPA = "9819969682@hdfc";
     const UPI_NAME = "Svaadh Kitchen";
     let FREE_AREAS = ["Bhosale Nagar"];   // populated dynamically from API
@@ -9194,6 +9507,12 @@
         name: "", first_name: "", last_name: "", area: "", wing: "", flat: "", floor: "", society: "", delivery_point: "door", maps: "", landmark: "",
         payment_preference: "Daily Payment", feeExempt: false
       },
+      savedAddresses: [],
+      singleAddrSel: "",
+      mealAddrSel: { Breakfast: "", Lunch: "", Dinner: "" },
+      cartAddrs: {},
+      areasList: [],
+      _preserveBillScroll: null,
       selectedDates: [], menuCache: {}, orders: {}, activeBfStops: {},
       kitchenClosedDates: [],  // populated by fetchKitchenClosedDates()
       calYear: 0, calMonth: 0,
@@ -9925,10 +10244,13 @@
           // string on single-address edits, which the server SKIPPED — so the
           // stored Meal_Addresses kept the OLD address/maps forever after an edit.
           meal_addresses: JSON.stringify(S.mealAddrs),
+          saved_addresses: JSON.stringify(S.savedAddresses || []),
           email: ($("emailInput")?.value || S.profile.email || "").trim(),
           _action: "upsertProfile"
         };
-        try { localStorage.setItem('sk_profile', JSON.stringify({ ...S.profile, ...profile })); } catch (_) {}
+        S.profile.meal_addresses = profile.meal_addresses;
+        S.profile.saved_addresses = S.savedAddresses || [];
+        try { localStorage.setItem('sk_profile', JSON.stringify({ ...S.profile, ...profile, saved_addresses: S.savedAddresses || [] })); } catch (_) {}
         fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify(profile) });
       }
       if (S.step === 2) {
@@ -10086,7 +10408,85 @@
           return false;
         }
         const name = `${firstName} ${lastName}`;
-        if (S.sameAddr) {
+        const hasSavedBook = Array.isArray(S.savedAddresses) && S.savedAddresses.length > 0;
+        if (hasSavedBook) {
+          if (S.sameAddr) {
+            const sel = $("singleSavedAddrSelect")?.value || S.singleAddrSel || "";
+            if (!sel || sel === "__add_new__") { toast("Please choose a delivery or pickup location."); return false; }
+            S.singleAddrSel = sel;
+            const resolved = _resolveSavedSelToAddr(sel);
+            if (!resolved || !resolved.area) { toast(t('toast_area')); return false; }
+            const _mdef = { ...resolved };
+            const defSaved = S.savedAddresses.find(x => x.isDefault) || S.savedAddresses[0] || {};
+            const _isSelNonDel = (sel === "__pickup__" || sel === "__porter__");
+            S.profile = {
+              ...S.profile,
+              name, first_name: firstName, last_name: lastName,
+              area: resolved.area,
+              wing: _isSelNonDel ? (sel === "__pickup__" ? "" : (defSaved.wing || "")) : (resolved.wing || ""),
+              flat: _isSelNonDel ? (sel === "__pickup__" ? "" : (defSaved.flat || "")) : (resolved.flat || ""),
+              floor: _isSelNonDel ? (sel === "__pickup__" ? "" : (defSaved.floor || "")) : (resolved.floor || ""),
+              society: _isSelNonDel ? (sel === "__pickup__" ? "" : (defSaved.society || "")) : (resolved.society || ""),
+              delivery_point: resolved.delivery_point || "door",
+              maps: _isSelNonDel ? (sel === "__pickup__" ? "" : (defSaved.maps || "")) : (resolved.maps || ""),
+              landmark: _isSelNonDel ? (sel === "__pickup__" ? "" : (defSaved.landmark || "")) : (resolved.landmark || ""),
+              payment_preference: $("payFreqSelect").value,
+              saved_addresses: S.savedAddresses
+            };
+            S.mealAddrSel = { Breakfast: sel, Lunch: sel, Dinner: sel };
+            S.mealAddrs = { Breakfast: { ..._mdef }, Lunch: { ..._mdef }, Dinner: { ..._mdef } };
+          } else {
+            const _readSavedSel = (pfx, m) => {
+              const el = $(pfx + "_savedAddrSelect");
+              const hasOpts = !!(el && ((el.options && el.options.length > 0) || (el.innerHTML && el.innerHTML.includes("<option"))));
+              return (hasOpts && el.value !== "__add_new__") ? el.value : ((S.mealAddrSel && S.mealAddrSel[m]) || "");
+            };
+            const bfSel = _readSavedSel("bf", "Breakfast");
+            const lSel = _readSavedSel("l", "Lunch");
+            const dSel = _readSavedSel("d", "Dinner");
+            const mealEntries = [
+              { name: "Breakfast", sel: bfSel },
+              { name: "Lunch", sel: lSel },
+              { name: "Dinner", sel: dSel }
+            ];
+            const validCount = mealEntries.filter(m => m.sel && m.sel !== "__add_new__").length;
+            if (validCount === 0) {
+              toast("Please select a delivery address (or Self Pickup / Porter) for at least one meal.");
+              return false;
+            }
+            if (validCount > 0 && validCount < 3) {
+              const recorded = mealEntries.filter(m => m.sel && m.sel !== "__add_new__").map(m => `✅ <b>${m.name}</b>: ${_formatSavedSelLabel(m.sel)}`);
+              const blank = mealEntries.filter(m => !m.sel || m.sel === "__add_new__").map(m => `⚪ <b>${m.name}</b>: Left Blank (Order Disabled)`);
+              const msg = `<div style="text-align:left; font-size:0.85rem; line-height:1.6; color:var(--ink);">
+                <div style="margin-bottom:8px;">${recorded.join("<br>")}</div>
+                <div style="margin-bottom:12px;">${blank.join("<br>")}</div>
+                <div style="background:#fef9c3; border:1px solid #fde047; padding:10px; border-radius:8px; font-size:0.77rem; color:#854d0e;">
+                  It's completely fine to leave meals blank! You can always change them later.
+                </div>
+              </div>`;
+              const confirmed = await sConfirm(msg, "Address Confirmation", "📍", "काही जेवणाची वेळ (Meals) पत्त्याशिवाय रिकामी ठेवली आहेत. पत्ता नसेल तर त्या जेवणाचे पदार्थ निवडता येणार नाहीत. तरीही पुढे जायचे?");
+              if (!confirmed) return false;
+            }
+            S.mealAddrSel = { Breakfast: bfSel, Lunch: lSel, Dinner: dSel };
+            const cBf = _resolveSavedSelToAddr(bfSel);
+            const cL = _resolveSavedSelToAddr(lSel);
+            const cD = _resolveSavedSelToAddr(dSel);
+            S.mealAddrs = { Breakfast: cBf, Lunch: cL, Dinner: cD };
+            const defSaved = S.savedAddresses.find(x => x.isDefault) || S.savedAddresses[0];
+            const primary = defSaved || (cL.area ? cL : (cBf.area ? cBf : cD));
+            S.profile = {
+              ...S.profile,
+              name, first_name: firstName, last_name: lastName,
+              area: primary.area || "", wing: primary.wing || "", flat: primary.flat || "",
+              floor: primary.floor || "", society: primary.society || "",
+              delivery_point: primary.delivery_point || "door",
+              maps: primary.maps || "", landmark: primary.landmark || "",
+              payment_preference: $("payFreqSelect").value,
+              saved_addresses: S.savedAddresses
+            };
+          }
+          S.cartAddrs = {};
+        } else if (S.sameAddr) {
           const area = $("areaSelect").value;
           if (!area) { toast(t('toast_area')); return false; }
           const isPickup = (area === "Self Pickup");
@@ -10145,6 +10545,17 @@
             delivery_point: S.profile.delivery_point, maps: S.profile.maps, landmark: S.profile.landmark
           };
           S.mealAddrs = { Breakfast: { ..._mdef }, Lunch: { ..._mdef }, Dinner: { ..._mdef } };
+          if (!skipAddrReq) {
+            S.savedAddresses = _normalizeClientSavedAddresses([], S.profile, S.mealAddrs);
+            S.singleAddrSel = S.savedAddresses[0]?.id || "";
+            S.mealAddrSel = { Breakfast: S.singleAddrSel, Lunch: S.singleAddrSel, Dinner: S.singleAddrSel };
+            S.profile.saved_addresses = S.savedAddresses;
+            _renderStep2AddressUI();
+          } else {
+            S.singleAddrSel = isPickup ? "__pickup__" : "__porter__";
+            S.mealAddrSel = { Breakfast: S.singleAddrSel, Lunch: S.singleAddrSel, Dinner: S.singleAddrSel };
+          }
+          S.cartAddrs = {};
         } else {
           const bf = readPerMealAddr("bf"), l = readPerMealAddr("l"), d = readPerMealAddr("d");
 
@@ -10224,6 +10635,11 @@
             payment_preference: $("payFreqSelect").value
           };
           S.mealAddrs = { Breakfast: cBf, Lunch: cL, Dinner: cD };
+          S.savedAddresses = _normalizeClientSavedAddresses([], S.profile, S.mealAddrs);
+          S.profile.saved_addresses = S.savedAddresses;
+          _syncSelectorsFromMealAddrs();
+          if (S.savedAddresses.length > 0) _renderStep2AddressUI();
+          S.cartAddrs = {};
         }
         S.is10Day = false;
         S.activeBfStops = {};
@@ -10371,6 +10787,7 @@
           delivery_point: profileData.delivery_point || "door",
           maps: profileData.maps || "", landmark: profileData.landmark || "", payment_preference: profileData.payment_preference || "Daily Payment",
           meal_addresses: profileData.meal_addresses || "",
+          saved_addresses: profileData.saved_addresses || [],
           email: profileData.email || "",
           promoCount: pc,
           feeExempt: (profileData.feeExempt === true || String(profileData.feeExempt) === "true"),
@@ -10547,6 +10964,34 @@
         const def = { area: S.profile.area, wing: S.profile.wing, flat: S.profile.flat, floor: S.profile.floor, society: S.profile.society, delivery_point: S.profile.delivery_point, maps: S.profile.maps || "", landmark: S.profile.landmark || "" };
         S.mealAddrs = { Breakfast: { ...def }, Lunch: { ...def }, Dinner: { ...def } };
       }
+
+      if (!S.isFirstTime && profileData) {
+        S.savedAddresses = _normalizeClientSavedAddresses(profileData.saved_addresses, S.profile, S.mealAddrs);
+        S.profile.saved_addresses = S.savedAddresses;
+        _syncSelectorsFromMealAddrs();
+        const mSel = S.mealAddrSel || {};
+        const _nonEmptySels = ["Breakfast", "Lunch", "Dinner"].map(m => mSel[m]).filter(Boolean);
+        if (S.savedAddresses.length > 0) {
+          if (_nonEmptySels.length === 3 && _nonEmptySels.every(v => v === _nonEmptySels[0])) {
+            S.sameAddr = true;
+            S.singleAddrSel = _nonEmptySels[0];
+          } else if (_nonEmptySels.length === 0) {
+            const defId = (S.savedAddresses.find(x => x.isDefault) || S.savedAddresses[0] || {}).id || "";
+            S.sameAddr = true;
+            S.singleAddrSel = defId;
+            S.mealAddrSel = { Breakfast: defId, Lunch: defId, Dinner: defId };
+          } else if (!S.sameAddr || new Set(_nonEmptySels).size > 1 || _nonEmptySels.length < 3) {
+            S.sameAddr = false;
+          }
+          if ($("sameAddrCheck")) $("sameAddrCheck").checked = !!S.sameAddr;
+        }
+      } else {
+        S.savedAddresses = [];
+        S.singleAddrSel = "";
+        S.mealAddrSel = { Breakfast: "", Lunch: "", Dinner: "" };
+      }
+      _renderStep2AddressUI();
+
       togglePickupUI("single", S.profile.area || "");
       if (typeof _renderLiveAddrPreview === "function") {
         ["single", "bf", "l", "d"].forEach(p => _renderLiveAddrPreview(p));
@@ -10555,7 +11000,7 @@
       $("btnNext").textContent = t('btn_continue'); $("btnNext").disabled = false;
 
       // Fast-forward to Calendar (Page 3) if user has a saved address; otherwise stop at Details (Page 2)
-      const hasSavedAddr = !isNew && S.profile && (S.profile.area === "Self Pickup" || S.profile.area === "Porter" || (S.profile.area && (S.profile.society || S.profile.first_name || S.profile.name)));
+      const hasSavedAddr = !isNew && S.profile && ((Array.isArray(S.savedAddresses) && S.savedAddresses.length > 0) || S.profile.area === "Self Pickup" || S.profile.area === "Porter" || (S.profile.area && (S.profile.society || S.profile.first_name || S.profile.name)));
 
       if (S.step <= 1) {
         if (hasSavedAddr) {
@@ -10585,6 +11030,10 @@
       _clearCart();
       S.orders = {};
       S.selectedDates = [];
+      S.savedAddresses = [];
+      S.singleAddrSel = "";
+      S.mealAddrSel = { Breakfast: "", Lunch: "", Dinner: "" };
+      S.cartAddrs = {};
       localStorage.removeItem('sk_logged_in_phone');
       localStorage.removeItem('sk_logged_in_pin');
       localStorage.removeItem('sk_profile');
@@ -10611,14 +11060,15 @@
         if ($("headerWalletBalance")) $("headerWalletBalance").textContent = netDue > 0 ? `settle bill · ₹${netDue} due` : "✅ Paid";
         if ($("walletChipPlus")) $("walletChipPlus").style.display = "none";
       } else {
-        // Regular users: show wallet balance
+        // Regular users: show wallet balance (highlight negative dues prominently)
+        const isNeg = Number(wb) < 0;
         if ($("walletChip")) {
-          $("walletChip").style.background = "#f0faf4";
-          $("walletChip").style.borderColor = "#b7e4c7";
-          $("walletChip").style.color       = "#1a6640";
+          $("walletChip").style.background = isNeg ? "#fff5f5" : "#f0faf4";
+          $("walletChip").style.borderColor = isNeg ? "#f5c6cb" : "#b7e4c7";
+          $("walletChip").style.color       = isNeg ? "#b71c1c" : "#1a6640";
         }
-        if ($("walletChipIcon")) $("walletChipIcon").textContent = "💼";
-        if ($("headerWalletBalance")) $("headerWalletBalance").textContent = `₹${wb}`;
+        if ($("walletChipIcon")) $("walletChipIcon").textContent = isNeg ? "⚠️" : "💼";
+        if ($("headerWalletBalance")) $("headerWalletBalance").textContent = isNeg ? `-₹${Math.abs(Number(wb))}` : `₹${wb}`;
         if ($("walletChipPlus")) $("walletChipPlus").style.display = "";
       }
     }
@@ -10730,6 +11180,18 @@
       S.sameAddr = $("sameAddrCheck").checked;
       $("singleAddrBlock").style.display = S.sameAddr ? "block" : "none";
       $("perMealAddrBlock").style.display = S.sameAddr ? "none" : "block";
+      if (Array.isArray(S.savedAddresses) && S.savedAddresses.length > 0) {
+        if (!S.sameAddr) {
+          const defSel = S.singleAddrSel || (S.savedAddresses.find(x => x.isDefault) || S.savedAddresses[0] || {}).id || "";
+          ["Breakfast", "Lunch", "Dinner"].forEach(m => {
+            if (!S.mealAddrSel[m]) S.mealAddrSel[m] = defSel;
+          });
+        } else if (!S.singleAddrSel) {
+          S.singleAddrSel = S.mealAddrSel.Lunch || S.mealAddrSel.Breakfast || (S.savedAddresses.find(x => x.isDefault) || S.savedAddresses[0] || {}).id || "";
+        }
+        _renderStep2AddressUI();
+        return;
+      }
       if (!S.sameAddr) {
         // Pre-fill per-meal blocks with whatever is in the single block
         const p = S.profile;
@@ -10809,19 +11271,631 @@
       };
     }
 
-    // Returns the address object to use for a given meal type
-    function getMealAddr(mealType) {
+    // ═══════════════════════════════════════════════════════════
+    // MULTI-ADDRESS BOOK (Max 5) & PER-(DATE, MEAL) RESOLUTION
+    // ═══════════════════════════════════════════════════════════
+    const MAX_SAVED_ADDRESSES = 5;
+
+    function _isNonDeliveryAreaName(area) {
+      const al = String(area || "").trim().toLowerCase();
+      return al.indexOf("pickup") !== -1 || al === "porter";
+    }
+
+    function _savedAddrIcon(label) {
+      const l = String(label || "").toLowerCase();
+      if (l.includes("home") || l.includes("house") || l.includes("flat")) return "🏠";
+      if (l.includes("office") || l.includes("work") || l.includes("desk")) return "🏢";
+      return "📍";
+    }
+
+    function _formatSavedAddrSummary(a) {
+      if (!a) return "";
+      const area = String(a.area || "").trim();
+      if (area.toLowerCase().indexOf("pickup") !== -1) return "Main Gate Security Cabin, Shree Laxmi Vihar Society (No Fee)";
+      if (area.toLowerCase() === "porter") return "Kitchen A-104 Pickup via Porter / Borzo (No Delivery Fee)";
+      return [
+        a.wing && ("Wing " + a.wing),
+        a.flat && ("Flat " + a.flat),
+        a.floor && _formatFloor(a.floor),
+        a.society,
+        area
+      ].filter(Boolean).join(", ");
+    }
+
+    function _addrSigClient(a) {
+      if (!a) return "";
+      const area = String(a.area || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+      const soc = String(a.society || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+      const wing = String(a.wing || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+      const flat = String(a.flat || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+      return [area, soc, wing, flat].join("|");
+    }
+
+    function _normalizeClientSavedAddresses(raw, profileFallback, mealAddrsFallback) {
+      let arr = [];
+      if (typeof raw === "string") {
+        try { arr = JSON.parse(raw); } catch (_) { arr = []; }
+      } else if (Array.isArray(raw)) {
+        arr = raw;
+      }
+
+      const cleanList = [];
+      const seenIds = {};
+      if (Array.isArray(arr) && arr.length > 0) {
+        for (let i = 0; i < arr.length && cleanList.length < MAX_SAVED_ADDRESSES; i++) {
+          const it = arr[i];
+          if (!it || typeof it !== "object") continue;
+          let area = String(it.area || "").trim();
+          if (area.toLowerCase() === "mandai") area = "Hadapsar Mandai";
+          if (!area || _isNonDeliveryAreaName(area)) continue;
+          let id = String(it.id || ("addr_" + (cleanList.length + 1))).replace(/[^a-zA-Z0-9_-]/g, "") || ("addr_" + (cleanList.length + 1));
+          let k = 2; while (seenIds[id]) { id = (it.id || "addr") + "_" + k++; }
+          seenIds[id] = true;
+          cleanList.push({
+            id,
+            label: String(it.label || (cleanList.length === 0 ? "Home" : "Address " + (cleanList.length + 1))).trim().slice(0, 32),
+            isDefault: !!it.isDefault,
+            area,
+            wing: String(it.wing || "").trim(),
+            flat: String(it.flat || "").trim(),
+            floor: String(it.floor || "").trim(),
+            society: String(it.society || "").trim(),
+            delivery_point: String(it.delivery_point || "door").trim() || "door",
+            maps: String(it.maps || "").trim(),
+            landmark: String(it.landmark || "").trim()
+          });
+        }
+      }
+
+      if (cleanList.length === 0) {
+        const seenSigs = {};
+        if (profileFallback && profileFallback.area && !_isNonDeliveryAreaName(profileFallback.area) && (profileFallback.society || profileFallback.area)) {
+          const item = {
+            id: "addr_1", label: "Home", isDefault: true,
+            area: profileFallback.area === "Mandai" ? "Hadapsar Mandai" : profileFallback.area,
+            wing: profileFallback.wing || "", flat: profileFallback.flat || "", floor: profileFallback.floor || "",
+            society: profileFallback.society || "", delivery_point: profileFallback.delivery_point || "door",
+            maps: profileFallback.maps || "", landmark: profileFallback.landmark || ""
+          };
+          cleanList.push(item);
+          seenSigs[_addrSigClient(item)] = true;
+        }
+        if (mealAddrsFallback && typeof mealAddrsFallback === "object") {
+          ["Breakfast", "Lunch", "Dinner"].forEach(m => {
+            if (cleanList.length >= MAX_SAVED_ADDRESSES) return;
+            const ad = mealAddrsFallback[m];
+            if (!ad || !ad.area || _isNonDeliveryAreaName(ad.area)) return;
+            const prov = {
+              id: "addr_" + (cleanList.length + 1),
+              label: (m === "Lunch" && cleanList.length === 1) ? "Office" : ("Address " + (cleanList.length + 1)),
+              isDefault: cleanList.length === 0,
+              area: ad.area === "Mandai" ? "Hadapsar Mandai" : ad.area,
+              wing: ad.wing || "", flat: ad.flat || "", floor: ad.floor || "",
+              society: ad.society || "", delivery_point: ad.delivery_point || "door",
+              maps: ad.maps || "", landmark: ad.landmark || ""
+            };
+            const sig = _addrSigClient(prov);
+            if (sig && !seenSigs[sig]) {
+              seenSigs[sig] = true;
+              cleanList.push(prov);
+            }
+          });
+        }
+      }
+
+      if (cleanList.length > 0 && !cleanList.some(x => x.isDefault)) {
+        cleanList[0].isDefault = true;
+      }
+      return cleanList;
+    }
+
+    function _findSavedAddrByIdOrMatch(selVal, addrObj) {
+      const list = S.savedAddresses || [];
+      if (selVal) {
+        const byId = list.find(x => x.id === selVal);
+        if (byId) return byId;
+      }
+      if (addrObj && addrObj.area && !_isNonDeliveryAreaName(addrObj.area)) {
+        const sig = _addrSigClient(addrObj);
+        const bySig = list.find(x => _addrSigClient(x) === sig);
+        if (bySig) return bySig;
+      }
+      return null;
+    }
+
+    function _addrObjToSelector(addrObj) {
+      if (!addrObj || !addrObj.area) return "";
+      const aLow = String(addrObj.area).trim().toLowerCase();
+      if (aLow.indexOf("pickup") !== -1) return "__pickup__";
+      if (aLow === "porter") return "__porter__";
+      const match = _findSavedAddrByIdOrMatch(addrObj.id || addrObj._sel, addrObj);
+      if (match) return match.id;
+      return (S.savedAddresses && S.savedAddresses[0]) ? S.savedAddresses[0].id : "";
+    }
+
+    function _syncSelectorsFromMealAddrs() {
+      const list = S.savedAddresses || [];
+      if (!list.length) return;
+      const defId = (list.find(x => x.isDefault) || list[0]).id;
+      const ma = S.mealAddrs || {};
+      const mapMeal = (m) => {
+        const ad = ma[m];
+        if (!ad || !ad.area) return "";
+        return _addrObjToSelector(ad) || defId;
+      };
+      S.mealAddrSel = {
+        Breakfast: mapMeal("Breakfast"),
+        Lunch: mapMeal("Lunch"),
+        Dinner: mapMeal("Dinner")
+      };
+      S.singleAddrSel = _addrObjToSelector(S.profile) || defId;
+    }
+
+    function _resolveSavedSelToAddr(selVal) {
+      if (!selVal) return {};
+      if (selVal === "__pickup__") {
+        return { area: "Self Pickup", wing: "", flat: "", floor: "", society: "", delivery_point: "door", maps: "", landmark: "", _sel: "__pickup__", label: "Self Pickup", addrResolved: true };
+      }
+      if (selVal === "__porter__") {
+        return { area: "Porter", wing: "", flat: "", floor: "", society: "", delivery_point: "door", maps: "", landmark: "", _sel: "__porter__", label: "Porter", addrResolved: true };
+      }
+      const found = (S.savedAddresses || []).find(x => x.id === selVal)
+                 || (S.savedAddresses || []).find(x => x.isDefault)
+                 || (S.savedAddresses || [])[0];
+      if (!found) return {};
+      return { ...found, _sel: found.id, addrResolved: true };
+    }
+
+    function _formatSavedSelLabel(selVal) {
+      if (selVal === "__pickup__") return "📦 Self Pickup";
+      if (selVal === "__porter__") return "🛵 Porter";
+      const a = (S.savedAddresses || []).find(x => x.id === selVal);
+      if (!a) return "None";
+      return `${_savedAddrIcon(a.label)} ${a.label} (${a.society || a.area})`;
+    }
+
+    function _buildSavedAddrSelectOptionsHtml(selectedVal, { allowBlank = false, allowAddNew = true } = {}) {
+      const list = S.savedAddresses || [];
+      let html = "";
+      if (allowBlank) {
+        html += `<option value="" ${!selectedVal ? "selected" : ""}>⚪ Do not order this meal (Leave Blank)</option>`;
+      }
+      list.forEach(a => {
+        const shortLoc = [a.flat && ("Flat " + a.flat), a.society || a.area].filter(Boolean).join(", ");
+        const freeTag = FREE_AREAS.includes(a.area) ? " · Free Del" : "";
+        const defTag = a.isDefault ? " ★" : "";
+        html += `<option value="${_escHtml(a.id)}" ${selectedVal === a.id ? "selected" : ""}>${_savedAddrIcon(a.label)} ${_escHtml(a.label)}${defTag} — ${_escHtml(shortLoc)}${freeTag}</option>`;
+      });
+      html += `<option value="__pickup__" ${selectedVal === "__pickup__" ? "selected" : ""}>📦 Self Pickup (Security Cabin · No Fee)</option>`;
+      html += `<option value="__porter__" ${selectedVal === "__porter__" ? "selected" : ""}>🛵 Porter / 3rd Party (Kitchen A-104 · No Fee)</option>`;
+      if (allowAddNew && list.length < MAX_SAVED_ADDRESSES) {
+        html += `<option value="__add_new__">➕ Add New Address…</option>`;
+      }
+      return html;
+    }
+
+    function _renderPickupOrPorterMiniHtml(selVal) {
+      if (selVal === "__pickup__") {
+        return `<div style="color:#0369a1;"><strong>📦 Self Pickup:</strong> Collect from <b>Main Gate Security Cabin</b>, Shree Laxmi Vihar Society, Bhosale Nagar (or Flat A-104 on request). <a href="${PICKUP_MAPS}" target="_blank" rel="noopener" style="font-weight:700;color:#0284c7;">🗺️ Map</a></div>`;
+      }
+      if (selVal === "__porter__") {
+        return `<div style="color:#b45309;"><strong>🛵 Porter Pickup:</strong> Book for <b>A 104, Shree Laxmi Vihar Society</b> (if kitchen gates are closed, parcel is at <b>Main Gate Security Cabin</b>). Ask rider to read name on packet. <a href="${PICKUP_MAPS}" target="_blank" rel="noopener" style="font-weight:700;color:#b45309;">🗺️ Map</a></div>`;
+      }
+      const a = (S.savedAddresses || []).find(x => x.id === selVal);
+      if (!a) return "";
+      const dpText = DELIVERY_POINT_LABELS[a.delivery_point || "door"] || "Doorstep";
+      return `<div><b>${_savedAddrIcon(a.label)} ${_escHtml(a.label)}:</b> ${_escHtml(_formatSavedAddrSummary(a))}<br><span style="font-size:0.69rem;color:#64748b;">🚚 ${_escHtml(dpText)}${a.landmark ? (" · 🏷️ " + _escHtml(a.landmark)) : ""}</span></div>`;
+    }
+
+    function _renderStep2AddressUI() {
+      const list = S.savedAddresses || [];
+      const hasSaved = list.length > 0;
+      const singleSavedWrap = $("singleSavedModeWrap");
+      const singleInlineWrap = $("singleInlineFormWrap");
+      const perMealSavedWrap = $("perMealSavedModeWrap");
+      const perMealInlineWrap = $("perMealInlineFormWrap");
+      const bookWrap = $("savedAddressBookWrap");
+
+      if (singleSavedWrap && singleInlineWrap) {
+        singleSavedWrap.style.display = hasSaved ? "block" : "none";
+        singleInlineWrap.style.display = hasSaved ? "none" : "block";
+      }
+      if (perMealSavedWrap && perMealInlineWrap) {
+        perMealSavedWrap.style.display = hasSaved ? "block" : "none";
+        perMealInlineWrap.style.display = hasSaved ? "none" : "block";
+      }
+
+      if (hasSaved) {
+        const defId = (list.find(x => x.isDefault) || list[0]).id;
+        if (!S.singleAddrSel || (S.singleAddrSel !== "__pickup__" && S.singleAddrSel !== "__porter__" && !list.some(x => x.id === S.singleAddrSel))) {
+          S.singleAddrSel = defId;
+        }
+        const singleSel = $("singleSavedAddrSelect");
+        if (singleSel) {
+          singleSel.innerHTML = _buildSavedAddrSelectOptionsHtml(S.singleAddrSel, { allowBlank: false, allowAddNew: true });
+        }
+        const singlePrev = $("singleSavedAddrPreview");
+        if (singlePrev) {
+          const prevHtml = _renderPickupOrPorterMiniHtml(S.singleAddrSel);
+          singlePrev.innerHTML = prevHtml;
+          singlePrev.style.display = prevHtml ? "block" : "none";
+        }
+
+        const mealMap = [["Breakfast", "bf"], ["Lunch", "l"], ["Dinner", "d"]];
+        mealMap.forEach(([m, pfx]) => {
+          const selEl = $(pfx + "_savedAddrSelect");
+          const prevEl = $(pfx + "_savedPreview");
+          let cur = S.mealAddrSel && S.mealAddrSel[m];
+          if (cur && cur !== "__pickup__" && cur !== "__porter__" && !list.some(x => x.id === cur)) {
+            cur = defId;
+            S.mealAddrSel[m] = cur;
+          }
+          if (selEl) {
+            selEl.innerHTML = _buildSavedAddrSelectOptionsHtml(cur || "", { allowBlank: true, allowAddNew: true });
+          }
+          if (prevEl) {
+            const mh = cur ? _renderPickupOrPorterMiniHtml(cur) : "";
+            prevEl.innerHTML = mh;
+            prevEl.style.display = mh ? "block" : "none";
+          }
+        });
+      }
+
+      if (bookWrap) {
+        if (!hasSaved) {
+          bookWrap.style.display = "none";
+          bookWrap.innerHTML = "";
+        } else {
+          bookWrap.style.display = "block";
+          const canAdd = list.length < MAX_SAVED_ADDRESSES;
+          bookWrap.innerHTML = `
+            <div class="addr-book-head">
+              <div class="addr-book-title">📚 Saved Addresses <span class="addr-book-count">${list.length} / ${MAX_SAVED_ADDRESSES}</span></div>
+              <button type="button" class="addr-book-add-btn" ${canAdd ? 'onclick="openAddressEditorModal({})"' : 'disabled title="Maximum 5 saved addresses reached"'}>
+                ${canAdd ? "➕ Add New Address" : "✓ Max 5 Saved"}
+              </button>
+            </div>
+            <div class="addr-book-grid">
+              ${list.map(a => `
+                <div class="addr-book-card ${a.isDefault ? "is-default" : ""}">
+                  <div class="addr-book-title-row">
+                    <div class="addr-book-label">${_savedAddrIcon(a.label)} ${_escHtml(a.label)}</div>
+                    ${a.isDefault ? '<span class="addr-book-def-badge">Default</span>' : ""}
+                  </div>
+                  <div class="addr-book-text">${_escHtml(_formatSavedAddrSummary(a))}</div>
+                  <div class="addr-book-meta">🚚 ${_escHtml(DELIVERY_POINT_LABELS[a.delivery_point || "door"] || "Doorstep")}${a.landmark ? (" · 🏷️ " + _escHtml(a.landmark)) : ""}</div>
+                  <div class="addr-book-actions">
+                    ${!a.isDefault ? `<button type="button" class="addr-book-btn" onclick="setDefaultSavedAddress('${_escHtml(a.id)}')">★ Set Default</button>` : ""}
+                    <button type="button" class="addr-book-btn" onclick="openAddressEditorModal({ editId: '${_escHtml(a.id)}' })">✏️ Edit</button>
+                    ${list.length > 1 ? `<button type="button" class="addr-book-btn danger" onclick="deleteSavedAddress('${_escHtml(a.id)}')">🗑️ Delete</button>` : ""}
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          `;
+        }
+      }
+    }
+
+    function onSingleSavedAddrChange(val) {
+      if (val === "__add_new__") {
+        const sel = $("singleSavedAddrSelect");
+        if (sel) sel.value = S.singleAddrSel || "";
+        openAddressEditorModal({ assignToStep2: "single" });
+        return;
+      }
+      S.singleAddrSel = val;
+      const resolved = _resolveSavedSelToAddr(val);
+      S.mealAddrSel = { Breakfast: val, Lunch: val, Dinner: val };
+      S.mealAddrs = { Breakfast: { ...resolved }, Lunch: { ...resolved }, Dinner: { ...resolved } };
+      if (val !== "__pickup__" && val !== "__porter__") {
+        Object.assign(S.profile, {
+          area: resolved.area, wing: resolved.wing, flat: resolved.flat, floor: resolved.floor,
+          society: resolved.society, delivery_point: resolved.delivery_point, maps: resolved.maps, landmark: resolved.landmark
+        });
+      } else {
+        S.profile.area = resolved.area;
+      }
+      _renderStep2AddressUI();
+    }
+
+    function onPerMealSavedAddrChange(meal, val) {
+      const pfx = meal === "Breakfast" ? "bf" : (meal === "Lunch" ? "l" : "d");
+      if (val === "__add_new__") {
+        const sel = $(pfx + "_savedAddrSelect");
+        if (sel) sel.value = (S.mealAddrSel && S.mealAddrSel[meal]) || "";
+        openAddressEditorModal({ assignToStep2: meal });
+        return;
+      }
+      if (!S.mealAddrSel) S.mealAddrSel = { Breakfast: "", Lunch: "", Dinner: "" };
+      S.mealAddrSel[meal] = val;
+      S.mealAddrs[meal] = _resolveSavedSelToAddr(val);
+      _renderStep2AddressUI();
+    }
+
+    async function _persistSavedAddressesToServer(newList) {
+      const clean = _sanitizeClientListOrder(newList);
+      S.savedAddresses = clean;
+      S.profile.saved_addresses = clean;
+      const def = clean.find(x => x.isDefault) || clean[0] || null;
+      if (def && !_isNonDeliveryAreaName(S.profile.area)) {
+        Object.assign(S.profile, {
+          area: def.area, wing: def.wing, flat: def.flat, floor: def.floor,
+          society: def.society, delivery_point: def.delivery_point, maps: def.maps, landmark: def.landmark
+        });
+      }
+      // Refresh mealAddrs snapshots wherever they reference an updated saved ID
+      ["Breakfast", "Lunch", "Dinner"].forEach(m => {
+        const sVal = S.mealAddrSel && S.mealAddrSel[m];
+        if (sVal && sVal !== "__pickup__" && sVal !== "__porter__") {
+          S.mealAddrs[m] = _resolveSavedSelToAddr(sVal);
+        }
+      });
+      if (S.cartAddrs) {
+        Object.keys(S.cartAddrs).forEach(d => {
+          Object.keys(S.cartAddrs[d] || {}).forEach(m => {
+            const ca = S.cartAddrs[d][m];
+            if (ca && ca._sel && ca._sel !== "__pickup__" && ca._sel !== "__porter__") {
+              S.cartAddrs[d][m] = _resolveSavedSelToAddr(ca._sel);
+            }
+          });
+        });
+      }
+      try { localStorage.setItem("sk_profile", JSON.stringify({ ...S.profile, saved_addresses: clean })); } catch (_) {}
+      _renderStep2AddressUI();
+
+      if (!S.isFirstTime && S.phone) {
+        try {
+          const res = await fetch(APPS_SCRIPT_URL, {
+            method: "POST",
+            body: JSON.stringify({
+              _action: "saveSavedAddresses",
+              phone: S.phone,
+              saved_addresses: clean,
+              meal_addresses: S.mealAddrs
+            })
+          });
+          const data = await res.json();
+          if (data && data.success && Array.isArray(data.saved_addresses)) {
+            S.savedAddresses = data.saved_addresses;
+            S.profile.saved_addresses = data.saved_addresses;
+            try { localStorage.setItem("sk_profile", JSON.stringify({ ...S.profile, saved_addresses: data.saved_addresses })); } catch (_) {}
+            _renderStep2AddressUI();
+          }
+        } catch (e) { console.warn("saveSavedAddresses sync warning:", e); }
+      }
+    }
+
+    function _sanitizeClientListOrder(arr) {
+      const out = (arr || []).slice(0, MAX_SAVED_ADDRESSES);
+      if (out.length > 0) {
+        let foundDef = false;
+        out.forEach(x => {
+          if (x.isDefault && !foundDef) foundDef = true;
+          else x.isDefault = false;
+        });
+        if (!foundDef) out[0].isDefault = true;
+      }
+      return out;
+    }
+
+    async function setDefaultSavedAddress(id) {
+      const next = (S.savedAddresses || []).map(a => ({ ...a, isDefault: a.id === id }));
+      sLoading(true, "Updating default address…");
+      await _persistSavedAddressesToServer(next);
+      sLoading(false);
+      toast("★ Default address updated!");
+    }
+
+    async function deleteSavedAddress(id) {
+      const target = (S.savedAddresses || []).find(a => a.id === id);
+      if (!target) return;
+      if ((S.savedAddresses || []).length <= 1) {
+        toast("Please keep at least one saved address (edit it instead).");
+        return;
+      }
+      const ok = await sConfirm(
+        `Remove <b>${_escHtml(target.label)}</b> (${_escHtml(_formatSavedAddrSummary(target))}) from your saved addresses?`,
+        "Delete Saved Address",
+        "🗑️",
+        "हा पत्ता सेव्ह केलेल्या पत्त्यांमधून काढायचा का?"
+      );
+      if (!ok) return;
+      const next = (S.savedAddresses || []).filter(a => a.id !== id).map(a => ({ ...a }));
+      if (next.length && !next.some(x => x.isDefault)) next[0].isDefault = true;
+      const fallbackId = next[0] ? next[0].id : "";
+      if (S.singleAddrSel === id) S.singleAddrSel = fallbackId;
+      ["Breakfast", "Lunch", "Dinner"].forEach(m => {
+        if (S.mealAddrSel && S.mealAddrSel[m] === id) S.mealAddrSel[m] = fallbackId;
+      });
+      sLoading(true, "Removing address…");
+      await _persistSavedAddressesToServer(next);
+      sLoading(false);
+      toast("Address removed.");
+    }
+
+    function _getDeliveryAreaOptionsHtml(selectedVal) {
+      const fallback = [
+        { name: "Bhosale Nagar", label: "Bhosale Nagar (Free Delivery)" },
+        { name: "Magarpatta", label: "Magarpatta" },
+        { name: "Amanora", label: "Amanora Town" },
+        { name: "DP Road", label: "DP Road" }
+      ];
+      const list = (Array.isArray(S.areasList) && S.areasList.length) ? S.areasList : fallback;
+      return `<option value="">— Select area —</option>` + list.map(a =>
+        `<option value="${_escHtml(a.name)}" ${selectedVal === a.name ? "selected" : ""}>${_escHtml(a.label || a.name)}</option>`
+      ).join("");
+    }
+
+    function _closeAddressEditorModal() {
+      const el = document.getElementById("addrEditorModal");
+      if (el) el.remove();
+    }
+
+    function openAddressEditorModal(opts = {}) {
+      _closeAddressEditorModal();
+      const editItem = opts.editId ? (S.savedAddresses || []).find(a => a.id === opts.editId) : null;
+      if (!editItem && (S.savedAddresses || []).length >= MAX_SAVED_ADDRESSES) {
+        toast(`Maximum ${MAX_SAVED_ADDRESSES} addresses can be saved.`);
+        return;
+      }
+      const initial = editItem ? { ...editItem } : {
+        id: "", label: (S.savedAddresses || []).some(a => a.label.toLowerCase() === "office") ? "Other" : ((S.savedAddresses || []).length === 0 ? "Home" : "Office"),
+        isDefault: (S.savedAddresses || []).length === 0,
+        area: "", wing: "", flat: "", floor: "", society: "", delivery_point: "door", maps: "", landmark: ""
+      };
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      const bg = isDark ? "#1e1b29" : "#ffffff";
+      const ink = isDark ? "#f1f5f9" : "#1e293b";
+      const subBg = isDark ? "#2a2638" : "#f8fafc";
+      const bdr = isDark ? "#423b57" : "#cbd5e1";
+
+      const ov = document.createElement("div");
+      ov.id = "addrEditorModal";
+      ov.style.cssText = "position:fixed;inset:0;z-index:58000;background:rgba(0,0,0,0.6);display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow-y:auto;backdrop-filter:blur(2px);";
+      ov.onclick = (e) => { if (e.target === ov) _closeAddressEditorModal(); };
+      ov.innerHTML = `
+        <div style="background:${bg};color:${ink};border-radius:18px;max-width:460px;width:100%;margin:auto;box-shadow:0 18px 50px rgba(0,0,0,0.35);overflow:hidden;">
+          <div style="background:linear-gradient(135deg,#2D1A5E,#4c2f96);color:#fff;padding:15px 18px;display:flex;align-items:center;justify-content:space-between;">
+            <div style="font-weight:800;font-size:1rem;">${editItem ? "✏️ Edit Saved Address" : "📍 Add New Address"}</div>
+            <button type="button" onclick="_closeAddressEditorModal()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;width:28px;height:28px;border-radius:50%;font-size:1rem;cursor:pointer;">✕</button>
+          </div>
+          <div style="padding:16px 18px;">
+            <div style="margin-bottom:12px;">
+              <label style="display:block;font-size:0.75rem;font-weight:700;margin-bottom:6px;">Address Label *</label>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+                ${["Home", "Office", "Parents", "Other"].map(lbl => `
+                  <button type="button" class="addr-label-chip ${initial.label === lbl ? "active" : ""}" onclick="$('ae_labelInput').value='${lbl}';document.querySelectorAll('#addrEditorModal .addr-label-chip').forEach(b=>b.classList.toggle('active', b.textContent.includes('${lbl}')));">${_savedAddrIcon(lbl)} ${lbl}</button>
+                `).join("")}
+              </div>
+              <input type="text" id="ae_labelInput" maxlength="32" value="${_escHtml(initial.label)}" placeholder="e.g. Home, Office, Hostel" style="width:100%;padding:9px 11px;border:1.5px solid ${bdr};border-radius:9px;background:${subBg};color:${ink};font-family:inherit;font-size:0.86rem;">
+            </div>
+            <div class="form-group" style="margin-bottom:10px;">
+              <label>Delivery Area *</label>
+              <select id="ae_areaSelect">${_getDeliveryAreaOptionsHtml(initial.area)}</select>
+            </div>
+            <div class="input-row3" style="margin-bottom:10px;">
+              <div class="form-group" style="margin-bottom:0;"><label>Wing / Block</label><input type="text" id="ae_wingInput" value="${_escHtml(initial.wing)}" placeholder="A / T4"></div>
+              <div class="form-group" style="margin-bottom:0;"><label>Flat / Office *</label><input type="text" id="ae_flatInput" value="${_escHtml(initial.flat)}" placeholder="e.g. 402"></div>
+              <div class="form-group" style="margin-bottom:0;"><label>Floor</label><input type="text" id="ae_floorInput" value="${_escHtml(initial.floor)}" placeholder="4th"></div>
+            </div>
+            <div class="form-group" style="position:relative;margin-bottom:10px;">
+              <label>Society / Building / Office Park *</label>
+              <input type="text" id="ae_societyInput" value="${_escHtml(initial.society)}" placeholder="e.g. Cybercity Tower 4" autocomplete="off">
+              <div id="ae_societyInput_ac" class="soc-ac-list"></div>
+            </div>
+            <div class="form-group" style="margin-bottom:10px;">
+              <label>Handover instructions</label>
+              <select id="ae_deliveryPointSelection">
+                ${Object.entries(DELIVERY_POINT_LABELS).map(([k, v]) => `<option value="${k}" ${(initial.delivery_point || "door") === k ? "selected" : ""}>${_escHtml(v)}</option>`).join("")}
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:10px;">
+              <label>📍 Google Maps Link <span style="font-size:0.7rem;color:#94a3b8;">(optional; required for PG)</span></label>
+              <input type="url" id="ae_mapsInput" value="${_escHtml(initial.maps)}" placeholder="https://maps.app.goo.gl/…" oninput="_mapsLinkFeedback(this)">
+            </div>
+            <div class="form-group" style="margin-bottom:10px;">
+              <label>🏷️ Landmark / Directions</label>
+              <input type="text" id="ae_landmarkInput" value="${_escHtml(initial.landmark)}" placeholder="e.g. Gate no. 2">
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:0.82rem;font-weight:600;margin-bottom:14px;cursor:pointer;">
+              <input type="checkbox" id="ae_isDefaultCheck" ${initial.isDefault ? "checked" : ""} style="width:16px;height:16px;accent-color:#2D1A5E;">
+              Set as my Default delivery address
+            </label>
+            <div style="display:flex;gap:10px;">
+              <button type="button" onclick="_closeAddressEditorModal()" style="flex:1;padding:11px;border:1px solid ${bdr};border-radius:10px;background:transparent;color:${ink};font-weight:700;cursor:pointer;">Cancel</button>
+              <button type="button" id="ae_saveBtn" style="flex:1.3;padding:11px;border:none;border-radius:10px;background:linear-gradient(135deg,#2D1A5E,#4c2f96);color:#fff;font-weight:800;cursor:pointer;">💾 Save Address</button>
+            </div>
+          </div>
+        </div>`;
+      document.body.appendChild(ov);
+      if (typeof attachSocietyAutocomplete === "function") {
+        attachSocietyAutocomplete("ae_societyInput", "ae_areaSelect");
+      }
+      document.getElementById("ae_saveBtn").onclick = async function () {
+        const label = ($("ae_labelInput")?.value || "").trim().slice(0, 32) || "Home";
+        const area = ($("ae_areaSelect")?.value || "").trim();
+        const wing = ($("ae_wingInput")?.value || "").trim();
+        const flat = ($("ae_flatInput")?.value || "").trim();
+        const floor = ($("ae_floorInput")?.value || "").trim();
+        const society = ($("ae_societyInput")?.value || "").trim();
+        const dp = $("ae_deliveryPointSelection")?.value || "door";
+        const maps = ($("ae_mapsInput")?.value || "").trim();
+        const landmark = ($("ae_landmarkInput")?.value || "").trim();
+        const makeDef = !!($("ae_isDefaultCheck") && $("ae_isDefaultCheck").checked);
+
+        if (!area) { toast("Please select a delivery area."); return; }
+        if (!society) { toast("Please enter your Society / Building / Office Park name."); return; }
+        const isPG = /\bpg\b/i.test(`${society} ${wing} ${flat} ${floor} ${landmark}`);
+        if (isPG && !maps) {
+          $("ae_mapsInput").style.borderColor = "#e74c3c";
+          toast("⚠️ Google Maps link is required for PG addresses.", 5000);
+          return;
+        }
+        if (!_isGoogleMapsLink(maps)) {
+          _mapsLinkFeedback($("ae_mapsInput"));
+          toast("⚠️ Please enter a valid Google Maps link (or leave blank).", 5000);
+          return;
+        }
+
+        const newId = editItem ? editItem.id : ("addr_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5));
+        const item = { id: newId, label, isDefault: makeDef, area, wing, flat, floor, society, delivery_point: dp, maps, landmark };
+        let next = (S.savedAddresses || []).map(a => ({ ...a, isDefault: makeDef ? false : a.isDefault }));
+        if (editItem) {
+          next = next.map(a => a.id === editItem.id ? item : a);
+        } else {
+          if (next.length >= MAX_SAVED_ADDRESSES) { toast(`Max ${MAX_SAVED_ADDRESSES} addresses allowed.`); return; }
+          next.push(item);
+        }
+        _closeAddressEditorModal();
+        sLoading(true, "Saving address…");
+        await _persistSavedAddressesToServer(next);
+        sLoading(false);
+
+        if (opts.assignToStep2 === "single") {
+          S.singleAddrSel = newId;
+          onSingleSavedAddrChange(newId);
+        } else if (opts.assignToStep2 && ["Breakfast", "Lunch", "Dinner"].includes(opts.assignToStep2)) {
+          onPerMealSavedAddrChange(opts.assignToStep2, newId);
+        } else if (opts.assignToCart && opts.assignToCart.date && opts.assignToCart.meal) {
+          onReviewMealAddrChange(opts.assignToCart.date, opts.assignToCart.meal, newId);
+        }
+        toast(`✅ Saved "${label}" address!`);
+      };
+    }
+
+    // Returns the address object to use for a given meal type (and optional specific date)
+    function getMealAddr(mealType, dateStr) {
+      if (dateStr && S.cartAddrs && S.cartAddrs[dateStr] && S.cartAddrs[dateStr][mealType]) {
+        return { ...S.cartAddrs[dateStr][mealType], addrResolved: true };
+      }
+      if (Array.isArray(S.savedAddresses) && S.savedAddresses.length > 0) {
+        if (S.sameAddr) {
+          const singleEl = $("singleSavedAddrSelect");
+          const singleHasOpts = !!(singleEl && ((singleEl.options && singleEl.options.length > 0) || (singleEl.innerHTML && singleEl.innerHTML.includes("<option"))));
+          const domSingle = singleHasOpts ? singleEl.value : "";
+          const sel = (domSingle && domSingle !== "__add_new__") ? domSingle : (S.singleAddrSel || (S.savedAddresses.find(x => x.isDefault) || S.savedAddresses[0]).id);
+          return _resolveSavedSelToAddr(sel);
+        }
+        const pfxMap = { Breakfast: "bf", Lunch: "l", Dinner: "d" };
+        const pfx = pfxMap[mealType] || "bf";
+        const domEl = $(pfx + "_savedAddrSelect");
+        const hasOpts = !!(domEl && ((domEl.options && domEl.options.length > 0) || (domEl.innerHTML && domEl.innerHTML.includes("<option"))));
+        const mSel = (hasOpts && domEl.value !== "__add_new__") ? domEl.value : ((S.mealAddrSel && S.mealAddrSel[mealType]) || "");
+        return mSel ? _resolveSavedSelToAddr(mSel) : {};
+      }
       if (S.sameAddr) {
         const domArea = $("areaSelect")?.value;
         return {
           area: domArea || S.profile?.area || "", wing: S.profile?.wing || "", flat: S.profile?.flat || "",
-          floor: S.profile?.floor || "", society: S.profile?.society || "", maps: S.profile?.maps || "", landmark: S.profile?.landmark || ""
+          floor: S.profile?.floor || "", society: S.profile?.society || "", delivery_point: S.profile?.delivery_point || "door",
+          maps: S.profile?.maps || "", landmark: S.profile?.landmark || "", addrResolved: true
         };
       }
       const pfxMap = { Breakfast: "bf", Lunch: "l", Dinner: "d" };
       const fromDom = readPerMealAddr(pfxMap[mealType] || "bf");
-      if (fromDom && fromDom.area) return fromDom;
-      if (S.mealAddrs && S.mealAddrs[mealType]) return S.mealAddrs[mealType];
+      if (fromDom && fromDom.area) return { ...fromDom, addrResolved: true };
+      if (S.mealAddrs && S.mealAddrs[mealType]) return { ...S.mealAddrs[mealType], addrResolved: true };
       return fromDom || {};
     }
 
@@ -11034,15 +12108,14 @@
       "Mega Centre"
     ];
 
-    function initSocietyAutocomplete() {
-      const inputs = [
-        { id: "societyInput", areaId: "areaSelect", onSelect: () => { if (typeof syncSingleAddr === "function") syncSingleAddr(); } },
-        { id: "bf_societyInput", areaId: "bf_areaSelect", onSelect: () => { if (typeof _renderLiveAddrPreview === "function") _renderLiveAddrPreview("bf"); } },
-        { id: "l_societyInput", areaId: "l_areaSelect", onSelect: () => { if (typeof _renderLiveAddrPreview === "function") _renderLiveAddrPreview("l"); } },
-        { id: "d_societyInput", areaId: "d_areaSelect", onSelect: () => { if (typeof _renderLiveAddrPreview === "function") _renderLiveAddrPreview("d"); } }
-      ];
+    function attachSocietyAutocomplete(inpId, areaId, onSelect) {
+      const inp = $(inpId);
+      if (!inp || inp.dataset.acBound === "1") return;
+      const container = inp.parentElement;
+      if (!container) return;
+      inp.dataset.acBound = "1";
 
-      function getCandidateSocieties(areaId) {
+      function getCandidateSocieties() {
         const areaEl = document.getElementById(areaId);
         const selectedArea = (areaEl ? areaEl.value : "").trim().toLowerCase();
         if (!selectedArea) return CANONICAL_SOCIETIES;
@@ -11055,128 +12128,86 @@
         return CANONICAL_SOCIETIES;
       }
 
-      inputs.forEach(({ id, areaId, onSelect }) => {
-        const inp = $(id);
-        if (!inp) return;
-        const container = inp.parentElement;
-        if (!container) return;
+      let listEl = container.querySelector(".soc-ac-list");
+      if (!listEl) {
+        listEl = document.createElement("div");
+        listEl.className = "soc-ac-list";
+        container.appendChild(listEl);
+      }
 
-        let listEl = container.querySelector(".soc-ac-list");
-        if (!listEl) {
-          listEl = document.createElement("div");
-          listEl.className = "soc-ac-list";
-          container.appendChild(listEl);
-        }
-
-        let activeIdx = -1;
-
-        function closeList() {
-          listEl.style.display = "none";
-          listEl.innerHTML = "";
-          activeIdx = -1;
-        }
-
-        function renderMatches(q) {
-          const pool = getCandidateSocieties(areaId);
-          const lowerQ = q.toLowerCase();
-          const matches = pool.filter(s => s.toLowerCase().includes(lowerQ));
-          if (matches.length === 0) {
-            closeList();
-            return;
-          }
-          // Sort prefix matches first
-          matches.sort((a, b) => {
-            const aStarts = a.toLowerCase().startsWith(lowerQ);
-            const bStarts = b.toLowerCase().startsWith(lowerQ);
-            if (aStarts && !bStarts) return -1;
-            if (!aStarts && bStarts) return 1;
-            return a.localeCompare(b);
-          });
-
-          listEl.innerHTML = matches.map((s, idx) => {
-            const matchStart = s.toLowerCase().indexOf(lowerQ);
-            let label = s;
-            if (matchStart !== -1) {
-              const before = s.slice(0, matchStart);
-              const matched = s.slice(matchStart, matchStart + q.length);
-              const after = s.slice(matchStart + q.length);
-              label = `${before}<strong>${matched}</strong>${after}`;
-            }
-            return `<div class="soc-ac-item" data-idx="${idx}" data-val="${s}">${label}</div>`;
-          }).join("");
-          listEl.style.display = "block";
-          activeIdx = -1;
-        }
-
-        inp.addEventListener("input", function () {
-          const val = this.value.trim();
-          // Require at least 2 characters before suggesting
-          if (val.length < 2) {
-            closeList();
-            return;
-          }
-          renderMatches(val);
+      let activeIdx = -1;
+      function closeList() { listEl.style.display = "none"; listEl.innerHTML = ""; activeIdx = -1; }
+      function renderMatches(q) {
+        const pool = getCandidateSocieties();
+        const lowerQ = q.toLowerCase();
+        const matches = pool.filter(s => s.toLowerCase().includes(lowerQ));
+        if (matches.length === 0) { closeList(); return; }
+        matches.sort((a, b) => {
+          const aStarts = a.toLowerCase().startsWith(lowerQ);
+          const bStarts = b.toLowerCase().startsWith(lowerQ);
+          if (aStarts && !bStarts) return -1;
+          if (!aStarts && bStarts) return 1;
+          return a.localeCompare(b);
         });
-
-        // Close suggestion list if user changes the area dropdown
-        const areaEl = document.getElementById(areaId);
-        if (areaEl) {
-          areaEl.addEventListener("change", function () {
-            closeList();
-            const val = inp.value.trim();
-            if (val.length >= 2) renderMatches(val);
-          });
-        }
-
-        inp.addEventListener("keydown", function (e) {
-          const items = listEl.querySelectorAll(".soc-ac-item");
-          if (listEl.style.display !== "block" || !items.length) return;
-
-          if (e.key === "ArrowDown") {
-            e.preventDefault();
-            activeIdx = (activeIdx + 1) % items.length;
-            updateActive(items);
-          } else if (e.key === "ArrowUp") {
-            e.preventDefault();
-            activeIdx = (activeIdx - 1 + items.length) % items.length;
-            updateActive(items);
-          } else if (e.key === "Enter") {
-            if (activeIdx >= 0 && items[activeIdx]) {
-              e.preventDefault();
-              selectVal(items[activeIdx].getAttribute("data-val"));
-            }
-          } else if (e.key === "Escape") {
-            closeList();
+        listEl.innerHTML = matches.map((s, idx) => {
+          const matchStart = s.toLowerCase().indexOf(lowerQ);
+          let label = s;
+          if (matchStart !== -1) {
+            label = `${s.slice(0, matchStart)}<strong>${s.slice(matchStart, matchStart + q.length)}</strong>${s.slice(matchStart + q.length)}`;
           }
+          return `<div class="soc-ac-item" data-idx="${idx}" data-val="${s}">${label}</div>`;
+        }).join("");
+        listEl.style.display = "block";
+        activeIdx = -1;
+      }
+      function updateActive(items) {
+        items.forEach((it, i) => {
+          it.classList.toggle("active", i === activeIdx);
+          if (i === activeIdx) it.scrollIntoView({ block: "nearest" });
         });
-
-        function updateActive(items) {
-          items.forEach((it, i) => {
-            it.classList.toggle("active", i === activeIdx);
-            if (i === activeIdx) it.scrollIntoView({ block: "nearest" });
-          });
-        }
-
-        function selectVal(val) {
-          inp.value = val;
-          closeList();
-          if (onSelect) onSelect();
-          inp.dispatchEvent(new Event("input", { bubbles: true }));
-          inp.dispatchEvent(new Event("change", { bubbles: true }));
-        }
-
-        listEl.addEventListener("mousedown", function (e) {
-          const it = e.target.closest(".soc-ac-item");
-          if (it) {
-            e.preventDefault();
-            selectVal(it.getAttribute("data-val"));
-          }
-        });
-
-        inp.addEventListener("blur", function () {
-          setTimeout(closeList, 200);
-        });
+      }
+      function selectVal(val) {
+        inp.value = val;
+        closeList();
+        if (onSelect) onSelect();
+        inp.dispatchEvent(new Event("input", { bubbles: true }));
+        inp.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      inp.addEventListener("input", function () {
+        const val = this.value.trim();
+        if (val.length < 2) { closeList(); return; }
+        renderMatches(val);
       });
+      const areaEl = document.getElementById(areaId);
+      if (areaEl) {
+        areaEl.addEventListener("change", function () {
+          closeList();
+          const val = inp.value.trim();
+          if (val.length >= 2) renderMatches(val);
+        });
+      }
+      inp.addEventListener("keydown", function (e) {
+        const items = listEl.querySelectorAll(".soc-ac-item");
+        if (listEl.style.display !== "block" || !items.length) return;
+        if (e.key === "ArrowDown") { e.preventDefault(); activeIdx = (activeIdx + 1) % items.length; updateActive(items); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); activeIdx = (activeIdx - 1 + items.length) % items.length; updateActive(items); }
+        else if (e.key === "Enter" && activeIdx >= 0 && items[activeIdx]) { e.preventDefault(); selectVal(items[activeIdx].getAttribute("data-val")); }
+        else if (e.key === "Escape") closeList();
+      });
+      listEl.addEventListener("mousedown", function (e) {
+        const it = e.target.closest(".soc-ac-item");
+        if (it) { e.preventDefault(); selectVal(it.getAttribute("data-val")); }
+      });
+      inp.addEventListener("blur", function () { setTimeout(closeList, 200); });
+    }
+
+    function initSocietyAutocomplete() {
+      [
+        { id: "societyInput", areaId: "areaSelect", onSelect: () => { if (typeof syncSingleAddr === "function") syncSingleAddr(); } },
+        { id: "bf_societyInput", areaId: "bf_areaSelect", onSelect: () => { if (typeof _renderLiveAddrPreview === "function") _renderLiveAddrPreview("bf"); } },
+        { id: "l_societyInput", areaId: "l_areaSelect", onSelect: () => { if (typeof _renderLiveAddrPreview === "function") _renderLiveAddrPreview("l"); } },
+        { id: "d_societyInput", areaId: "d_areaSelect", onSelect: () => { if (typeof _renderLiveAddrPreview === "function") _renderLiveAddrPreview("d"); } }
+      ].forEach(({ id, areaId, onSelect }) => attachSocietyAutocomplete(id, areaId, onSelect));
 
       document.addEventListener("click", function (e) {
         if (!e.target.closest(".soc-ac-list") && !e.target.closest("input[id*='societyInput']")) {
@@ -11496,8 +12527,8 @@
         // menu page can't know — a wrong banner would confuse. The delivery-full case is
         // handled authoritatively at CHECKOUT (_ensureDeliveryCapResolved → the Self Pickup
         // / Porter dialog), which does know the full picture.
-        const mAddr = getMealAddr(meal);
-        const isAddrMissing = (mAddr.area !== "Self Pickup") && !mAddr.area;
+        const mAddr = getMealAddr(meal, date);
+        const isAddrMissing = (mAddr.area !== "Self Pickup") && (mAddr.area !== "Porter") && !mAddr.area;
         const lockedClass = isAddrMissing ? "locked" : "";
 
         return `<div class="meal-section ${lockedClass}">
@@ -11902,6 +12933,7 @@
       _clearCart();
       S.orders = {};
       S.selectedDates = [];
+      S.cartAddrs = {};
       S.step = 2; // Go back to calendar step
       updateNav();
       renderCalendar();
@@ -12203,24 +13235,24 @@
 
     async function checkActiveBreakfastStops() {
       try {
-        const mAddr = getMealAddr("Breakfast");
-        const area = String(mAddr?.area || "").trim();
-        const isPickup = (area === "Self Pickup" || area.toLowerCase().includes("pickup"));
-        const isFree = FREE_AREAS.includes(area);
-        if (isPickup || isFree) return;
-        const soc = String(mAddr?.society || "").trim();
-        const flat = String(mAddr?.flat || "").trim();
-        const wing = String(mAddr?.wing || "").trim();
-        if (!soc || !flat || !S.selectedDates || !S.selectedDates.length) return;
+        if (!S.selectedDates || !S.selectedDates.length) return;
+        const reqItems = [];
+        S.selectedDates.forEach(d => {
+          const mAddr = getMealAddr("Breakfast", d);
+          const area = String(mAddr?.area || "").trim();
+          const isPickup = (area === "Self Pickup" || area.toLowerCase().includes("pickup") || area.toLowerCase() === "porter");
+          const isFree = FREE_AREAS.includes(area);
+          if (isPickup || isFree) return;
+          const soc = String(mAddr?.society || "").trim();
+          const flat = String(mAddr?.flat || "").trim();
+          const wing = String(mAddr?.wing || "").trim();
+          if (soc && flat) {
+            reqItems.push({ date: d, meal: "Breakfast", society: soc, wing, flat, area });
+          }
+        });
+        if (!reqItems.length) return;
 
         if (!S.activeBfStops) S.activeBfStops = {};
-        const reqItems = S.selectedDates.map(d => ({
-          date: d,
-          meal: "Breakfast",
-          society: soc,
-          wing: wing,
-          flat: flat
-        }));
         const res = await apiFetch(`${APPS_SCRIPT_URL}?action=checkDeliveryReachable&items=${encodeURIComponent(JSON.stringify(reqItems))}&phone=${encodeURIComponent(S.phone || "")}`);
         const data = await res.json();
         if (data && data.results) {
@@ -12247,7 +13279,7 @@
     }
 
     function getBreakfastMinExemptReason(date) {
-      const mAddr = getMealAddr("Breakfast");
+      const mAddr = getMealAddr("Breakfast", date);
       const area = String(mAddr?.area || "").trim();
       const isPickup = (area === "Self Pickup" || area.toLowerCase().includes("pickup"));
       if (isPickup) return "Self Pickup";
@@ -12483,7 +13515,7 @@
           ["Breakfast","Lunch","Dinner"].forEach(meal => {
             const _ms = _do[meal]; const _sub = _ms?.subtotal||0; if (_sub<=0) return;
             if (_ppt>0) { _trev += Math.round(_sub*0.10); _ppt--; }
-            const _mAddr = getMealAddr(meal);
+            const _mAddr = getMealAddr(meal, _d);
             const _isP = _mAddr.area==="Self Pickup" || _mAddr.area==="Porter";  // Porter = customer-booked courier, no delivery fee from us (same as pickup)
             const _isFA = FREE_AREAS.includes(_mAddr.area);
             const _cms = _sub+(_ex[meal]?.subtotal||0);
@@ -12518,6 +13550,30 @@
         }
       }
       // ── End pre-compute pass ──
+
+      // Multi-date bulk address quick-switch bar on Step 5 Review (shown when 2+ active dates in cart)
+      const _activeReviewDates = S.selectedDates.filter(d => {
+        const dObj = S.orders[d] || {};
+        return ["Breakfast", "Lunch", "Dinner"].some(m => (dObj[m]?.subtotal || 0) > 0);
+      });
+      if (_activeReviewDates.length > 1 && Array.isArray(S.savedAddresses) && S.savedAddresses.length > 0) {
+        html += `
+          <div class="bill-bulk-addr-bar">
+            <div style="font-size:0.74rem;font-weight:800;color:#4c1d95;margin-bottom:6px;">📍 Quick Switch Address Across Multiple Days</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <select id="bulkSwitchMealSel" style="padding:6px 8px;border-radius:8px;border:1px solid #c4b5fd;font-size:0.74rem;font-weight:700;background:#fff;color:#1e293b;">
+                <option value="ALL">All Meals</option>
+                <option value="Breakfast">All Breakfasts</option>
+                <option value="Lunch">All Lunches</option>
+                <option value="Dinner">All Dinners</option>
+              </select>
+              <select id="bulkSwitchAddrSel" style="flex:1;min-width:140px;padding:6px 8px;border-radius:8px;border:1px solid #c4b5fd;font-size:0.74rem;font-weight:700;background:#fff;color:#1e293b;">
+                ${_buildSavedAddrSelectOptionsHtml("", { allowBlank: false, allowAddNew: false })}
+              </select>
+              <button type="button" onclick="applyBulkReviewAddress()" style="padding:6px 12px;border:none;border-radius:8px;background:#2D1A5E;color:#fff;font-size:0.74rem;font-weight:800;cursor:pointer;">Apply</button>
+            </div>
+          </div>`;
+      }
 
       let daySurplusToWallet = 0; // per-day clamp surplus — credited to wallet on place (mirrors backend)
       let prevStreakDate = S.loyaltyInfo?.end || null; // last ordered day (past or earlier cart date) — for gap detection
@@ -12594,7 +13650,14 @@
         let discNote = discLabel;
         if (retroDiscountCredit > 0) discNote += ` (incl. ₹${retroDiscountCredit} credit for earlier orders)`;
 
-        html += `<div class="bill-date-block"><div class="bill-date-title">📅 ${formatDate(date)}</div>`;
+        const _orderedDayMeals = ["Breakfast", "Lunch", "Dinner"].filter(m => (dayOrders[m]?.subtotal || 0) > 0);
+        const _dayShortcutHtml = (_orderedDayMeals.length >= 2 && Array.isArray(S.savedAddresses) && S.savedAddresses.length > 0)
+          ? `<select class="bill-day-shortcut" onchange="onReviewWholeDayAddrChange('${date}', this.value); this.selectedIndex=0;">
+               <option value="">📍 All on ${formatDate(date).split(',')[0]}…</option>
+               ${_buildSavedAddrSelectOptionsHtml("", { allowBlank: false, allowAddNew: false })}
+             </select>`
+          : "";
+        html += `<div class="bill-date-block"><div class="bill-day-hdr-row"><div class="bill-date-title" style="margin-bottom:0;">📅 ${formatDate(date)}</div>${_dayShortcutHtml}</div>`;
 
         // UI Cleanup: Move existing order info to a more subtle line if it exists
         if (existingDayFoodTotal > 0) {
@@ -12609,11 +13672,12 @@
         const dynamicThreshold = _freeTh(totalMealsOnDate);
         const isDayFree = (combinedDayTotal >= dynamicThreshold) || S.profile.feeExempt;
 
-        // Suppress "Add more for Free Delivery" banner if all ordered meals are Self Pickup
+        // Suppress "Add more for Free Delivery" banner if all ordered meals are Self Pickup or Porter
         const allPickup = ["Breakfast","Lunch","Dinner"].every(m => {
           const mObj = dayOrders[m];
           if (!mObj || (mObj.subtotal || 0) <= 0) return true; // not ordered
-          return getMealAddr(m).area === "Self Pickup";
+          const _a = getMealAddr(m, date).area;
+          return _a === "Self Pickup" || _a === "Porter";
         });
 
         if (S.profile.feeExempt) {
@@ -12677,13 +13741,21 @@
           } else {
             html += `<div class="bill-line" style="font-weight:700; color:var(--ink); padding:10px 0 6px; border-bottom: 2px solid #eee; margin-top:12px;"><span>${ICONS[meal]} ${meal}</span><span>₹${sub}</span></div>`;
           }
+          const mAddr = getMealAddr(meal, date);
+          const _curMealSel = (mAddr && mAddr._sel) || _addrObjToSelector(mAddr) || "";
+          html += `
+            <div class="bill-addr-row">
+              <span style="font-size:0.85rem;flex-shrink:0;">📍</span>
+              <select class="bill-addr-select" onchange="onReviewMealAddrChange('${date}','${meal}',this.value)" title="Change address for ${meal} on ${formatDate(date)}">
+                ${_buildReviewAddrOptionsHtml(_curMealSel, mAddr)}
+              </select>
+            </div>`;
           for (const [colKey, qty] of Object.entries(mObj.items || {})) {
             if (qty <= 0) continue;
             const p = getPrice(colKey, meal, date), n = getItemName(colKey, meal, date);
             html += `<div class="bill-line indent"><span>${qty} × ${n}</span><span>₹${p * qty}</span></div>`;
           }
 
-          const mAddr = getMealAddr(meal);
           const isPickup = (mAddr.area === "Self Pickup" || mAddr.area === "Porter");  // Porter waives our delivery + small-order fees (customer books courier)
           const isFreeArea = FREE_AREAS.includes(mAddr.area);
           const combinedMealSub = sub + (existDay[meal]?.subtotal || 0);
@@ -12875,7 +13947,7 @@
 
       // Determine default payment choice
       if (!S.tempUpiMode) {
-        if (grandTotal === 0 && walletBonus > 0) {
+        if (grandTotal === 0 && walletBonus > 0 && (wb >= 0 || isOnAccount)) {
           // Loyalty reward exceeds bill — free order, credit goes to wallet
           S.paymentChoice = "Free";
           $("freeOrderCard").style.display = "block";
@@ -12959,6 +14031,93 @@
       }
       $("btnNext").textContent = t('btn_place');
       checkPaymentConfirmation();
+      if (S._preserveBillScroll !== null && S._preserveBillScroll !== undefined) {
+        const _sy = S._preserveBillScroll;
+        S._preserveBillScroll = null;
+        requestAnimationFrame(() => window.scrollTo(0, _sy));
+      }
+    }
+
+    function _buildReviewAddrOptionsHtml(selectedSel, currentAddrObj) {
+      const list = S.savedAddresses || [];
+      if (list.length > 0) {
+        return _buildSavedAddrSelectOptionsHtml(selectedSel, { allowBlank: false, allowAddNew: true });
+      }
+      // First-time customer with no Saved Address Book yet (inline address / pickup / porter)
+      const isPickup = currentAddrObj && String(currentAddrObj.area || "").toLowerCase().includes("pickup");
+      const isPorter = currentAddrObj && String(currentAddrObj.area || "").toLowerCase() === "porter";
+      const curLabel = isPickup ? "📦 Self Pickup" : (isPorter ? "🛵 Porter" : ("📍 " + (_formatSavedAddrSummary(currentAddrObj) || currentAddrObj?.area || "Delivery Address")));
+      let opts = "";
+      if (!isPickup && !isPorter && currentAddrObj && currentAddrObj.area) {
+        opts += `<option value="__inline__" selected>${_escHtml(curLabel)}</option>`;
+      }
+      opts += `<option value="__pickup__" ${isPickup ? "selected" : ""}>📦 Self Pickup (Security Cabin · No Fee)</option>`;
+      opts += `<option value="__porter__" ${isPorter ? "selected" : ""}>🛵 Porter / 3rd Party (Kitchen A-104 · No Fee)</option>`;
+      opts += `<option value="__add_new__">➕ Add / Save Delivery Address…</option>`;
+      return opts;
+    }
+
+    async function onReviewMealAddrChange(date, meal, val) {
+      if (val === "__add_new__") {
+        S._preserveBillScroll = window.scrollY;
+        await buildBillScreen();
+        openAddressEditorModal({ assignToCart: { date, meal } });
+        return;
+      }
+      if (val === "__inline__") return;
+      const addrObj = _resolveSavedSelToAddr(val);
+      if (!addrObj || !addrObj.area) return;
+      if (!S.cartAddrs) S.cartAddrs = {};
+      if (!S.cartAddrs[date]) S.cartAddrs[date] = {};
+      S.cartAddrs[date][meal] = addrObj;
+      S._preserveBillScroll = window.scrollY;
+      if (meal === "Breakfast") { try { await checkActiveBreakfastStops(); } catch (_) {} }
+      await buildBillScreen();
+      const lbl = val === "__pickup__" ? "Self Pickup (No Delivery Fee)" : (val === "__porter__" ? "Porter (No Delivery Fee)" : `${addrObj.label || "Address"} (${addrObj.area})`);
+      toast(`📍 ${formatDate(date)} ${meal} → ${lbl}`, 3000);
+    }
+
+    async function onReviewWholeDayAddrChange(date, val) {
+      if (!val || val === "__add_new__") return;
+      const addrObj = _resolveSavedSelToAddr(val);
+      if (!addrObj || !addrObj.area) return;
+      if (!S.cartAddrs) S.cartAddrs = {};
+      if (!S.cartAddrs[date]) S.cartAddrs[date] = {};
+      ["Breakfast", "Lunch", "Dinner"].forEach(m => {
+        if ((S.orders[date]?.[m]?.subtotal || 0) > 0) {
+          S.cartAddrs[date][m] = { ...addrObj };
+        }
+      });
+      S._preserveBillScroll = window.scrollY;
+      try { await checkActiveBreakfastStops(); } catch (_) {}
+      await buildBillScreen();
+      const lbl = val === "__pickup__" ? "Self Pickup" : (val === "__porter__" ? "Porter" : `${addrObj.label || addrObj.area}`);
+      toast(`📍 All meals on ${formatDate(date)} → ${lbl}`, 3000);
+    }
+
+    async function applyBulkReviewAddress() {
+      const mFilter = $("bulkSwitchMealSel")?.value || "ALL";
+      const val = $("bulkSwitchAddrSel")?.value || "";
+      if (!val) { toast("Please choose a target address."); return; }
+      const addrObj = _resolveSavedSelToAddr(val);
+      if (!addrObj || !addrObj.area) return;
+      if (!S.cartAddrs) S.cartAddrs = {};
+      let updatedCount = 0;
+      (S.selectedDates || []).forEach(d => {
+        ["Breakfast", "Lunch", "Dinner"].forEach(m => {
+          if (mFilter !== "ALL" && m !== mFilter) return;
+          if ((S.orders[d]?.[m]?.subtotal || 0) > 0) {
+            if (!S.cartAddrs[d]) S.cartAddrs[d] = {};
+            S.cartAddrs[d][m] = { ...addrObj };
+            updatedCount++;
+          }
+        });
+      });
+      if (!updatedCount) return;
+      S._preserveBillScroll = window.scrollY;
+      if (mFilter === "ALL" || mFilter === "Breakfast") { try { await checkActiveBreakfastStops(); } catch (_) {} }
+      await buildBillScreen();
+      toast(`✅ Updated address for ${updatedCount} meal(s).`, 3000);
     }
 
     function togglePaymentMode(mode) {
@@ -13279,7 +14438,7 @@
             else if (!S.bulkActive && S.orders[d] && S.orders[d][m] && S.orders[d][m].subtotal > 0) ordered = true;
             
             if (ordered) {
-              const a = (getMealAddr(m) || {}).area;
+              const a = (getMealAddr(m, d) || {}).area;
               if (a) areas.push(a);
             }
           });
@@ -13301,7 +14460,7 @@
           if (!mObj || mObj.subtotal <= 0) return;
           const isRestricted = closed[meal] === "restricted";
           if (!so[meal] && !isRestricted) return;
-          const addr = getMealAddr(meal) || {};
+          const addr = getMealAddr(meal, date) || {};
           const a = String((addr && addr.area) || (S.profile && S.profile.area) || "").toLowerCase();
           const isPickupOrPorter = a.indexOf("pickup") !== -1 || a === "porter";
           const isBhosaleOrTriveni = a.includes("bhosale") || a.includes("triveni");
@@ -13448,15 +14607,38 @@
       const choice = await _deliveryFullDialog(_blocked);
       if (choice === "cancel" || !choice) return false;
       if (choice === "pickup") {
-        setDeliveryMode('single', 'pickup');
-        _applyCapAreaPerMeal("Self Pickup"); // per-meal-address mode reads the bf_/l_/d_ selects live
-        await sAlert(`Your order is now <b>📦 Self Pickup</b> (delivery fee removed). Collect from:<br><br><b>${PICKUP_ADDRESS}</b><br><br>Please review your updated bill and tap <b>Pay / Place Order</b> again to confirm.`, "Switched to Self Pickup", "📦");
+        if (!S.cartAddrs) S.cartAddrs = {};
+        _blocked.forEach(b => {
+          if (!S.cartAddrs[b.date]) S.cartAddrs[b.date] = {};
+          S.cartAddrs[b.date][b.meal] = {
+            area: "Self Pickup", wing: "", flat: "", floor: "", society: "",
+            delivery_point: "door", maps: "", landmark: "", _sel: "__pickup__", label: "Self Pickup", addrResolved: true
+          };
+        });
+        if (!Array.isArray(S.savedAddresses) || !S.savedAddresses.length) {
+          setDeliveryMode('single', 'pickup');
+          _applyCapAreaPerMeal("Self Pickup"); // legacy per-meal fallback when no saved address book
+        }
+        await sAlert(`Switched the affected meal(s) to <b>📦 Self Pickup</b> (delivery fee removed). Collect from:<br><br><b>${PICKUP_ADDRESS}</b><br><br>Please review your updated bill and tap <b>Pay / Place Order</b> again to confirm.`, "Switched to Self Pickup", "📦");
       } else {
-        _applyPorterAreaSingle();
-        _applyCapAreaPerMeal("Porter"); // per-meal-address mode reads the bf_/l_/d_ selects live
+        if (!S.cartAddrs) S.cartAddrs = {};
+        _blocked.forEach(b => {
+          if (!S.cartAddrs[b.date]) S.cartAddrs[b.date] = {};
+          const prev = getMealAddr(b.meal, b.date) || {};
+          S.cartAddrs[b.date][b.meal] = {
+            area: "Porter",
+            wing: prev.wing || "", flat: prev.flat || "", floor: prev.floor || "", society: prev.society || "",
+            delivery_point: prev.delivery_point || "door", maps: prev.maps || "", landmark: prev.landmark || "",
+            _sel: "__porter__", label: "Porter", addrResolved: true
+          };
+        });
+        if (!Array.isArray(S.savedAddresses) || !S.savedAddresses.length) {
+          _applyPorterAreaSingle();
+          _applyCapAreaPerMeal("Porter"); // legacy per-meal fallback when no saved address book
+        }
         const meals = [...new Set(_blocked.map(x => x.meal))];
         const times = meals.map(m => `${m}: <b>${PORTER_TIMES[m]}</b>`).join("<br>");
-        await sAlert(`Your order is now <b>🛵 Porter</b> (our delivery fee removed).<br><br>After your food is ready, book a courier (Porter/Borzo etc.) from our kitchen to your address and pay the courier directly:<br><br><b>Pickup from:</b> ${PICKUP_ADDRESS}<br><br><b>Ready for pickup —</b><br>${times}<br><br>Please review your updated bill and tap <b>Pay / Place Order</b> again to confirm.`, "Switched to Porter", "🛵");
+        await sAlert(`Switched the affected meal(s) to <b>🛵 Porter</b> (our delivery fee removed).<br><br>After your food is ready, book a courier (Porter/Borzo etc.) from our kitchen to your address and pay the courier directly:<br><br><b>Pickup from:</b> ${PICKUP_ADDRESS}<br><br><b>Ready for pickup —</b><br>${times}<br><br>Please review your updated bill and tap <b>Pay / Place Order</b> again to confirm.`, "Switched to Porter", "🛵");
       }
       try { if (typeof buildBillScreen === "function") await buildBillScreen(); } catch (_) {}
       return false; // switched — caller aborts; customer re-confirms with the updated bill
@@ -13558,21 +14740,24 @@
           const mObj = S.orders[date]?.[meal]; if (!mObj || mObj.subtotal <= 0) return;
           const items = Object.entries(mObj.items).filter(([, q]) => q > 0)
             .map(([colKey, qty]) => ({ colKey, qty }));
-          const mAddr = getMealAddr(meal);
-          const isMealPickup = (mAddr.area && mAddr.area.toLowerCase().includes("pickup"));
+          const mAddr = getMealAddr(meal, date);
+          const isMealPickup = !!(mAddr.area && mAddr.area.toLowerCase().includes("pickup"));
+          const isMealPorter = !!(mAddr.area && mAddr.area.toLowerCase() === "porter");
+          const _hasResAddr = !!mAddr.addrResolved;
           meals.push({
             type: meal, items,
             notesKitchen: mObj.notesKitchen || "",
             notesDelivery: mObj.notesDelivery || "",
             subtotal: mObj.subtotal,
-            address: isMealPickup ? "Self Pickup (A 104, Shree laxmi vihar society)" : buildAddr(mAddr.wing, mAddr.flat, mAddr.floor, mAddr.society, mAddr.area, mAddr.delivery_point),
-            area: isMealPickup ? "Self Pickup" : mAddr.area, 
+            addrResolved: _hasResAddr,
+            address: isMealPickup ? "Self Pickup (A 104, Shree laxmi vihar society)" : (isMealPorter ? (mAddr.society ? ("Porter (customer-booked courier) → " + buildAddr(mAddr.wing, mAddr.flat, mAddr.floor, mAddr.society, "", mAddr.delivery_point)) : "Porter (customer-booked courier · Kitchen A-104 pickup)") : buildAddr(mAddr.wing, mAddr.flat, mAddr.floor, mAddr.society, mAddr.area, mAddr.delivery_point)),
+            area: isMealPickup ? "Self Pickup" : (isMealPorter ? "Porter" : mAddr.area),
             wing: isMealPickup ? "" : (mAddr.wing || ""),
             flat: isMealPickup ? "" : (mAddr.flat || ""),
             floor: isMealPickup ? "" : (mAddr.floor || ""),
             society: isMealPickup ? "" : (mAddr.society || ""),
-            delivery_point: mAddr.delivery_point, 
-            maps: isMealPickup ? "" : (mAddr.maps || ""), 
+            delivery_point: mAddr.delivery_point || "door",
+            maps: isMealPickup ? "" : (mAddr.maps || ""),
             landmark: isMealPickup ? "" : (mAddr.landmark || "")
           });
         });
@@ -13598,6 +14783,7 @@
           delivery_point: S.profile.delivery_point,
           area: S.profile.area, maps: S.profile.maps, landmark: S.profile.landmark,
           meal_addresses: JSON.stringify(S.mealAddrs),
+          saved_addresses: JSON.stringify(S.savedAddresses || []),
           payment_preference: S.profile.payment_preference, isFirstTime: S.isFirstTime,
           onAccount: S.profile.onAccount, billingCycle: S.profile.billingCycle
         },
@@ -14036,10 +15222,13 @@
         setTimeout(refreshWalletBalance, 500);
       }
 
+      // Preserve per-(date, meal) addresses briefly for MyGate check after clearing S.cartAddrs
+      try { S._lastPlacedCartAddrs = JSON.parse(JSON.stringify(S.cartAddrs || {})); } catch (_) {}
       // Explicitly clear cart in memory so navigating back or placing a new order starts fresh
       _clearCart();
       S.orders = {};
       S.selectedDates = [];
+      S.cartAddrs = {};
       if (typeof renderCalendar === 'function') renderCalendar();
       if (typeof updateDateSummary === 'function') updateDateSummary();
 
@@ -14157,6 +15346,9 @@
       if (S.profile && (S.profile.society || S.profile.area)) {
         addrs.push({ society: S.profile.society, area: S.profile.area, landmark: S.profile.landmark });
       }
+      if (Array.isArray(S.savedAddresses)) {
+        S.savedAddresses.forEach(a => { if (a && (a.society || a.area)) addrs.push(a); });
+      }
       if (S.mealAddrs) {
         Object.values(S.mealAddrs).forEach(a => { if (a && (a.society || a.area)) addrs.push(a); });
       }
@@ -14192,7 +15384,13 @@
       if (Array.isArray(S.justPlaced) && S.justPlaced.length > 0) {
         S.justPlaced.forEach(j => {
           if (j && j.meal) mealsPlaced.add(j.meal);
-          if (j && j.date) datesSet.add(String(j.date).slice(0, 10));
+          if (j && j.date) {
+            const dj = String(j.date).slice(0, 10);
+            datesSet.add(dj);
+            const snapA = S._lastPlacedCartAddrs && S._lastPlacedCartAddrs[dj] && S._lastPlacedCartAddrs[dj][j.meal];
+            const resA = snapA || (typeof getMealAddr === "function" ? getMealAddr(j.meal, dj) : null);
+            if (resA) addrsToCheck.push(resA);
+          }
         });
       }
       if (S.bulkActive && typeof BK !== "undefined" && BK.cart) {
@@ -14209,6 +15407,10 @@
               if (dayMeals[m] && (dayMeals[m].subtotal > 0 || (dayMeals[m].items && Object.keys(dayMeals[m].items).length > 0))) {
                 mealsPlaced.add(m);
                 datesSet.add(String(d).slice(0, 10));
+                if (typeof getMealAddr === "function") {
+                  const a = getMealAddr(m, d);
+                  if (a) addrsToCheck.push(a);
+                }
               }
             });
           }
@@ -14218,7 +15420,7 @@
         S.selectedDates.forEach(d => datesSet.add(String(d).slice(0, 10)));
       }
 
-      if (mealsPlaced.size > 0 && typeof getMealAddr === "function") {
+      if (addrsToCheck.length === 0 && mealsPlaced.size > 0 && typeof getMealAddr === "function") {
         mealsPlaced.forEach(m => {
           const a = getMealAddr(m);
           if (a) addrsToCheck.push(a);
@@ -15951,6 +17153,10 @@
         if (data.mygate_pass && typeof _syncLocalMyGateProfile === "function") {
           _syncLocalMyGateProfile(data.mygate_pass);
         }
+        if (Array.isArray(data.saved_addresses) && data.saved_addresses.length > 0) {
+          S.savedAddresses = _normalizeClientSavedAddresses(data.saved_addresses, S.profile, S.mealAddrs);
+          if (S.profile) S.profile.saved_addresses = S.savedAddresses;
+        }
         setTimeout(function () { try { _maybeShowPricingUpdateNotice(); } catch (_) {} }, 400);
         S.loyaltyInfo = calculateLoyaltyStreak(S.pastOrders);
         refreshStreakUI(); // Live refresh once data arrives
@@ -15961,17 +17167,18 @@
         S.profile = (S.profile || {});
         S.walletBalance = wb;
         S.onAccountBalance = oab;
-        if ($("headerWalletBalance")) $("headerWalletBalance").textContent = `₹${wb}`;
+        updateWalletBalanceUI(wb);
+        const _isNegRegWallet = (wb < 0 && S.profile.onAccount !== "Yes");
 
         let walletDashHtml = `
-      <div class="card mo-wallet-card">
+      <div class="card mo-wallet-card" style="${_isNegRegWallet ? 'border:1.5px solid #fca5a5;' : ''}">
         <h2 class="mo-wallet-title">💼 Prepaid Wallet</h2>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
           <div style="display:flex; align-items:center; gap:10px;">
             <div>
-              <div class="mo-wallet-sub">Available Balance</div>
+              <div class="mo-wallet-sub">${_isNegRegWallet ? 'Pending Wallet Dues' : 'Available Balance'}</div>
               <div style="display:flex; align-items:center; gap:8px;">
-                <div class="mo-wallet-amt">₹${wb}</div>
+                <div class="mo-wallet-amt" style="${_isNegRegWallet ? 'color:#b91c1c;' : ''}">${_isNegRegWallet ? ('-₹' + Math.abs(wb)) : ('₹' + wb)}</div>
                 <button onclick="this.disabled=true; this.style.opacity=0.5; loadExistingOrders(S.phone)" class="mo-wallet-link"
                         style="background:none; border:none; padding:4px; cursor:pointer; display:flex; align-items:center; justify-content:center;"
                         title="Refresh Balance">
@@ -15989,6 +17196,7 @@
             <button onclick="openWalletTxn()" class="mo-wallet-link" style="background:none;border:none;padding:0;font-size:0.75rem;cursor:pointer;text-decoration:underline;font-weight:600;">View History</button>
           </div>
         </div>
+        ${_isNegRegWallet ? `<div style="margin-top:10px;padding:9px 11px;border-radius:9px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:0.74rem;line-height:1.45;font-weight:600;">⚠️ Negative wallet balance (<b>-₹${Math.abs(wb)}</b>) — this will be automatically adjusted on your next order, or you can recharge above.</div>` : ''}
       </div>
     `;
 
@@ -16047,6 +17255,7 @@
               if (o.enRouteAt && !groups[key].enRouteAt) groups[key].enRouteAt = o.enRouteAt;
               if (o.deliveredAt && !groups[key].deliveredAt) groups[key].deliveredAt = o.deliveredAt;
               if (o.mygate_code && !groups[key].mygate_code) groups[key].mygate_code = o.mygate_code;
+              if (o.packed) groups[key].packed = true;
             }
           });
           return Object.values(groups);
@@ -16170,6 +17379,29 @@
               ? `<button class="omr-swap-btn" onclick="openSwapSabjiModal('${sabjiRowId}','${o.date}','${o.meal}')" title="Swap Sabji (Dry ↔ Curry)">⇄ Swap Sabji</button>`
               : "";
 
+            const isPackedRow = !!o.packed;
+            const addrBtnHtml = (!cutoffCrossed && !o.deliveredAt)
+              ? (isPackedRow
+                  ? `<span style="font-size:0.68rem;color:#64748b;padding:4px 7px;border:1px dashed #cbd5e1;border-radius:7px;" title="Already packed — address cannot be changed">📦 Packed</span>`
+                  : `<button class="omr-addr-btn" onclick="openManageOrderAddressModal('${o.rowId}','${o.date}','${o.meal}')" title="Change delivery address or pickup mode before cutoff">📍 Change Address</button>`)
+              : "";
+
+            const rowAreaRaw = String(o.area || "").trim();
+            const rowAreaLow = rowAreaRaw.toLowerCase();
+            let addrPillText = "";
+            if (rowAreaLow.includes("pickup")) {
+              addrPillText = "📦 Self Pickup · Security Cabin";
+            } else if (rowAreaLow === "porter") {
+              addrPillText = "🛵 Porter · Kitchen A-104";
+            } else if (rowAreaRaw || o.society) {
+              const matchedSaved = (typeof _findSavedAddrByIdOrMatch === "function") ? _findSavedAddrByIdOrMatch("", o) : null;
+              const prefixLbl = matchedSaved ? `${_savedAddrIcon(matchedSaved.label)} ${matchedSaved.label} · ` : "📍 ";
+              addrPillText = prefixLbl + (_formatSavedAddrSummary(o) || rowAreaRaw);
+            }
+            const addrPillHtml = addrPillText
+              ? `<div class="omr-addr-pill" title="${_escHtml(o.full_address || addrPillText)}">${_escHtml(addrPillText)}</div>`
+              : "";
+
             const checkboxHtml = cutoffCrossed
               ? `<input type="checkbox" disabled style="opacity:0.5; cursor:not-allowed; width:18px; height:18px; flex-shrink:0; accent-color:#e65100;" title="Cutoff crossed">`
               : `<input type="checkbox" class="bulk-cancel-cb" value="${o.rowId}" data-date="${o.date}" data-meal="${o.meal}" onchange="updateBulkCancelBtn()" style="cursor:pointer; width:18px; height:18px; flex-shrink:0; accent-color:#e65100;">`;
@@ -16200,6 +17432,7 @@
               <div class="omr-info" style="flex:1;">
                 <div class="omr-title">${formatDate(o.date)} — ${o.meal}</div>
                 <div class="omr-sub">${o.summaryParts.join(", ")} · ₹${o.totalSum}</div>
+                ${addrPillHtml}
                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                   ${trackHtml ? trackHtml : ""}
                   ${payChip}
@@ -16208,6 +17441,7 @@
               </div>
             </div>
             <div class="omr-actions">
+              ${addrBtnHtml}
               ${swapSabjiBtnHtml}
               ${delBtnHtml}
             </div>
@@ -17063,6 +18297,7 @@
         const res = await apiFetch(`${APPS_SCRIPT_URL}?action=getAreas`);
         const areas = await res.json();
         if (!Array.isArray(areas) || areas.length === 0) return;
+        S.areasList = areas;
         const apiFree = areas.filter(a => a.free).map(a => a.name);
         if (apiFree.length > 0) FREE_AREAS = [...new Set([...FREE_AREAS, ...apiFree])];
         const opts = `<option value="">${t('select_area_ph')}</option>`
@@ -17077,6 +18312,9 @@
             if (currentVal) el.value = currentVal;
           }
         });
+        if (typeof _renderStep2AddressUI === "function" && Array.isArray(S.savedAddresses) && S.savedAddresses.length > 0) {
+          _renderStep2AddressUI();
+        }
       } catch (e) { /* keep hardcoded fallback options if API fails */ }
     }
 
@@ -18463,12 +19701,21 @@
         ["Breakfast", "Lunch", "Dinner"].forEach(meal => {
           const mObj = dayObj[meal];
           if (!mObj || (mObj.subtotal || 0) <= 0) return;
-          const mAddr = getMealAddr(meal);
+          const mAddr = getMealAddr(meal, date);
           const isPickup = !!(mAddr.area && mAddr.area.toLowerCase().includes("pickup"));
+          const isPorter = !!(mAddr.area && mAddr.area.toLowerCase() === "porter");
           (ordersForServer[date] = ordersForServer[date] || {})[meal] = {
-            items:    mObj.items || {},
-            subtotal: mObj.subtotal || 0,
-            area:     isPickup ? "Self Pickup" : (mAddr.area || ""),
+            items:          mObj.items || {},
+            subtotal:       mObj.subtotal || 0,
+            addrResolved:   true,
+            area:           isPickup ? "Self Pickup" : (isPorter ? "Porter" : (mAddr.area || "")),
+            wing:           isPickup ? "" : (mAddr.wing || ""),
+            flat:           isPickup ? "" : (mAddr.flat || ""),
+            floor:          isPickup ? "" : (mAddr.floor || ""),
+            society:        isPickup ? "" : (mAddr.society || ""),
+            delivery_point: mAddr.delivery_point || "door",
+            maps:           isPickup ? "" : (mAddr.maps || ""),
+            landmark:       isPickup ? "" : (mAddr.landmark || ""),
             // Carry the kitchen/driver notes into the durable pending stash. The
             // gateway order is written from THIS stash by the webhook/reconciler
             // (_buildSubmitBodyFromPending reads m.notesKitchen/notesDelivery), so
@@ -18733,20 +19980,22 @@
           if (!mObj || mObj.subtotal <= 0) return;
           const items = Object.entries(mObj.items).filter(([, q]) => q > 0)
             .map(([colKey, qty]) => ({ colKey, qty }));
-          const mAddr = getMealAddr(meal);
-          const isPickup = (mAddr.area && mAddr.area.toLowerCase().includes("pickup"));
+          const mAddr = getMealAddr(meal, date);
+          const isPickup = !!(mAddr.area && mAddr.area.toLowerCase().includes("pickup"));
+          const isPorter = !!(mAddr.area && mAddr.area.toLowerCase() === "porter");
           meals.push({
             type: meal, items,
             notesKitchen:  mObj.notesKitchen  || "",
             notesDelivery: mObj.notesDelivery || "",
             subtotal: mObj.subtotal,
-            address:  isPickup ? "Self Pickup (A 104, Shree laxmi vihar society)" : buildAddr(mAddr.wing, mAddr.flat, mAddr.floor, mAddr.society, mAddr.area, mAddr.delivery_point),
-            area:     isPickup ? "Self Pickup" : mAddr.area,
+            addrResolved: true,
+            address:  isPickup ? "Self Pickup (A 104, Shree laxmi vihar society)" : (isPorter ? (mAddr.society ? ("Porter (customer-booked courier) → " + buildAddr(mAddr.wing, mAddr.flat, mAddr.floor, mAddr.society, "", mAddr.delivery_point)) : "Porter (customer-booked courier · Kitchen A-104 pickup)") : buildAddr(mAddr.wing, mAddr.flat, mAddr.floor, mAddr.society, mAddr.area, mAddr.delivery_point)),
+            area:     isPickup ? "Self Pickup" : (isPorter ? "Porter" : mAddr.area),
             wing: isPickup ? "" : (mAddr.wing  || ""),
             flat: isPickup ? "" : (mAddr.flat  || ""),
             floor:isPickup ? "" : (mAddr.floor || ""),
             society:  isPickup ? "" : (mAddr.society || ""),
-            delivery_point: mAddr.delivery_point,
+            delivery_point: mAddr.delivery_point || "door",
             maps:     isPickup ? "" : (mAddr.maps     || ""),
             landmark: isPickup ? "" : (mAddr.landmark || "")
           });
@@ -18763,6 +20012,7 @@
           society: S.profile.society, area: S.profile.area,
           maps: S.profile.maps, landmark: S.profile.landmark,
           meal_addresses: JSON.stringify(S.mealAddrs),
+          saved_addresses: JSON.stringify(S.savedAddresses || []),
           payment_preference: S.profile.payment_preference,
           isFirstTime: S.isFirstTime
         },
@@ -19138,6 +20388,370 @@
       }
     }
 
+    // ── MANAGE ORDERS: CHANGE ORDER ADDRESS (BEFORE CUTOFF) ─────────────────
+    let _moAddrCtx = null;
+
+    function closeManageOrderAddressModal() {
+      const ov = document.getElementById("moAddrModal");
+      if (ov) ov.remove();
+      _moAddrCtx = null;
+    }
+
+    function openManageOrderAddressModal(rowId, date, meal) {
+      closeManageOrderAddressModal();
+      const cache = orderDataCache[rowId];
+      const rowIds = (cache && Array.isArray(cache.all_row_ids) && cache.all_row_ids.length) ? cache.all_row_ids : [rowId];
+      const rowObj = (S.existingOrders || []).find(x => String(x.rowId) === String(rowId)) || {};
+      const list = S.savedAddresses || [];
+      const curSel = _addrObjToSelector(rowObj) || (list[0] ? list[0].id : "__pickup__");
+
+      _moAddrCtx = {
+        rowId, rowIds, date, meal,
+        rowObj,
+        selectedOption: curSel,
+        previewData: null,
+        previewLoading: false,
+        previewError: "",
+        saveCustomToBook: false
+      };
+
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      const bg = isDark ? "#1e1b29" : "#ffffff";
+      const ink = isDark ? "#f1f5f9" : "#1e293b";
+      const subBg = isDark ? "#262233" : "#f8fafc";
+      const bdr = isDark ? "#423b57" : "#cbd5e1";
+
+      const ov = document.createElement("div");
+      ov.id = "moAddrModal";
+      ov.style.cssText = "position:fixed;inset:0;z-index:58000;background:rgba(0,0,0,0.6);display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow-y:auto;backdrop-filter:blur(2px);";
+      ov.onclick = (e) => { if (e.target === ov) closeManageOrderAddressModal(); };
+
+      const curDesc = rowObj.area ? (_formatSavedAddrSummary(rowObj) || rowObj.area) : "Current address";
+      const canSaveMore = list.length < MAX_SAVED_ADDRESSES;
+
+      ov.innerHTML = `
+        <div style="background:${bg};color:${ink};border-radius:18px;max-width:460px;width:100%;margin:auto;box-shadow:0 18px 50px rgba(0,0,0,0.35);overflow:hidden;">
+          <div style="background:linear-gradient(135deg,#1d4ed8,#1e40af);color:#fff;padding:15px 18px;display:flex;align-items:center;justify-content:space-between;">
+            <div>
+              <div style="font-weight:800;font-size:1rem;">📍 Change Order Address</div>
+              <div style="font-size:0.76rem;opacity:0.92;margin-top:2px;">${_escHtml(meal)} · ${_escHtml(formatDate(date))}</div>
+            </div>
+            <button type="button" onclick="closeManageOrderAddressModal()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;width:28px;height:28px;border-radius:50%;font-size:1rem;cursor:pointer;">✕</button>
+          </div>
+          <div style="padding:15px 17px;">
+            <div style="font-size:0.74rem;color:${isDark ? '#cbd5e1' : '#475569'};background:${subBg};border:1px solid ${bdr};border-radius:9px;padding:8px 10px;margin-bottom:12px;">
+              <strong>Current:</strong> ${_escHtml(curDesc)}
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:12px;" id="moAddrOptionsList">
+              ${list.map(a => {
+                const isCur = (_addrObjToSelector(rowObj) === a.id);
+                return `
+                  <label style="display:flex;align-items:flex-start;gap:9px;padding:10px 12px;border:1.5px solid ${curSel === a.id ? '#2563eb' : bdr};border-radius:10px;background:${curSel === a.id ? (isDark ? '#172554' : '#eff6ff') : subBg};cursor:pointer;">
+                    <input type="radio" name="moAddrChoice" value="${_escHtml(a.id)}" ${curSel === a.id ? "checked" : ""} onchange="_onMoAddrOptionChange('${_escHtml(a.id)}')" style="margin-top:3px;accent-color:#2563eb;">
+                    <div style="flex:1;min-width:0;font-size:0.8rem;line-height:1.4;">
+                      <div style="font-weight:800;">${_savedAddrIcon(a.label)} ${_escHtml(a.label)} ${isCur ? '<span style="font-size:0.65rem;background:#dbeafe;color:#1d4ed8;padding:1px 6px;border-radius:99px;margin-left:4px;">Current</span>' : ''}</div>
+                      <div style="font-size:0.73rem;opacity:0.85;">${_escHtml(_formatSavedAddrSummary(a))}</div>
+                    </div>
+                  </label>`;
+              }).join("")}
+              <label style="display:flex;align-items:flex-start;gap:9px;padding:10px 12px;border:1.5px solid ${curSel === '__pickup__' ? '#2563eb' : bdr};border-radius:10px;background:${curSel === '__pickup__' ? (isDark ? '#172554' : '#eff6ff') : subBg};cursor:pointer;">
+                <input type="radio" name="moAddrChoice" value="__pickup__" ${curSel === "__pickup__" ? "checked" : ""} onchange="_onMoAddrOptionChange('__pickup__')" style="margin-top:3px;accent-color:#2563eb;">
+                <div style="flex:1;font-size:0.8rem;line-height:1.4;">
+                  <div style="font-weight:800;">📦 Self Pickup <span style="font-size:0.68rem;color:#16a34a;">(No Delivery Fee)</span></div>
+                  <div style="font-size:0.73rem;opacity:0.85;">Main Gate Security Cabin, Shree Laxmi Vihar Society</div>
+                </div>
+              </label>
+              <label style="display:flex;align-items:flex-start;gap:9px;padding:10px 12px;border:1.5px solid ${curSel === '__porter__' ? '#2563eb' : bdr};border-radius:10px;background:${curSel === '__porter__' ? (isDark ? '#172554' : '#eff6ff') : subBg};cursor:pointer;">
+                <input type="radio" name="moAddrChoice" value="__porter__" ${curSel === "__porter__" ? "checked" : ""} onchange="_onMoAddrOptionChange('__porter__')" style="margin-top:3px;accent-color:#2563eb;">
+                <div style="flex:1;font-size:0.8rem;line-height:1.4;">
+                  <div style="font-weight:800;">🛵 Porter / 3rd Party <span style="font-size:0.68rem;color:#16a34a;">(No Delivery Fee)</span></div>
+                  <div style="font-size:0.73rem;opacity:0.85;">Pick up from Kitchen A-104 (Security Cabin if closed)</div>
+                </div>
+              </label>
+              <label style="display:flex;align-items:flex-start;gap:9px;padding:10px 12px;border:1.5px solid ${curSel === '__custom__' ? '#2563eb' : bdr};border-radius:10px;background:${curSel === '__custom__' ? (isDark ? '#172554' : '#eff6ff') : subBg};cursor:pointer;">
+                <input type="radio" name="moAddrChoice" value="__custom__" onchange="_onMoAddrOptionChange('__custom__')" style="margin-top:3px;accent-color:#2563eb;">
+                <div style="flex:1;font-size:0.8rem;line-height:1.4;">
+                  <div style="font-weight:800;">✏️ Use a different address</div>
+                  <div style="font-size:0.73rem;opacity:0.85;">Enter another delivery location for this meal</div>
+                </div>
+              </label>
+            </div>
+
+            <div id="moCustomAddrForm" style="display:none;border:1px solid ${bdr};border-radius:11px;padding:11px 12px;background:${subBg};margin-bottom:12px;">
+              <div class="form-group" style="margin-bottom:8px;">
+                <label>Delivery Area *</label>
+                <select id="mo_custom_areaSelect">${_getDeliveryAreaOptionsHtml("")}</select>
+              </div>
+              <div class="input-row3" style="margin-bottom:8px;">
+                <div class="form-group" style="margin-bottom:0;"><label>Wing</label><input type="text" id="mo_custom_wingInput" placeholder="A"></div>
+                <div class="form-group" style="margin-bottom:0;"><label>Flat *</label><input type="text" id="mo_custom_flatInput" placeholder="104"></div>
+                <div class="form-group" style="margin-bottom:0;"><label>Floor</label><input type="text" id="mo_custom_floorInput" placeholder="2nd"></div>
+              </div>
+              <div class="form-group" style="position:relative;margin-bottom:8px;">
+                <label>Society / Building *</label>
+                <input type="text" id="mo_custom_societyInput" placeholder="Society / Office Park" autocomplete="off">
+                <div id="mo_custom_societyInput_ac" class="soc-ac-list"></div>
+              </div>
+              <div class="form-group" style="margin-bottom:8px;">
+                <label>Handover instructions</label>
+                <select id="mo_custom_dpSelect">
+                  ${Object.entries(DELIVERY_POINT_LABELS).map(([k, v]) => `<option value="${k}">${_escHtml(v)}</option>`).join("")}
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:8px;">
+                <label>📍 Google Maps Link <span style="font-size:0.68rem;color:#94a3b8;">(optional; required for PG)</span></label>
+                <input type="url" id="mo_custom_mapsInput" placeholder="https://maps.app.goo.gl/…" oninput="_mapsLinkFeedback(this)">
+              </div>
+              <div class="form-group" style="margin-bottom:8px;">
+                <label>🏷️ Landmark</label>
+                <input type="text" id="mo_custom_landmarkInput" placeholder="Gate / landmark">
+              </div>
+              ${canSaveMore ? `
+              <label style="display:flex;align-items:center;gap:7px;font-size:0.77rem;font-weight:600;margin-bottom:8px;cursor:pointer;">
+                <input type="checkbox" id="mo_custom_saveCheck" onchange="$('mo_custom_labelWrap').style.display=this.checked?'block':'none';">
+                Save this address to my Address Book (${list.length}/${MAX_SAVED_ADDRESSES})
+              </label>
+              <div id="mo_custom_labelWrap" style="display:none;margin-bottom:8px;">
+                <input type="text" id="mo_custom_labelInput" maxlength="32" placeholder="Label (e.g. Parents, Friend's Flat)" style="width:100%;padding:7px 9px;border:1px solid ${bdr};border-radius:8px;">
+              </div>` : ""}
+              <button type="button" onclick="_previewManageOrderAddress()" style="width:100%;padding:8px;border:1.5px solid #2563eb;border-radius:8px;background:transparent;color:#2563eb;font-weight:700;font-size:0.78rem;cursor:pointer;">🔍 Check Availability &amp; Fee</button>
+            </div>
+
+            <div id="moAddrPreviewBox" style="margin-bottom:14px;"></div>
+
+            <div style="display:flex;gap:10px;">
+              <button type="button" onclick="closeManageOrderAddressModal()" style="flex:1;padding:11px;border:1px solid ${bdr};border-radius:10px;background:transparent;color:${ink};font-weight:700;cursor:pointer;">Cancel</button>
+              <button type="button" id="moAddrConfirmBtn" onclick="_commitManageOrderAddress()" disabled style="flex:1.3;padding:11px;border:none;border-radius:10px;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;font-weight:800;cursor:pointer;opacity:0.5;">Confirm Change</button>
+            </div>
+          </div>
+        </div>`;
+
+      document.body.appendChild(ov);
+      if (typeof attachSocietyAutocomplete === "function") {
+        attachSocietyAutocomplete("mo_custom_societyInput", "mo_custom_areaSelect");
+      }
+      _previewManageOrderAddress();
+    }
+
+    function _getMoSelectedAddrPayload() {
+      if (!_moAddrCtx) return null;
+      const opt = _moAddrCtx.selectedOption;
+      if (opt === "__pickup__" || opt === "__porter__") {
+        return _resolveSavedSelToAddr(opt);
+      }
+      if (opt === "__custom__") {
+        return {
+          area: ($("mo_custom_areaSelect")?.value || "").trim(),
+          wing: ($("mo_custom_wingInput")?.value || "").trim(),
+          flat: ($("mo_custom_flatInput")?.value || "").trim(),
+          floor: ($("mo_custom_floorInput")?.value || "").trim(),
+          society: ($("mo_custom_societyInput")?.value || "").trim(),
+          delivery_point: $("mo_custom_dpSelect")?.value || "door",
+          maps: ($("mo_custom_mapsInput")?.value || "").trim(),
+          landmark: ($("mo_custom_landmarkInput")?.value || "").trim()
+        };
+      }
+      return _resolveSavedSelToAddr(opt);
+    }
+
+    function _onMoAddrOptionChange(val) {
+      if (!_moAddrCtx) return;
+      _moAddrCtx.selectedOption = val;
+      const customWrap = $("moCustomAddrForm");
+      if (customWrap) customWrap.style.display = (val === "__custom__") ? "block" : "none";
+
+      // Update border highlights across option labels
+      const labels = document.querySelectorAll("#moAddrOptionsList label");
+      labels.forEach(lbl => {
+        const inp = lbl.querySelector("input");
+        const active = inp && inp.value === val;
+        lbl.style.borderColor = active ? "#2563eb" : "";
+      });
+
+      if (val === "__custom__") {
+        _moAddrCtx.previewData = null;
+        _updateMoPreviewUi();
+        return;
+      }
+      _previewManageOrderAddress();
+    }
+
+    function _updateMoPreviewUi() {
+      const box = $("moAddrPreviewBox");
+      const btn = $("moAddrConfirmBtn");
+      if (!box || !btn || !_moAddrCtx) return;
+
+      if (_moAddrCtx.previewLoading) {
+        box.innerHTML = `<div style="font-size:0.78rem;color:#64748b;padding:10px;text-align:center;background:rgba(148,163,184,0.1);border-radius:9px;">⏳ Checking cutoff, delivery slots &amp; fees…</div>`;
+        btn.disabled = true; btn.style.opacity = "0.5";
+        return;
+      }
+      if (_moAddrCtx.selectedOption === "__custom__" && !_moAddrCtx.previewData && !_moAddrCtx.previewError) {
+        box.innerHTML = `<div style="font-size:0.75rem;color:#64748b;padding:9px 11px;background:rgba(148,163,184,0.1);border-radius:9px;">Fill in the address above and tap <b>Check Availability &amp; Fee</b>.</div>`;
+        btn.disabled = true; btn.style.opacity = "0.5";
+        return;
+      }
+      if (_moAddrCtx.previewError) {
+        box.innerHTML = `<div style="font-size:0.77rem;color:#b91c1c;background:#fef2f2;border:1px solid #fecaca;border-radius:9px;padding:10px 12px;line-height:1.45;font-weight:600;">⚠️ ${_escHtml(_moAddrCtx.previewError)}</div>`;
+        btn.disabled = true; btn.style.opacity = "0.5";
+        return;
+      }
+      const d = _moAddrCtx.previewData;
+      if (!d) { btn.disabled = true; btn.style.opacity = "0.5"; return; }
+
+      let feeHtml = "";
+      if (d.walletImpact < 0) {
+        feeHtml = `<div style="background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46;border-radius:9px;padding:10px 12px;font-size:0.78rem;line-height:1.45;">
+          💰 <b>₹${Math.abs(d.walletImpact)} refund to Svaadh Wallet!</b><br>New order fee: ₹${d.newFee} (was ₹${d.oldFee}).
+        </div>`;
+      } else if (d.billImpact !== 0) {
+        feeHtml = `<div style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;border-radius:9px;padding:10px 12px;font-size:0.78rem;line-height:1.45;">
+          📄 Order bill adjusts by <b>${d.billImpact > 0 ? "+" : "-"}₹${Math.abs(d.billImpact)}</b> (updated directly on your bill).
+        </div>`;
+      } else if (d.walletImpact > 0 && d.requiresNegativeWalletConfirm) {
+        feeHtml = `<div style="background:#fff7ed;border:1.5px solid #fb923c;color:#9a3412;border-radius:10px;padding:11px 12px;font-size:0.78rem;line-height:1.5;">
+          <div style="font-weight:800;margin-bottom:4px;">⚠️ Extra Delivery Fee: +₹${d.walletImpact}</div>
+          <div>Current Wallet: <b>₹${d.currentWalletBalance}</b> → New Balance: <b style="color:#b91c1c;">-₹${Math.abs(d.projectedWalletBalance)}</b></div>
+          <div style="font-size:0.72rem;margin-top:3px;opacity:0.9;">This negative balance will be added automatically on your next order.</div>
+          <label style="display:flex;align-items:flex-start;gap:7px;margin-top:8px;font-weight:700;cursor:pointer;">
+            <input type="checkbox" id="moNegWalletConfirmCheck" onchange="_syncMoConfirmBtnState()" style="margin-top:2px;accent-color:#ea580c;width:16px;height:16px;">
+            <span>I understand — debit ₹${d.walletImpact} from my Wallet (-₹${Math.abs(d.projectedWalletBalance)} balance)</span>
+          </label>
+        </div>`;
+      } else if (d.walletImpact > 0) {
+        feeHtml = `<div style="background:#fefce8;border:1px solid #fde047;color:#854d0e;border-radius:9px;padding:10px 12px;font-size:0.78rem;line-height:1.45;">
+          💳 <b>+₹${d.walletImpact} extra delivery fee</b> will be deducted from your Svaadh Wallet (New balance: ₹${d.projectedWalletBalance}).
+        </div>`;
+      } else {
+        feeHtml = `<div style="background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;border-radius:9px;padding:9px 12px;font-size:0.78rem;font-weight:600;">
+          ✅ No fee difference (₹0 change) — ready to update!
+        </div>`;
+      }
+      box.innerHTML = feeHtml;
+      _syncMoConfirmBtnState();
+    }
+
+    function _syncMoConfirmBtnState() {
+      const btn = $("moAddrConfirmBtn");
+      if (!btn || !_moAddrCtx || !_moAddrCtx.previewData || _moAddrCtx.previewError) {
+        if (btn) { btn.disabled = true; btn.style.opacity = "0.5"; }
+        return;
+      }
+      const d = _moAddrCtx.previewData;
+      if (d.requiresNegativeWalletConfirm) {
+        const cb = $("moNegWalletConfirmCheck");
+        const ok = !!(cb && cb.checked);
+        btn.disabled = !ok;
+        btn.style.opacity = ok ? "1" : "0.5";
+      } else {
+        btn.disabled = false;
+        btn.style.opacity = "1";
+      }
+    }
+
+    async function _previewManageOrderAddress() {
+      if (!_moAddrCtx) return;
+      const addr = _getMoSelectedAddrPayload();
+      if (!addr || !addr.area) {
+        _moAddrCtx.previewError = "Please select a delivery area.";
+        _moAddrCtx.previewData = null;
+        _updateMoPreviewUi();
+        return;
+      }
+      if (!_isNonDeliveryAreaName(addr.area) && !addr.society) {
+        _moAddrCtx.previewError = "Please enter your Society / Building name.";
+        _moAddrCtx.previewData = null;
+        _updateMoPreviewUi();
+        return;
+      }
+      _moAddrCtx.previewLoading = true;
+      _moAddrCtx.previewError = "";
+      _moAddrCtx.previewData = null;
+      _updateMoPreviewUi();
+
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            _action: "updateOrderAddress",
+            phone: S.phone,
+            rowIds: _moAddrCtx.rowIds,
+            address: addr,
+            dryRun: true
+          })
+        }).then(r => r.json());
+        if (!_moAddrCtx) return;
+        _moAddrCtx.previewLoading = false;
+        if (!res || !res.success) {
+          _moAddrCtx.previewError = (res && res.error) || "Cannot change to this address.";
+          _moAddrCtx.previewData = null;
+        } else {
+          _moAddrCtx.previewData = res;
+        }
+      } catch (e) {
+        if (!_moAddrCtx) return;
+        _moAddrCtx.previewLoading = false;
+        _moAddrCtx.previewError = "Network error while checking availability: " + e.message;
+      }
+      _updateMoPreviewUi();
+    }
+
+    async function _commitManageOrderAddress() {
+      if (!_moAddrCtx || !_moAddrCtx.previewData) return;
+      const addr = _getMoSelectedAddrPayload();
+      const preview = _moAddrCtx.previewData;
+      const rowIds = _moAddrCtx.rowIds;
+      const isCustom = (_moAddrCtx.selectedOption === "__custom__");
+      const saveCb = isCustom && $("mo_custom_saveCheck") && $("mo_custom_saveCheck").checked;
+      const customLabel = ($("mo_custom_labelInput")?.value || "").trim().slice(0, 32) || "Address " + ((S.savedAddresses || []).length + 1);
+
+      if (preview.requiresNegativeWalletConfirm && !($("moNegWalletConfirmCheck")?.checked)) {
+        toast("Please confirm the negative wallet balance deduction.");
+        return;
+      }
+
+      closeManageOrderAddressModal();
+      sLoading(true, "Updating delivery address…");
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            _action: "updateOrderAddress",
+            phone: S.phone,
+            rowIds: rowIds,
+            address: addr,
+            confirmNegativeWallet: true,
+            dryRun: false
+          })
+        }).then(r => r.json());
+
+        if (res && res.success && saveCb && addr && addr.area && !_isNonDeliveryAreaName(addr.area) && (S.savedAddresses || []).length < MAX_SAVED_ADDRESSES) {
+          const newId = "addr_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+          const nextBook = [...(S.savedAddresses || []), { ...addr, id: newId, label: customLabel, isDefault: (S.savedAddresses || []).length === 0 }];
+          try { await _persistSavedAddressesToServer(nextBook); } catch (_) {}
+        }
+
+        sLoading(false);
+        if (!res || !res.success) {
+          await sAlert((res && res.error) || "Could not update order address.", "Address Change Failed", "⚠️");
+          return;
+        }
+        if (res.newWalletBalance !== undefined) {
+          updateWalletBalanceUI(Number(res.newWalletBalance) || 0);
+        }
+        let msg = res.message || "Delivery address updated!";
+        if (res.mygate_eligible && !res.mygate_code) {
+          msg += "<br><br>🏢 Your new address is in a MyGate society — you can add a pre-approval code anytime on the order card below.";
+        }
+        await sAlert(msg, "Address Updated", "✅");
+        await loadExistingOrders(S.phone);
+      } catch (e) {
+        sLoading(false);
+        await sAlert("Network error while updating address: " + e.message, "Failure", "❌");
+      }
+    }
+
     // ── BULK CANCEL vs POSTPONE (Manage Orders) ─────────────────────────────
     // Tapped from a bulk order's Delete button. 15-day/month rows with postpone
     // quota left offer a choice; everything else falls straight through to the
@@ -19367,7 +20981,7 @@
         + _bulkMealBlock("Dinner", q, "🌙") + _bulkMealBlock("Lunch", q, "☀️")
         + '<div style="display:flex;justify-content:space-between;font-weight:800;font-size:1.1rem;color:#b45309;padding:8px 2px 2px;border-top:2px solid #eee;"><span>Grand Total</span><span>₹' + q.total + '</span></div>'
         + '<div style="font-size:0.68rem;color:#16a34a;text-align:right;margin-bottom:10px;">You save ₹' + (q.totalBulkDisc + q.totalTierDisc) + (isFnF ? ' with your 10% Friends & Family discount' : ' with bulk') + '</div>'
-        + '<div style="background:#fff7ed;border:1px solid #fdba74;border-radius:10px;padding:9px 12px;font-size:0.71rem;color:#92400e;line-height:1.55;">📌 If you cancel a day, that meal\'s bulk discount comes off the refund (lunch &amp; dinner are independent). Sabji is the chef\'s choice each day.</div></div>';
+        + '<div style="background:#fff7ed;border:1px solid #fdba74;border-radius:10px;padding:9px 12px;font-size:0.71rem;color:#92400e;line-height:1.55;">📌 If you cancel a day, that meal\'s bulk discount comes off the refund (lunch &amp; dinner are independent). Sabji is the chef\'s choice each day.<br>📍 Need a different address on specific days (like Home on Sat)? After placing your order, tap <b>Change Address</b> on any day inside <b>Manage Orders</b> before cutoff.</div></div>';
       // Payment routing — mirrors the regular order flow: On-Account users are billed
       // later (never forced to pay); a wallet balance is used first (full → wallet only,
       // partial → split with the gateway); otherwise the gateway. An On-Account customer
@@ -19764,7 +21378,7 @@
       const cachedProfileStr = localStorage.getItem('sk_profile');
       let cachedProfile = null;
       try { if (cachedProfileStr) cachedProfile = JSON.parse(cachedProfileStr); } catch (_) {}
-      const hasCachedAddr = cachedProfile && (cachedProfile.area === "Self Pickup" || cachedProfile.area === "Porter" || (cachedProfile.area && (cachedProfile.society || cachedProfile.first_name || cachedProfile.name)));
+      const hasCachedAddr = cachedProfile && ((Array.isArray(cachedProfile.saved_addresses) && cachedProfile.saved_addresses.length > 0) || cachedProfile.area === "Self Pickup" || cachedProfile.area === "Porter" || (cachedProfile.area && (cachedProfile.society || cachedProfile.first_name || cachedProfile.name)));
 
       if (savedPhone && savedPin && hasCachedAddr) {
         S.phone = savedPhone;
