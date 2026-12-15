@@ -7205,7 +7205,6 @@ function updateOrderAddress(body) {
         hIdx[cn] = ordersWs.getLastColumn();
       }
     });
-    const tsTag = Utilities.formatDate(now, "Asia/Kolkata", "dd MMM HH:mm");
     const derivedMaps = newIsPickup ? "" : (newMaps || _deriveMapsLink(newFullAddr, newSoc));
 
     perRowPlan.forEach(function(item) {
@@ -7228,11 +7227,6 @@ function updateOrderAddress(body) {
         setCell("Small_Order_Fee", item.newSmall);
         setCell("Net_Total",       item.newNet);
       }
-
-      const prevDelNote = String(r.Special_Notes_Delivery || "").trim();
-      const cleanedPrevNote = prevDelNote.replace(/\s*\|?\s*\[Addr updated @[^\]]+\]/g, "").trim();
-      const noteTag = `[Addr updated @ ${tsTag}]`;
-      setCell("Special_Notes_Delivery", cleanedPrevNote ? (cleanedPrevNote + " | " + noteTag) : noteTag);
     });
 
     const primarySid = String(targets[0].Submission_ID || "").trim();
