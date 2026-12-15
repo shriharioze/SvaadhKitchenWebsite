@@ -9,7 +9,7 @@
        compares this to the KITCHEN_VERSION constant baked into the
        loaded JS and silently hard-refreshes if they differ — closes
        the "staff is running yesterday's cached HTML" gap. -->
-  <meta name="app-version" content="v26.12.09.01">
+  <meta name="app-version" content="v26.12.15.02">
   <title>Svaadh Kitchen</title>
   <link rel="icon" type="image/x-icon" href="../images/svaadh-kitchen-hero.PNG">
   <link rel="shortcut icon" href="../images/svaadh-kitchen-hero.PNG">
@@ -945,7 +945,7 @@
       </div>
       <div class="login-err" id="kErr"></div>
       <div style="margin-top:16px;text-align:center;">
-        <span id="loginVerBadge" style="font-size:0.75rem; color:#64748b; font-weight:700; background:#f1f5f9; padding:3px 10px; border-radius:12px; border:1px solid #cbd5e1; display:inline-block; letter-spacing:0.5px;">v26.12.09.01</span>
+        <span id="loginVerBadge" style="font-size:0.75rem; color:#64748b; font-weight:700; background:#f1f5f9; padding:3px 10px; border-radius:12px; border:1px solid #cbd5e1; display:inline-block; letter-spacing:0.5px;">v26.12.15.02</span>
       </div>
     </div>
   </div>
@@ -1021,7 +1021,7 @@
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz-wwECc_mSh949babtRt8OAvFbnJJzH5X9JS_PsN-f-IMHeYkQMj54fwXRs6PevK0W/exec";
     // Read claude.md and bump version number for pages with changes
-    const APP_VERSION = "v26.12.09.01";
+    const APP_VERSION = "v26.12.15.02";
     try { localStorage.removeItem("sk_kitchen_cache"); } catch(_) {}
     (function() {
       const loginBadge = document.getElementById("loginVerBadge");
@@ -1736,6 +1736,26 @@
       return size + "px";
     }
 
+    function _kOrderMode(o) {
+      const a = String((o && o.Area) || "").trim().toLowerCase();
+      if (a === "porter" || a.indexOf("porter") !== -1) return "porter";
+      if (a.indexOf("pickup") !== -1) return "pickup";
+      return "delivery";
+    }
+
+    function _fmtStickerArea(area) {
+      const a = String(area || "").trim();
+      if (!a) return "";
+      if (/porter/i.test(a)) return "PORTER (Kitchen A-104)";
+      if (/pickup/i.test(a)) return "SELF PICKUP (Cabin)";
+      return a;
+    }
+
+    function _setKPackFilter(mode) {
+      window._kPackFilter = mode || "all";
+      renderLabelsTab();
+    }
+
     function renderLabelsTab() {
       const body = document.getElementById("kbody");
       if (!_lastData || !_lastData.orders || _lastData.orders.length === 0) {
@@ -1744,26 +1764,51 @@
       }
 
       const currentMeal = _manualMeal || getCurrentMeal();
-      const activeOrders = _lastData.orders.filter(o => {
+      const activeOrdersAll = _lastData.orders.filter(o => {
         if (o.Packed) return false;
         return o.Meal_Type === currentMeal;
       });
 
-      if (activeOrders.length === 0) {
+      if (activeOrdersAll.length === 0) {
         const msg = `🎉 No ${currentMeal} orders to pack!`;
         body.innerHTML = `<div class="no-orders" style="color:var(--green); font-weight:bold; padding:40px; text-align:center;">${msg}</div>`;
         return;
       }
 
+      const counts = { delivery: 0, pickup: 0, porter: 0 };
+      activeOrdersAll.forEach(o => { counts[_kOrderMode(o)]++; });
+      const activeFilter = window._kPackFilter || "all";
+      const activeOrders = activeFilter === "all"
+        ? activeOrdersAll
+        : activeOrdersAll.filter(o => _kOrderMode(o) === activeFilter);
+
       const fmtDate = d => { const p = d.split("-"); return `${p[2]}/${p[1]}/${p[0]}`; };
-      let html = `<div style="text-align:center;font-size:0.75rem;color:#666;margin-bottom:14px;">📦 Labeled Packing - ${fmtDate(_lastData.date)}</div>`;
+      let html = `<div style="text-align:center;font-size:0.75rem;color:#666;margin-bottom:10px;">📦 Labeled Packing - ${fmtDate(_lastData.date)}</div>`;
+
+      // ── Segregation Counter & Filter Bar ────────────────────────
+      const fBtn = (key, lbl, bg, col, brd) => {
+        const isAct = activeFilter === key;
+        return `<button onclick="_setKPackFilter('${key}')" style="padding:6px 11px;border-radius:99px;font-size:0.76rem;font-weight:800;cursor:pointer;border:1.5px solid ${isAct ? '#1E1240' : brd};background:${isAct ? '#1E1240' : bg};color:${isAct ? '#fff' : col};">${lbl}</button>`;
+      };
+      html += `<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:12px;padding:8px 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;">
+        ${fBtn('all', `सर्व (${activeOrdersAll.length})`, '#fff', '#334155', '#cbd5e1')}
+        ${fBtn('delivery', `🚚 Delivery (${counts.delivery})`, '#ecfdf5', '#065f46', '#6ee7b7')}
+        ${fBtn('pickup', `🏠 Self Pickup · Cabin (${counts.pickup})`, '#eff6ff', '#1d4ed8', '#93c5fd')}
+        ${fBtn('porter', `🛵 Porter · Kitchen A-104 (${counts.porter})`, '#fffbeb', '#b45309', '#fcd34d')}
+      </div>`;
 
       // ── Bulk Pack All button ─────────────────────────────────
       html += `<div style="text-align:center;margin-bottom:12px;">
         <button onclick="packAllOrders()" style="background:#059669;color:#fff;border:none;padding:12px 28px;border-radius:10px;font-size:0.95rem;font-weight:800;cursor:pointer;box-shadow:0 2px 6px rgba(5,150,105,0.3);">
-          ✅ Pack All (${activeOrders.length})
+          ✅ Pack All (${activeOrdersAll.length})
         </button>
       </div>`;
+
+      if (activeOrders.length === 0) {
+        html += `<div class="no-orders" style="padding:24px;text-align:center;color:#64748b;">या विभागासाठी पॅक करायची ऑर्डर नाही.</div>`;
+        body.innerHTML = html;
+        return;
+      }
 
       html += '<div style="display:flex; flex-direction:column; gap:12px; padding:10px;">';
       html += activeOrders.map(o => {
@@ -1813,8 +1858,18 @@
         const noteSize = getFittedFontSize(noteMar, 14);
 
         const hasNote = !!(noteMar || o.Special_Notes_Kitchen);
+        const kMode = _kOrderMode(o);
+        const cardBg = kMode === "porter" ? "linear-gradient(135deg,#fffbeb,#fff)" : (kMode === "pickup" ? "linear-gradient(135deg,#eff6ff,#fff)" : (hasNote ? "linear-gradient(135deg,#fffbeb,#fff)" : "white"));
+        const cardBrd = kMode === "porter" ? "#f59e0b" : (kMode === "pickup" ? "#3b82f6" : (hasNote ? "#f59e0b" : "#eee"));
+        const cardLeft = kMode === "porter" ? "#d97706" : (kMode === "pickup" ? "#0284c7" : (hasNote ? "#f59e0b" : "var(--red)"));
+        const modeBanner = kMode === "porter"
+          ? `<div style="background:#fef3c7;border:1px solid #f59e0b;border-radius:8px;padding:7px 10px;margin-bottom:8px;font-size:0.8rem;font-weight:800;color:#92400e;">🛵 PORTER PICKUP — किचन A-104 मध्ये वेगळे ठेवा<div style="font-size:0.74rem;color:#991b1b;margin-top:2px;">⚠️ पार्सलवर ग्राहकचे नाव वाचूनच पोर्टरला द्या!</div></div>`
+          : (kMode === "pickup"
+              ? `<div style="background:#dbeafe;border:1px solid #60a5fa;border-radius:8px;padding:7px 10px;margin-bottom:8px;font-size:0.8rem;font-weight:800;color:#1e40af;">🏠 SELF PICKUP — सुरक्षा केबिनमध्ये ठेवा (Security Cabin)</div>`
+              : (o.Area ? `<div style="display:inline-block;background:#f1f5f9;color:#475569;padding:2px 8px;border-radius:6px;font-size:0.72rem;font-weight:700;margin-bottom:6px;">🚚 ${o.Area}</div>` : ""));
         return `
-        <div class="label-block" id="label_${o.Submission_ID}" style="background:${hasNote ? 'linear-gradient(135deg,#fffbeb,#fff)' : 'white'}; border-radius:12px; border:1px solid ${hasNote ? '#f59e0b' : '#eee'}; padding:15px; box-shadow:0 1px 3px rgba(0,0,0,0.05); border-left:4px solid ${hasNote ? '#f59e0b' : 'var(--red)'}; margin-bottom:12px;">
+        <div class="label-block" id="label_${o.Submission_ID}" style="background:${cardBg}; border-radius:12px; border:1px solid ${cardBrd}; padding:15px; box-shadow:0 1px 3px rgba(0,0,0,0.05); border-left:5px solid ${cardLeft}; margin-bottom:12px;">
+          ${modeBanner}
           <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
             <div style="font-weight:700; color:#1e293b; font-size:${nameSize}; line-height:1.2;">${o.Customer_Name}</div>
           </div>
@@ -1916,7 +1971,7 @@
     // staff is running cached/stale HTML — silently hard-reload so the
     // newest build always wins. No prompts, no surprises.
     // Read claude.md and bump version number for pages with changes
-    const KITCHEN_VERSION = "v26.12.09.01";
+    const KITCHEN_VERSION = "v26.12.15.02";
     (async function _kitchenVersionCheck() {
       try {
         const loginBadge = document.getElementById("loginVerBadge");
@@ -2424,7 +2479,7 @@
               <div>
                 <div class="lname">${o.name}</div>
                 <div class="lsummary">${summary}</div>
-                ${o.area ? `<div class="larea">${o.area}</div>` : ''}
+                ${o.area ? `<div class="larea">${_fmtStickerArea(o.area)}</div>` : ''}
                 ${o.notes ? `<div class="lnotes">★ ${o.notes}</div>` : ""}
               </div>
               <div class="lnum">#${i + 1}</div>
@@ -2528,7 +2583,7 @@
             doc.text(sumL, LM, y);
             y += sumL.length * 4 + 1;
             doc.setFont("helvetica", "bold"); doc.setFontSize(11);
-            doc.text(order.area || "", LM, y);
+            doc.text(_fmtStickerArea(order.area), LM, y);
             y += 4.5;
             if (order.notes) {
               doc.setFontSize(9); doc.setTextColor(184, 96, 0); 
@@ -2565,7 +2620,7 @@
             y += mm(0.5); ctx.fillStyle = "#222";
             y = cvWrap(summary, false, mm(3.0), mm(LM), y, mm(3.8));
             y += mm(0.5); ctx.fillStyle = "#000";
-            y = cvWrap(order.area || "", true, mm(3.2), mm(LM), y, mm(4.0));
+            y = cvWrap(_fmtStickerArea(order.area), true, mm(3.2), mm(LM), y, mm(4.0));
             if (order.notes) {
               ctx.fillStyle = "#b86000"; ctx.font = `${mm(2.4)}px ${devFont}`;
               ctx.fillText("* " + order.notes, mm(LM), Math.min(y, BY + mm(LH - 2)));

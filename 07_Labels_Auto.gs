@@ -227,10 +227,14 @@ function _lblBuildPdfB64(orders, meal, lang, gapMm) {
       var summary = _lblItemSummary(order, meal, lang);
       // ALWAYS include Name + Summary + Area (even if empty) so vertical spacing
       // is consistent — matches manual kitchen.html which always draws all fields.
+      var _rawArea = String(order.area || "").trim();
+      var _dispArea = /^porter$/i.test(_rawArea)
+        ? "PORTER (Kitchen A-104)"
+        : (/pickup/i.test(_rawArea) ? "SELF PICKUP (Cabin)" : _rawArea);
       var fields = [
         { text: "Name: " + (order.name || ""), bold: true, color: "#000000", base: 9.5 },
         { text: summary || "",                  bold: false, color: "#222222", base: 8.5 },
-        { text: String(order.area || ""),        bold: true, color: "#000000", base: 9   }
+        { text: _dispArea,                      bold: true, color: "#000000", base: 9   }
       ];
       if (order.notes) fields.push({ text: "* " + order.notes, bold: false, color: "#B86000", base: 7 });
       var lines = _lblFitLabel(fields);

@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="robots" content="index, follow">
   <meta name="author" content="Svaadh Kitchen">
-  <meta name="app-version" content="v26.12.15.01">
+  <meta name="app-version" content="v26.12.15.02">
 
   <!-- PWA & Mobile Web App -->
   <link rel="manifest" href="manifest.json">
@@ -4114,6 +4114,63 @@
       color: #d4b88a;
     }
 
+    .porter-info-card {
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      border-radius: 12px;
+      padding: 16px;
+      margin: 12px 0;
+      text-align: left;
+    }
+
+    .porter-info-card h4 {
+      margin: 0 0 8px 0;
+      font-size: 0.92rem;
+      color: #b45309;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .porter-info-card p {
+      margin: 0 0 8px 0;
+      font-size: 0.8rem;
+      color: #78350f;
+      line-height: 1.5;
+    }
+
+    .porter-warn-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      color: #991b1b;
+      font-weight: 600;
+      line-height: 1.45;
+      margin: 8px 0 10px 0;
+    }
+
+    [data-theme="dark"] .porter-info-card {
+      background: #2b210b !important;
+      border-color: #b45309 !important;
+      color: #fde68a !important;
+    }
+
+    [data-theme="dark"] .porter-info-card h4 {
+      color: #fbbf24 !important;
+    }
+
+    [data-theme="dark"] .porter-info-card p {
+      color: #fde68a !important;
+    }
+
+    [data-theme="dark"] .porter-warn-box {
+      background: #450a0a !important;
+      border-color: #991b1b !important;
+      color: #fecaca !important;
+    }
+
     .hidden {
       display: none !important;
     }
@@ -4131,18 +4188,19 @@
 
     .dm-btn {
       flex: 1;
-      padding: 8px;
+      padding: 8px 6px;
       border-radius: 8px;
       border: none;
       background: transparent;
       color: #888;
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 4px;
+      white-space: nowrap;
       transition: all 0.2s;
     }
 
@@ -4773,6 +4831,8 @@
               onclick="setDeliveryMode('single','delivery')"><span>🚚</span> Delivery</button>
             <button type="button" class="dm-btn" id="dm_pickup_single"
               onclick="setDeliveryMode('single','pickup')"><span>📦</span> Self Pickup</button>
+            <button type="button" class="dm-btn" id="dm_porter_single"
+              onclick="setDeliveryMode('single','porter')"><span>🛵</span> Porter</button>
           </div>
           <div id="pickupCard_single" class="pickup-info-card hidden">
             <h4>📍 Pickup your order from</h4>
@@ -4780,6 +4840,16 @@
             <a href="https://maps.app.goo.gl/uWSGMzGUY8PpTZfz5" target="_blank" class="pickup-link">
               🗺️ View on Google Maps
             </a>
+          </div>
+          <div id="porterCard_single" class="porter-info-card hidden">
+            <h4>🛵 Porter / 3rd Party Pickup Note</h4>
+            <p><strong>Book for:</strong> A 104, Shree Laxmi Vihar Society, Bhosale Nagar, Hadapsar, Pune 411028</p>
+            <p>If for any reason society gates are closed, the parcel can be found at the <strong>Main Gate Security Cabin</strong>.</p>
+            <div class="porter-warn-box">⚠️ Please ask your Porter rider to <strong>read the name on the packet</strong> before picking up to avoid wrong-order mix-ups.</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <a href="https://maps.app.goo.gl/uWSGMzGUY8PpTZfz5" target="_blank" rel="noopener" class="pickup-link">🗺️ View on Google Maps</a>
+              <button type="button" class="pickup-link" onclick="copyToClip('A 104, Shree Laxmi Vihar Society, Bhosale Nagar, Hadapsar, Pune 411028', '📋 Kitchen address copied!')">📋 Copy A-104 Address</button>
+            </div>
           </div>
           <div id="deliveryFields_single">
             <div class="form-group">
@@ -4791,6 +4861,7 @@
                 <option value="Amanora">Amanora Town</option>
                 <option value="DP Road">DP Road</option>
                 <option value="Self Pickup">📦 Self Pickup (No Charges)</option>
+                <option value="Porter">🛵 Porter / 3rd Party (No Delivery Fee)</option>
               </select>
             </div>
             <div class="input-row3" style="margin-bottom:10px;">
@@ -4862,6 +4933,8 @@
                 onclick="setDeliveryMode('bf','delivery')"><span>🚚</span> Delivery</button>
               <button type="button" class="dm-btn" id="dm_pickup_bf"
                 onclick="setDeliveryMode('bf','pickup')"><span>📦</span> Self Pickup</button>
+              <button type="button" class="dm-btn" id="dm_porter_bf"
+                onclick="setDeliveryMode('bf','porter')"><span>🛵</span> Porter</button>
             </div>
             <div id="pickupCard_bf" class="pickup-info-card hidden">
               <h4>📍 Pickup your order from</h4>
@@ -4869,6 +4942,16 @@
               <a href="https://maps.app.goo.gl/uWSGMzGUY8PpTZfz5" target="_blank" class="pickup-link">
                 🗺️ View on Google Maps
               </a>
+            </div>
+            <div id="porterCard_bf" class="porter-info-card hidden">
+              <h4>🛵 Porter / 3rd Party Pickup Note</h4>
+              <p><strong>Book for:</strong> A 104, Shree Laxmi Vihar Society, Bhosale Nagar, Hadapsar, Pune 411028</p>
+              <p>If for any reason society gates are closed, the parcel can be found at the <strong>Main Gate Security Cabin</strong>.</p>
+              <div class="porter-warn-box">⚠️ Please ask your Porter rider to <strong>read the name on the packet</strong> before picking up.</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <a href="https://maps.app.goo.gl/uWSGMzGUY8PpTZfz5" target="_blank" rel="noopener" class="pickup-link">🗺️ View on Google Maps</a>
+                <button type="button" class="pickup-link" onclick="copyToClip('A 104, Shree Laxmi Vihar Society, Bhosale Nagar, Hadapsar, Pune 411028', '📋 Kitchen address copied!')">📋 Copy A-104 Address</button>
+              </div>
             </div>
             <div id="deliveryFields_bf">
               <div class="form-group">
@@ -4880,6 +4963,7 @@
                   <option value="Amanora">Amanora Town</option>
                   <option value="DP Road">DP Road</option>
                   <option value="Self Pickup">📦 Self Pickup (No Charges)</option>
+                  <option value="Porter">🛵 Porter / 3rd Party (No Delivery Fee)</option>
                 </select>
               </div>
               <div class="input-row3" style="margin-bottom:10px;">
@@ -4936,6 +5020,8 @@
                 onclick="setDeliveryMode('l','delivery')"><span>🚚</span> Delivery</button>
               <button type="button" class="dm-btn" id="dm_pickup_l"
                 onclick="setDeliveryMode('l','pickup')"><span>📦</span> Self Pickup</button>
+              <button type="button" class="dm-btn" id="dm_porter_l"
+                onclick="setDeliveryMode('l','porter')"><span>🛵</span> Porter</button>
             </div>
             <div id="pickupCard_l" class="pickup-info-card hidden">
               <h4>📍 Pickup your order from</h4>
@@ -4943,6 +5029,16 @@
               <a href="https://maps.app.goo.gl/uWSGMzGUY8PpTZfz5" target="_blank" class="pickup-link">
                 🗺️ View on Google Maps
               </a>
+            </div>
+            <div id="porterCard_l" class="porter-info-card hidden">
+              <h4>🛵 Porter / 3rd Party Pickup Note</h4>
+              <p><strong>Book for:</strong> A 104, Shree Laxmi Vihar Society, Bhosale Nagar, Hadapsar, Pune 411028</p>
+              <p>If for any reason society gates are closed, the parcel can be found at the <strong>Main Gate Security Cabin</strong>.</p>
+              <div class="porter-warn-box">⚠️ Please ask your Porter rider to <strong>read the name on the packet</strong> before picking up.</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <a href="https://maps.app.goo.gl/uWSGMzGUY8PpTZfz5" target="_blank" rel="noopener" class="pickup-link">🗺️ View on Google Maps</a>
+                <button type="button" class="pickup-link" onclick="copyToClip('A 104, Shree Laxmi Vihar Society, Bhosale Nagar, Hadapsar, Pune 411028', '📋 Kitchen address copied!')">📋 Copy A-104 Address</button>
+              </div>
             </div>
             <div id="deliveryFields_l">
               <div class="form-group">
@@ -4954,6 +5050,7 @@
                   <option value="Amanora">Amanora Town</option>
                   <option value="DP Road">DP Road</option>
                   <option value="Self Pickup">📦 Self Pickup (No Charges)</option>
+                  <option value="Porter">🛵 Porter / 3rd Party (No Delivery Fee)</option>
                 </select>
               </div>
               <div class="input-row3" style="margin-bottom:10px;">
@@ -5010,6 +5107,8 @@
                 onclick="setDeliveryMode('d','delivery')"><span>🚚</span> Delivery</button>
               <button type="button" class="dm-btn" id="dm_pickup_d"
                 onclick="setDeliveryMode('d','pickup')"><span>📦</span> Self Pickup</button>
+              <button type="button" class="dm-btn" id="dm_porter_d"
+                onclick="setDeliveryMode('d','porter')"><span>🛵</span> Porter</button>
             </div>
             <div id="pickupCard_d" class="pickup-info-card hidden">
               <h4>📍 Pickup your order from</h4>
@@ -5017,6 +5116,16 @@
               <a href="https://maps.app.goo.gl/uWSGMzGUY8PpTZfz5" target="_blank" class="pickup-link">
                 🗺️ View on Google Maps
               </a>
+            </div>
+            <div id="porterCard_d" class="porter-info-card hidden">
+              <h4>🛵 Porter / 3rd Party Pickup Note</h4>
+              <p><strong>Book for:</strong> A 104, Shree Laxmi Vihar Society, Bhosale Nagar, Hadapsar, Pune 411028</p>
+              <p>If for any reason society gates are closed, the parcel can be found at the <strong>Main Gate Security Cabin</strong>.</p>
+              <div class="porter-warn-box">⚠️ Please ask your Porter rider to <strong>read the name on the packet</strong> before picking up.</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <a href="https://maps.app.goo.gl/uWSGMzGUY8PpTZfz5" target="_blank" rel="noopener" class="pickup-link">🗺️ View on Google Maps</a>
+                <button type="button" class="pickup-link" onclick="copyToClip('A 104, Shree Laxmi Vihar Society, Bhosale Nagar, Hadapsar, Pune 411028', '📋 Kitchen address copied!')">📋 Copy A-104 Address</button>
+              </div>
             </div>
             <div id="deliveryFields_d">
               <div class="form-group">
@@ -5028,6 +5137,7 @@
                   <option value="Amanora">Amanora Town</option>
                   <option value="DP Road">DP Road</option>
                   <option value="Self Pickup">📦 Self Pickup (No Charges)</option>
+                  <option value="Porter">🛵 Porter / 3rd Party (No Delivery Fee)</option>
                 </select>
               </div>
               <div class="input-row3" style="margin-bottom:10px;">
@@ -6104,7 +6214,7 @@
     // ═══════════════════════════════════════════════════════════
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz-wwECc_mSh949babtRt8OAvFbnJJzH5X9JS_PsN-f-IMHeYkQMj54fwXRs6PevK0W/exec"; // PRODUCTION
     // Read claude.md and bump version number for pages with changes
-    const APP_VERSION = "v26.12.15.01";
+    const APP_VERSION = "v26.12.15.02";
     const UPI_VPA = "9819969682@hdfc";
     const UPI_NAME = "Svaadh Kitchen";
     let FREE_AREAS = ["Bhosale Nagar"];   // populated dynamically from API
@@ -9980,6 +10090,8 @@
           const area = $("areaSelect").value;
           if (!area) { toast(t('toast_area')); return false; }
           const isPickup = (area === "Self Pickup");
+          const isPorter = (area === "Porter");
+          const skipAddrReq = isPickup || isPorter;
           const society = $("societyInput").value.trim();
           const wing = $("wingInput").value.trim();
           const flat = $("flatInput").value.trim();
@@ -9987,7 +10099,7 @@
           const landmark = $("landmarkInput").value.trim();
           const mapsVal = $("mapsInput").value.trim();
 
-          if (!isPickup) {
+          if (!skipAddrReq) {
             if (!society) { toast(t('toast_society')); return false; }
             
             const isPG = /\bpg\b/i.test(`${society} ${wing} ${flat} ${floor} ${landmark}`);
@@ -10014,13 +10126,13 @@
             // start getting charged delivery on the bill page.
             ...S.profile,
             name, first_name: firstName, last_name: lastName, area,
-            wing: isPickup ? "" : wing,
-            flat: isPickup ? "" : flat,
-            floor: isPickup ? "" : floor,
-            society,
-            delivery_point: isPickup ? "door" : $("deliveryPointSelection").value,
-            maps: isPickup ? "" : mapsVal,
-            landmark: isPickup ? "" : landmark,
+            wing: isPickup ? "" : (isPorter ? (S.profile.wing || wing) : wing),
+            flat: isPickup ? "" : (isPorter ? (S.profile.flat || flat) : flat),
+            floor: isPickup ? "" : (isPorter ? (S.profile.floor || floor) : floor),
+            society: isPickup ? "" : (isPorter ? (S.profile.society || society) : society),
+            delivery_point: skipAddrReq ? "door" : $("deliveryPointSelection").value,
+            maps: isPickup ? "" : (isPorter ? (S.profile.maps || mapsVal) : mapsVal),
+            landmark: isPickup ? "" : (isPorter ? (S.profile.landmark || landmark) : landmark),
             payment_preference: $("payFreqSelect").value
           };
           // Keep the per-meal addresses in lock-step with a single-address edit —
@@ -10044,14 +10156,14 @@
           const _pfxOf = { Breakfast: "bf", Lunch: "l", Dinner: "d" };
           mealsData.forEach(meal => {
             if (meal.addr.area) {
-              const isPickup = (meal.addr.area === "Self Pickup");
-              if (isPickup || meal.addr.society) {
+              const isPickupOrPorter = (meal.addr.area === "Self Pickup" || meal.addr.area === "Porter");
+              if (isPickupOrPorter || meal.addr.society) {
                 validCount++;
               } else {
                 errorMsg = `Please provide a Society / Building name for your ${meal.name} address.`;
               }
               
-              if (!errorMsg && !isPickup) {
+              if (!errorMsg && !isPickupOrPorter) {
                 const mapsVal = String(meal.addr.maps || "").trim();
                 const isPG = /\bpg\b/i.test(`${meal.addr.wing || ""} ${meal.addr.flat || ""} ${meal.addr.floor || ""} ${meal.addr.society || ""} ${meal.addr.landmark || ""}`);
                 const _mEl = $(_pfxOf[meal.name] + "_mapsInput");
@@ -10096,7 +10208,7 @@
             if (!confirmed) return false;
           }
 
-          const primary = (l.society || l.area === "Self Pickup") ? l : ((bf.society || bf.area === "Self Pickup") ? bf : d);
+          const primary = (l.society || l.area === "Self Pickup" || l.area === "Porter") ? l : ((bf.society || bf.area === "Self Pickup" || bf.area === "Porter") ? bf : d);
 
           // Sanitize primary if it's pickup
           const clean = (a) => (a.area === "Self Pickup") ? { ...a, wing: "", flat: "", floor: "", society: "", maps: "", landmark: "" } : a;
@@ -10435,6 +10547,7 @@
         const def = { area: S.profile.area, wing: S.profile.wing, flat: S.profile.flat, floor: S.profile.floor, society: S.profile.society, delivery_point: S.profile.delivery_point, maps: S.profile.maps || "", landmark: S.profile.landmark || "" };
         S.mealAddrs = { Breakfast: { ...def }, Lunch: { ...def }, Dinner: { ...def } };
       }
+      togglePickupUI("single", S.profile.area || "");
       if (typeof _renderLiveAddrPreview === "function") {
         ["single", "bf", "l", "d"].forEach(p => _renderLiveAddrPreview(p));
       }
@@ -10442,7 +10555,7 @@
       $("btnNext").textContent = t('btn_continue'); $("btnNext").disabled = false;
 
       // Fast-forward to Calendar (Page 3) if user has a saved address; otherwise stop at Details (Page 2)
-      const hasSavedAddr = !isNew && S.profile && (S.profile.area === "Self Pickup" || (S.profile.area && (S.profile.society || S.profile.first_name || S.profile.name)));
+      const hasSavedAddr = !isNew && S.profile && (S.profile.area === "Self Pickup" || S.profile.area === "Porter" || (S.profile.area && (S.profile.society || S.profile.first_name || S.profile.name)));
 
       if (S.step <= 1) {
         if (hasSavedAddr) {
@@ -10525,64 +10638,67 @@
     // ADDRESS MODE — Step 2 per-meal vs single
     // ═══════════════════════════════════════════════════════════
     function togglePickupUI(pfx, area) {
-      const isPickup = (area === "Self Pickup");
+      const aNorm = String(area || "").trim().toLowerCase();
+      const isPickup = (aNorm === "self pickup" || aNorm.indexOf("pickup") !== -1);
+      const isPorter = (aNorm === "porter");
       const pickupCard = $(`pickupCard_${pfx}`);
+      const porterCard = $(`porterCard_${pfx}`);
       const deliveryFields = $(`deliveryFields_${pfx}`);
-      if (pickupCard && deliveryFields) {
-        if (isPickup) {
-          pickupCard.classList.remove("hidden");
-          deliveryFields.classList.add("hidden");
-        } else {
-          pickupCard.classList.add("hidden");
-          deliveryFields.classList.remove("hidden");
-        }
+      if (deliveryFields) {
+        if (isPickup || isPorter) deliveryFields.classList.add("hidden");
+        else deliveryFields.classList.remove("hidden");
+      }
+      if (pickupCard) {
+        if (isPickup) pickupCard.classList.remove("hidden");
+        else pickupCard.classList.add("hidden");
+      }
+      if (porterCard) {
+        if (isPorter) porterCard.classList.remove("hidden");
+        else porterCard.classList.add("hidden");
       }
       // Sync toggle buttons
       const dBtn = $(`dm_delivery_${pfx}`);
       const pBtn = $(`dm_pickup_${pfx}`);
-      if (dBtn && pBtn) {
-        if (isPickup) {
-          dBtn.classList.remove("active");
-          pBtn.classList.add("active");
-        } else {
-          dBtn.classList.add("active");
-          pBtn.classList.remove("active");
-        }
-      }
+      const poBtn = $(`dm_porter_${pfx}`);
+      if (dBtn) dBtn.classList.toggle("active", !isPickup && !isPorter);
+      if (pBtn) pBtn.classList.toggle("active", isPickup);
+      if (poBtn) poBtn.classList.toggle("active", isPorter);
     }
 
     function setDeliveryMode(pfx, mode) {
       const isPickup = (mode === 'pickup');
+      const isPorter = (mode === 'porter');
+      const targetArea = isPickup ? "Self Pickup" : (isPorter ? "Porter" : "");
       const areaSel = $(pfx === 'single' ? 'areaSelect' : `${pfx}_areaSelect`);
 
-      if (isPickup) {
+      if (isPickup || isPorter) {
         if (areaSel) {
-          // Ensure "Self Pickup" exists as an option or find the one that includes "Pickup"
           let found = false;
           for (let i = 0; i < areaSel.options.length; i++) {
-            if (areaSel.options[i].value === "Self Pickup") { areaSel.selectedIndex = i; found = true; break; }
+            if (areaSel.options[i].value === targetArea) { areaSel.selectedIndex = i; found = true; break; }
           }
           if (!found) {
             const opt = document.createElement("option");
-            opt.value = "Self Pickup"; opt.text = "📦 Self Pickup";
-            areaSel.add(opt); areaSel.value = "Self Pickup";
+            opt.value = targetArea;
+            opt.text = isPorter ? "🛵 Porter / 3rd Party (No Delivery Fee)" : "📦 Self Pickup";
+            areaSel.add(opt);
+            areaSel.value = targetArea;
           }
         }
-        // Visually clear delivery fields, but DO NOT erase the values in S.profile/S.mealAddrs
+        // Visually clear delivery fields, but DO NOT erase saved values in S.profile/S.mealAddrs
         const fields = ["wing", "flat", "floor", "society", "maps", "landmark"];
-        // Note: delivery_point stays visible/functional as it's useful even if other fields are hidden for pickup card
         fields.forEach(f => {
           const id = (pfx === 'single') ? `${f}Input` : `${pfx}_${f}Input`;
           if ($(id)) $(id).value = "";
         });
       } else {
         // Delivery: Restore values from state if they exist
-        if (areaSel && (areaSel.value === "Self Pickup" || areaSel.value === "")) {
+        if (areaSel && (/pickup|porter/i.test(areaSel.value) || areaSel.value === "")) {
           if (pfx === 'single') {
-            areaSel.value = S.profile.area && S.profile.area !== "Self Pickup" ? S.profile.area : "";
+            areaSel.value = S.profile.area && !/pickup|porter/i.test(S.profile.area) ? S.profile.area : "";
           } else {
             const meal = (pfx === 'bf') ? 'Breakfast' : ((pfx === 'l') ? 'Lunch' : 'Dinner');
-            areaSel.value = S.mealAddrs[meal].area && S.mealAddrs[meal].area !== "Self Pickup" ? S.mealAddrs[meal].area : "";
+            areaSel.value = S.mealAddrs[meal].area && !/pickup|porter/i.test(S.mealAddrs[meal].area) ? S.mealAddrs[meal].area : "";
           }
         }
 
@@ -10606,7 +10722,8 @@
       }
 
       if (pfx === 'single') syncSingleAddr();
-      togglePickupUI(pfx, isPickup ? "Self Pickup" : "");
+      else if (typeof _renderLiveAddrPreview === "function") _renderLiveAddrPreview(pfx);
+      togglePickupUI(pfx, targetArea || (areaSel ? areaSel.value : ""));
     }
 
     function toggleAddressMode() {
@@ -10789,7 +10906,7 @@
       const container = $(`${pfx}_addrPreview`);
       if (!container) return;
 
-      if (/pickup/i.test(area)) {
+      if (/pickup|porter/i.test(area)) {
         container.style.display = "none";
         return;
       }
@@ -13145,6 +13262,7 @@
     // whole order's area (both waive our delivery fee).
     const PORTER_TIMES = { Breakfast: "8:30 AM", Lunch: "11:00 AM", Dinner: "6:30 PM" };
     const PICKUP_ADDRESS = "Security Cabin, Shree Laxmi Vihar Society, Bhosale Nagar, Hadapsar, Pune 411028";
+    const PORTER_PICKUP_ADDRESS = "A 104, Shree Laxmi Vihar Society, Bhosale Nagar, Hadapsar, Pune 411028";
     const PICKUP_MAPS = "https://maps.app.goo.gl/uWSGMzGUY8PpTZfz5";
     // What fulfilment did the just-placed order use? Self Pickup / Porter switch
     // the order-level area, so profile.area (and per-meal areas) reflect it.
@@ -13845,23 +13963,24 @@
       const tipCard = $("deliveryTipCard");
       if (tipCard) {
         const _ftype = _orderFulfilmentType();
+        const isPorter = (_ftype === "porter");
+        const _shownAddr = isPorter ? PORTER_PICKUP_ADDRESS : PICKUP_ADDRESS;
         if (_ftype === "pickup" || _ftype === "porter") {
-          const isPorter = _ftype === "porter";
           tipCard.innerHTML =
             `<div style="display:flex;align-items:flex-start;gap:12px;">
               <div style="font-size:1.6rem;line-height:1;flex-shrink:0;">${isPorter ? "🛵" : "📍"}</div>
               <div style="flex:1;min-width:0;">
                 <div style="font-size:0.9rem;font-weight:800;color:#92400e;margin-bottom:4px;">
-                  ${isPorter ? "Porter — Pickup Location" : "Self Pickup — Collection Details"}
+                  ${isPorter ? "Porter / 3rd Party — Kitchen Pickup Details" : "Self Pickup — Collection Details"}
                 </div>
                 <div style="font-size:0.84rem;font-weight:700;color:#1f2937;line-height:1.45;margin-bottom:8px;">
-                  ${PICKUP_ADDRESS}
+                  ${_shownAddr}
                 </div>
                 <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
                   <a href="${PICKUP_MAPS}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;padding:6px 12px;background:#92400e;color:#fff;border-radius:8px;text-decoration:none;font-size:0.75rem;font-weight:700;box-shadow:0 2px 6px rgba(146,64,14,0.2);">
                     🗺️ Open in Google Maps
                   </a>
-                  <button type="button" onclick="copyToClip('${PICKUP_ADDRESS}', '📍 Pickup address copied!'); const orig=this.innerHTML; this.innerHTML='✅ Copied!'; setTimeout(()=>this.innerHTML=orig, 2000);" style="display:inline-flex;align-items:center;gap:5px;padding:6px 12px;background:#fff;color:#92400e;border:1px solid #d97706;border-radius:8px;font-size:0.75rem;font-weight:700;cursor:pointer;">
+                  <button type="button" onclick="copyToClip('${_shownAddr}', '📍 Address copied!'); const orig=this.innerHTML; this.innerHTML='✅ Copied!'; setTimeout(()=>this.innerHTML=orig, 2000);" style="display:inline-flex;align-items:center;gap:5px;padding:6px 12px;background:#fff;color:#92400e;border:1px solid #d97706;border-radius:8px;font-size:0.75rem;font-weight:700;cursor:pointer;">
                     📋 Copy Address
                   </button>
                 </div>
@@ -13870,12 +13989,18 @@
                   <div>• Lunch: <b>11:00 AM onwards</b> (anytime)</div>
                   <div>• Dinner: <b>6:30 PM onwards</b> (anytime)</div>
                 </div>
+                ${isPorter ? `
+                <div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:10px 12px;font-size:0.77rem;color:#78350f;line-height:1.5;">
+                  <div style="font-weight:800;color:#b45309;margin-bottom:4px;">🛵 Important Porter Instructions:</div>
+                  <div>• Please book Porter / Borzo for <b>A 104, Shree Laxmi Vihar Society</b>.</div>
+                  <div style="margin-top:3px;">• If for any reason society gates are closed, the parcel can be found at the <b>Main Gate Security Cabin</b>.</div>
+                  <div style="margin-top:6px;padding:7px 9px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;color:#991b1b;font-weight:700;">⚠️ Please ask your Porter rider to <b>read the name on the packet</b> before picking up to avoid wrong-order mix-ups.</div>
+                </div>` : `
                 <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px 12px;font-size:0.76rem;color:#166534;line-height:1.45;">
                   <div style="font-weight:700;margin-bottom:3px;">💡 Collection Note:</div>
                   <div>• Kept at the <b>Main Gate Security Cabin</b> for hassle-free collection without climbing stairs.</div>
                   <div style="margin-top:3px;">• To collect directly from <b>Flat A-104</b> instead, drop us a message on WhatsApp or add to Kitchen Notes.</div>
-                  ${isPorter ? `<div style="margin-top:6px;padding-top:6px;border-top:1px dashed #86efac;color:#92400e;">🛵 Book your courier (Porter/Borzo/Swiggy Genie) from this location once food is ready and pay the courier directly.</div>` : ""}
-                </div>
+                </div>`}
               </div>
             </div>`;
         }
@@ -16942,7 +17067,8 @@
         if (apiFree.length > 0) FREE_AREAS = [...new Set([...FREE_AREAS, ...apiFree])];
         const opts = `<option value="">${t('select_area_ph')}</option>`
           + areas.map(a => `<option value="${a.name}">${a.label}</option>`).join("")
-          + `<option value="Self Pickup">📦 Self Pickup (No Charges)</option>`;
+          + `<option value="Self Pickup">📦 Self Pickup (No Charges)</option>`
+          + `<option value="Porter">🛵 Porter / 3rd Party (No Delivery Fee)</option>`;
         ["areaSelect", "bf_areaSelect", "l_areaSelect", "d_areaSelect"].forEach(id => {
           const el = document.getElementById(id);
           if (el) {
@@ -19638,7 +19764,7 @@
       const cachedProfileStr = localStorage.getItem('sk_profile');
       let cachedProfile = null;
       try { if (cachedProfileStr) cachedProfile = JSON.parse(cachedProfileStr); } catch (_) {}
-      const hasCachedAddr = cachedProfile && (cachedProfile.area === "Self Pickup" || (cachedProfile.area && (cachedProfile.society || cachedProfile.first_name || cachedProfile.name)));
+      const hasCachedAddr = cachedProfile && (cachedProfile.area === "Self Pickup" || cachedProfile.area === "Porter" || (cachedProfile.area && (cachedProfile.society || cachedProfile.first_name || cachedProfile.name)));
 
       if (savedPhone && savedPin && hasCachedAddr) {
         S.phone = savedPhone;

@@ -1505,6 +1505,7 @@ function getKitchenSummary(date) {
       orders.push({
         Submission_ID: String(r.Submission_ID || ""),
         Customer_Name: (String(r.Source || "").trim() === "LS" && String(r.Customer_Name || "").trim().indexOf("[LS]") !== 0) ? "[LS] " + String(r.Customer_Name || "") : String(r.Customer_Name || ""),
+        Area: String(r.Area || ""),
         Meal_Type: meal,
         summary: summaryParts.join(", "),
         items: orderItems,
