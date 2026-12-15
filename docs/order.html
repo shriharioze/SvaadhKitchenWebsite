@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="robots" content="index, follow">
   <meta name="author" content="Svaadh Kitchen">
-  <meta name="app-version" content="v26.12.15.05">
+  <meta name="app-version" content="v26.12.15.06">
 
   <!-- PWA & Mobile Web App -->
   <link rel="manifest" href="manifest.json">
@@ -1652,50 +1652,168 @@
     }
 
     /* MANAGE ORDERS */
-    .order-manage-row {
-      padding: 12px 0;
-      border-bottom: 1px solid #f5f0eb;
+    @media (min-width: 640px) {
+      #manageOrdersPanel {
+        align-items: center;
+        padding: 20px;
+      }
+      #manageOrdersPanel .bill-modal-sheet {
+        max-width: 600px;
+        border-radius: 20px;
+        max-height: 88vh;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+        padding-top: 18px;
+      }
+      #manageOrdersPanel .bm-handle {
+        display: none;
+      }
     }
 
-    .order-manage-row:last-child {
-      border-bottom: none;
+    .order-manage-row {
+      background: #fcfaf8;
+      border: 1px solid #ece3da;
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-top: 9px;
+      margin-bottom: 0;
     }
 
     .omr-top {
       display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
     }
 
-    .omr-info {
+    .omr-head-check-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      width: 100%;
       min-width: 0;
     }
 
-    .omr-info .omr-title {
-      font-size: 0.85rem;
-      font-weight: 600;
-    }
-
-    .omr-info .omr-sub {
-      font-size: 0.74rem;
-      color: #888;
+    .omr-head-check-wrap > input[type="checkbox"] {
       margin-top: 2px;
     }
 
-    .omr-info .omr-locked {
+    .omr-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .omr-title-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .omr-title {
+      font-size: 0.87rem;
+      font-weight: 700;
+      color: #1e293b;
+      line-height: 1.3;
+    }
+
+    .omr-price {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #1E1240;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .omr-sub {
+      font-size: 0.75rem;
+      color: #64748b;
+      margin-top: 4px;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .omr-locked {
       font-size: 0.7rem;
       color: #1E1240;
       margin-top: 3px;
     }
 
+    .omr-chips-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .omr-chips-row > * {
+      margin-top: 0 !important;
+      vertical-align: middle;
+    }
+
     .omr-actions {
       display: flex;
-      gap: 6px;
-      flex-shrink: 0;
+      align-items: center;
+      gap: 5px;
       flex-wrap: wrap;
+      width: 100%;
       max-width: 100%;
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px dashed #e2d8cf;
+      box-sizing: border-box;
+    }
+
+    .omr-addr-btn,
+    .omr-swap-btn,
+    .omr-del-btn,
+    .omr-packed-chip {
+      min-height: 31px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      box-sizing: border-box;
+      font-family: inherit;
+    }
+
+    .omr-packed-chip {
+      color: #64748b;
+      background: #f1f5f9;
+      border: 1px dashed #cbd5e1;
+    }
+
+    @media (min-width: 370px) {
+      .omr-actions > :not(.omr-del-btn) ~ .omr-del-btn {
+        margin-left: auto;
+      }
+    }
+
+    @media (max-width: 480px) {
+      #manageOrdersPanel .bill-modal-sheet {
+        padding: 12px 12px 26px;
+      }
+      #manageOrdersPanel .collapsible-content {
+        padding: 8px 9px 10px;
+      }
+      #manageOrdersPanel .order-manage-row {
+        padding: 10px 10px;
+      }
+      .omr-addr-btn,
+      .omr-swap-btn,
+      .omr-del-btn,
+      .omr-packed-chip {
+        padding: 5px 7px;
+        font-size: 0.68rem;
+        gap: 3px;
+        min-height: 29px;
+      }
     }
 
     .omr-edit-btn {
@@ -1716,19 +1834,10 @@
 
     
     .omr-swap-btn {
-      padding: 5px 10px;
-      border-radius: 7px;
       border: 1.5px solid #fed7aa;
       background: #fff7ed;
       color: #9a3412;
-      font-size: 0.73rem;
-      font-weight: 700;
       cursor: pointer;
-      font-family: inherit;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      white-space: nowrap;
     }
     .omr-swap-btn:hover {
       background: #ffedd5;
@@ -1744,19 +1853,10 @@
     }
 
     .omr-addr-btn {
-      padding: 5px 10px;
-      border-radius: 7px;
       border: 1.5px solid #bfdbfe;
       background: #eff6ff;
       color: #1d4ed8;
-      font-size: 0.73rem;
-      font-weight: 700;
       cursor: pointer;
-      font-family: inherit;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      white-space: nowrap;
     }
     .omr-addr-btn:hover {
       background: #dbeafe;
@@ -1771,24 +1871,25 @@
       background: #1e3a8a;
     }
     .omr-addr-pill {
-      font-size: 0.72rem;
+      font-size: 0.73rem;
       color: #475569;
-      background: #f8fafc;
+      background: #ffffff;
       border: 1px solid #e2e8f0;
-      border-radius: 7px;
-      padding: 4px 8px;
-      margin: 5px 0 3px;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      max-width: 100%;
-      line-height: 1.35;
+      border-radius: 8px;
+      padding: 6px 9px;
+      margin: 7px 0 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      width: 100%;
+      box-sizing: border-box;
+      line-height: 1.4;
       overflow-wrap: anywhere;
       word-break: break-word;
     }
     [data-theme="dark"] .omr-addr-pill {
-      background: #272220;
-      border-color: #3f3834;
+      background: #1e1c21;
+      border-color: #3d3740;
       color: #cbd5e1;
     }
 
@@ -1823,15 +1924,17 @@
       border-radius: 99px;
     }
     .addr-book-add-btn {
-      padding: 6px 12px;
+      padding: 5px 10px;
       border-radius: 8px;
       border: 1.5px solid #2D1A5E;
       background: #fff;
       color: #2D1A5E;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 700;
       cursor: pointer;
       font-family: inherit;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .addr-book-add-btn:disabled {
       opacity: 0.5;
@@ -2226,16 +2329,33 @@
     }
     .mo-spend-text { font-size: 0.82rem; color: #5b3da8; font-weight: 600; }
     .mo-bulk-bar {
-      padding: 10px 14px;
+      padding: 9px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
       background: #fffaf0;
-      border-bottom: 1px solid #ffe0b2;
+      border: 1px solid #ffe0b2;
+      border-radius: 10px;
     }
     .mo-bulk-label { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; cursor: pointer; color: #e65100; font-weight: 600; }
+    .mo-neg-wallet-banner {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      font-size: 0.74rem;
+      line-height: 1.45;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .mo-neg-wallet-banner {
+      background: #3b1717;
+      border-color: #7f1d1d;
+      color: #fecaca;
+    }
     .mo-canc-row { border-left: 4px solid #f57c00; background: #fffaf5; }
     .mo-canc-box {
       margin-top: 10px;
@@ -2304,8 +2424,13 @@
       font-weight: 800;
       font-size: 0.88rem;
     }
-    [data-theme="dark"] .omr-info .omr-sub { color: #a8b0bc; }
-    [data-theme="dark"] .omr-info .omr-locked { color: #c4b5fd; }
+    [data-theme="dark"] .order-manage-row { background: #262328; border-color: #3a343d; }
+    [data-theme="dark"] .omr-title { color: #f1f5f9; }
+    [data-theme="dark"] .omr-price { color: #e9d5ff; }
+    [data-theme="dark"] .omr-sub { color: #a8b0bc; }
+    [data-theme="dark"] .omr-locked { color: #c4b5fd; }
+    [data-theme="dark"] .omr-actions { border-top-color: #3d3740; }
+    [data-theme="dark"] .omr-packed-chip { background: #1e293b; border-color: #475569; color: #cbd5e1; }
     [data-theme="dark"] .omr-edit-btn { background: #2c2c2c; border-color: #444; color: #e2e8f0; }
     [data-theme="dark"] .omr-edit-btn:hover { border-color: #a78bfa; color: #ede9fe; }
     [data-theme="dark"] .mo-wallet-card { background: linear-gradient(135deg, #132a1c, #1c2420); border-color: #245334; }
@@ -2320,7 +2445,42 @@
     [data-theme="dark"] .mo-oa-cycle-val { color: #e2e8f0; }
     [data-theme="dark"] .mo-spend-chip { background: #261b3d; border-color: #4c3575; }
     [data-theme="dark"] .mo-spend-text { color: #ddd6fe; }
-    [data-theme="dark"] .mo-bulk-bar { background: #2b2116; border-bottom-color: #5c3d1e; }
+    [data-theme="dark"] .mo-bulk-bar { background: #2b2116; border-color: #5c3d1e; }
+
+    /* Swap Sabji Modal Dark Mode */
+    .swap-card {
+      background: #ffffff;
+      color: #1e293b;
+      border-radius: 18px;
+      max-width: 440px;
+      width: 100%;
+      max-height: calc(100vh - 28px);
+      max-height: calc(100dvh - 28px);
+      overflow-y: auto;
+      margin: auto;
+      box-shadow: 0 16px 50px rgba(0, 0, 0, 0.3);
+    }
+    .swap-single-box { background: #fff7ed; border: 1.5px solid #fed7aa; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+    .swap-opt-card { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1.5px solid #e2e8f0; border-radius: 12px; background: #ffffff; color: #1e293b; cursor: pointer; transition: all 0.15s ease; margin-bottom: 0; }
+    .swap-opt-card.active { border-color: #ea580c; background: #fff7ed; }
+    .swap-sub { font-size: 0.78rem; color: #64748b; }
+    .swap-qty-bar { display: flex; align-items: center; justify-content: space-between; background: #f8fafc; padding: 10px 14px; border-radius: 10px; border: 1px solid #e2e8f0; margin-bottom: 14px; color: #334155; }
+    .swap-info-note { font-size: 0.74rem; color: #64748b; line-height: 1.45; margin-bottom: 16px; background: #f1f5f9; padding: 10px 12px; border-radius: 8px; }
+    .swap-cancel-btn { flex: 1; padding: 11px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; color: #475569; font-weight: 700; font-size: 0.86rem; cursor: pointer; font-family: inherit; }
+    [data-theme="dark"] .swap-card { background: #1e1b29; color: #f1f5f9; }
+    [data-theme="dark"] .swap-single-box { background: #2d1b12; border-color: #9a3412; }
+    [data-theme="dark"] .swap-single-box [style*="color:#1e293b"] { color: #f8fafc !important; }
+    [data-theme="dark"] .swap-single-box [style*="color:#15803d"] { color: #4ade80 !important; }
+    [data-theme="dark"] .swap-single-box [style*="color:#9a3412"] { color: #fdba74 !important; }
+    [data-theme="dark"] .swap-single-box [style*="color:#16a34a"] { color: #86efac !important; }
+    [data-theme="dark"] .swap-opt-card { background: #262233; border-color: #423b57; color: #f1f5f9; }
+    [data-theme="dark"] .swap-opt-card.active { background: #3b1c0c; border-color: #f97316; }
+    [data-theme="dark"] .swap-opt-card [style*="color:#1e293b"] { color: #f8fafc !important; }
+    [data-theme="dark"] .swap-opt-card [style*="color:#15803d"] { color: #4ade80 !important; }
+    [data-theme="dark"] .swap-sub { color: #94a3b8 !important; }
+    [data-theme="dark"] .swap-qty-bar { background: #262233; border-color: #423b57; color: #e2e8f0; }
+    [data-theme="dark"] .swap-info-note { background: #262233; color: #cbd5e1; }
+    [data-theme="dark"] .swap-cancel-btn { background: #2a2638; border-color: #4b4462; color: #e2e8f0; }
     [data-theme="dark"] .mo-bulk-label { color: #fdba74; }
     [data-theme="dark"] .mo-canc-row { background: #25201c; border-left-color: #f97316; }
     [data-theme="dark"] .mo-canc-row .omr-title { color: #cbd5e1; }
@@ -2758,18 +2918,14 @@
     }
 
     .omr-del-btn {
-      padding: 5px 10px;
-      border-radius: 7px;
-      border: 1.5px solid #fcc;
+      border: 1.5px solid #fecaca;
       background: #fff5f4;
-      color: #1E1240;
-      font-size: 0.73rem;
+      color: #b91c1c;
       cursor: pointer;
-      font-family: inherit;
     }
 
     .omr-del-btn:hover {
-      background: #fde8e5;
+      background: #fee2e2;
     }
 
     .omr-del-btn:disabled,
@@ -3438,7 +3594,7 @@
       border-top: none;
       border-bottom-left-radius: 12px;
       border-bottom-right-radius: 12px;
-      padding: 4px 16px 12px;
+      padding: 10px 12px 12px;
       background: #fff;
       animation: slideDown 0.3s ease-out;
     }
@@ -6671,7 +6827,7 @@
     // ═══════════════════════════════════════════════════════════
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz-wwECc_mSh949babtRt8OAvFbnJJzH5X9JS_PsN-f-IMHeYkQMj54fwXRs6PevK0W/exec"; // PRODUCTION
     // Read claude.md and bump version number for pages with changes
-    const APP_VERSION = "v26.12.15.05";
+    const APP_VERSION = "v26.12.15.06";
     const UPI_VPA = "9819969682@hdfc";
     const UPI_NAME = "Svaadh Kitchen";
     let FREE_AREAS = ["Bhosale Nagar"];   // populated dynamically from API
@@ -15997,10 +16153,10 @@
       overlay.id = "orderVerifyModal";
       overlay.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:60000;display:flex;align-items:center;justify-content:center;padding:20px;";
       overlay.innerHTML =
-        '<div style="background:#fff;border-radius:20px;max-width:400px;width:100%;padding:24px 20px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,0.3);">' +
+        '<div class="mg-card" style="border-radius:20px;max-width:400px;width:100%;padding:24px 20px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,0.3);">' +
           '<div id="ovmIcon" style="font-size:2.4rem;margin-bottom:8px;">⏳</div>' +
-          '<div id="ovmTitle" style="font-size:1.1rem;font-weight:800;color:#0369a1;margin-bottom:12px;">Confirming your order…</div>' +
-          '<div id="ovmBody" style="font-size:0.85rem;color:#075985;line-height:1.6;text-align:left;background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;padding:14px;margin-bottom:8px;">' +
+          '<div id="ovmTitle" class="mg-title" style="font-size:1.1rem;font-weight:800;margin-bottom:12px;">Confirming your order…</div>' +
+          '<div id="ovmBody" class="mg-info-box" style="font-size:0.85rem;line-height:1.6;text-align:left;border-radius:12px;padding:14px;margin-bottom:8px;">' +
             'Hang tight — we\'re checking with our servers. During busy hours this can take a minute or two.<br><br>' +
             '🔒 <b>Please don\'t pay or place the order again.</b> If it went through, it\'ll appear here automatically.' +
           '</div>' +
@@ -17340,7 +17496,7 @@
             <button onclick="openWalletTxn()" class="mo-wallet-link" style="background:none;border:none;padding:0;font-size:0.75rem;cursor:pointer;text-decoration:underline;font-weight:600;">View History</button>
           </div>
         </div>
-        ${_isNegRegWallet ? `<div style="margin-top:10px;padding:9px 11px;border-radius:9px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:0.74rem;line-height:1.45;font-weight:600;">⚠️ Negative wallet balance (<b>-₹${Math.abs(wb)}</b>) — this will be automatically adjusted on your next order, or you can recharge above.</div>` : ''}
+        ${_isNegRegWallet ? `<div class="mo-neg-wallet-banner">⚠️ Negative wallet balance (<b>-₹${Math.abs(wb)}</b>) — this will be automatically adjusted on your next order, or you can recharge above.</div>` : ''}
       </div>
     `;
 
@@ -17526,7 +17682,7 @@
             const isPackedRow = !!o.packed;
             const addrBtnHtml = (!cutoffCrossed && !o.deliveredAt)
               ? (isPackedRow
-                  ? `<span style="font-size:0.68rem;color:#64748b;padding:4px 7px;border:1px dashed #cbd5e1;border-radius:7px;" title="Already packed — address cannot be changed">📦 Packed</span>`
+                  ? `<span class="omr-packed-chip" title="Already packed — address cannot be changed">📦 Packed</span>`
                   : `<button class="omr-addr-btn" onclick="openManageOrderAddressModal('${o.rowId}','${o.date}','${o.meal}')" title="Change delivery address or pickup mode before cutoff">📍 Change Address</button>`)
               : "";
 
@@ -17569,26 +17725,28 @@
               myGateChipHtml = `<button type="button" class="${chipCls}" onclick="openManageOrderMyGateModal('${o.rowId}','${o.date}','${o.meal}',${!!o.is_bulk},'${safeCodeArg}')" title="Add or update MyGate 6-digit pre-approval code">${chipLbl}</button>`;
             }
 
+            const chipsHtml = (trackHtml || payChip || myGateChipHtml)
+              ? `<div class="omr-chips-row">${trackHtml ? trackHtml : ""}${payChip}${myGateChipHtml}</div>`
+              : "";
+            const actionsHtml = (addrBtnHtml || swapSabjiBtnHtml || delBtnHtml)
+              ? `<div class="omr-actions">${addrBtnHtml}${swapSabjiBtnHtml}${delBtnHtml}</div>`
+              : "";
+
             return `<div class="order-manage-row">
           <div class="omr-top">
-            <div style="display:flex; align-items:center; gap:12px; flex:1; min-width:0;">
+            <div class="omr-head-check-wrap">
               ${checkboxHtml}
-              <div class="omr-info" style="flex:1;">
+              <div class="omr-title-row">
                 <div class="omr-title">${formatDate(o.date)} — ${o.meal}</div>
-                <div class="omr-sub">${o.summaryParts.join(", ")} · ₹${o.totalSum}</div>
-                ${addrPillHtml}
-                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                  ${trackHtml ? trackHtml : ""}
-                  ${payChip}
-                  ${myGateChipHtml}
-                </div>
+                <div class="omr-price">₹${o.totalSum}</div>
               </div>
             </div>
-            <div class="omr-actions">
-              ${addrBtnHtml}
-              ${swapSabjiBtnHtml}
-              ${delBtnHtml}
+            <div class="omr-info">
+              <div class="omr-sub">${o.summaryParts.join(", ")}</div>
+              ${addrPillHtml}
+              ${chipsHtml}
             </div>
+            ${actionsHtml}
           </div>
         </div>`;
           }).join("");
@@ -17676,8 +17834,11 @@
             return `<div class="order-manage-row mo-canc-row">
           <div class="omr-top">
             <div class="omr-info">
-              <div class="omr-title" style="color:#888;">${formatDate(o.date)} — ${o.meal}</div>
-              <div class="omr-sub" style="color:#999;">${o.summaryParts.join(", ")} · ₹${o.totalSum}</div>
+              <div class="omr-title-row">
+                <div class="omr-title" style="color:#888;">${formatDate(o.date)} — ${o.meal}</div>
+                <div class="omr-price" style="color:#888;">₹${o.totalSum}</div>
+              </div>
+              <div class="omr-sub" style="color:#999;">${o.summaryParts.join(", ")}</div>
               <div class="mo-canc-box">
                 <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
                    <span style="font-size:1rem;">🚫</span> <strong>Cancelled</strong>
@@ -17707,12 +17868,15 @@
             const isCutoffToday = (o.date === today);
             // items_raw may be present for "Order Again"
             const itemsRawAttr = o.items_raw ? ` data-items='${JSON.stringify(o.items_raw).replace(/'/g,"&#39;")}'` : '';
-            return `<div class="order-manage-row mo-past-row" style="opacity:${isCutoffToday ? '1' : '0.78'};">
+            return `<div class="order-manage-row mo-past-row" style="opacity:${isCutoffToday ? '1' : '0.84'};">
           <div class="omr-top">
             <div class="omr-info">
-              <div class="omr-title" style="color:#666;">${formatDate(o.date)} — ${o.meal}</div>
-              <div class="omr-sub">${o.summaryParts.join(", ")} · ₹${o.totalSum}</div>
-              <div style="display:flex;align-items:center;gap:6px;margin-top:5px;flex-wrap:wrap;">
+              <div class="omr-title-row">
+                <div class="omr-title" style="color:#666;">${formatDate(o.date)} — ${o.meal}</div>
+                <div class="omr-price">₹${o.totalSum}</div>
+              </div>
+              <div class="omr-sub">${o.summaryParts.join(", ")}</div>
+              <div class="omr-chips-row">
                 ${(function(){
                   const m = (o.payment_method || "").toLowerCase();
                   const label = m.includes("wallet") ? "💳 Wallet"
@@ -20228,7 +20392,7 @@
       el = document.createElement("div");
       el.id = "bulkModal";
       el.style.cssText = "position:fixed;inset:0;z-index:55000;background:rgba(0,0,0,0.55);display:none;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto;";
-      el.innerHTML = '<div id="bulkCard" style="background:#fff;border-radius:18px;max-width:460px;width:100%;margin:auto;box-shadow:0 16px 50px rgba(0,0,0,0.3);overflow:hidden;"></div>';
+      el.innerHTML = '<div id="bulkCard" style="background:#fff;color:#1e293b;border-radius:18px;max-width:460px;width:100%;margin:auto;box-shadow:0 16px 50px rgba(0,0,0,0.3);overflow:hidden;"></div>';
       document.body.appendChild(el);
       el.addEventListener("click", function (e) { if (e.target === el) closeBulkFlow(); });
       return el;
@@ -20312,7 +20476,7 @@
       el = document.createElement("div");
       el.id = "swapSabjiModal";
       el.style.cssText = "position:fixed;inset:0;z-index:55000;background:rgba(0,0,0,0.55);display:none;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto;";
-      el.innerHTML = '<div id="swapSabjiCard" style="background:#fff;border-radius:18px;max-width:440px;width:100%;margin:auto;box-shadow:0 16px 50px rgba(0,0,0,0.3);overflow:hidden;"></div>';
+      el.innerHTML = '<div id="swapSabjiCard" class="swap-card"></div>';
       document.body.appendChild(el);
       el.addEventListener("click", function (e) { if (e.target === el) closeSwapSabjiModal(); });
       return el;
@@ -20429,36 +20593,36 @@
       let optionsHtml = "";
       if (options.length === 1) {
         optionsHtml = `
-          <div style="background:#fff7ed;border:1.5px solid #fed7aa;border-radius:12px;padding:14px;margin-bottom:14px;">
+          <div class="swap-single-box">
             <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
-              <div style="flex:1;">
+              <div style="flex:1;min-width:0;">
                 <div style="font-size:0.68rem;color:#9a3412;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;">Current Sabji</div>
                 <div style="font-size:0.92rem;font-weight:700;color:#1e293b;margin-top:2px;">${selectedOpt.fromTitle}</div>
-                <div style="font-size:0.78rem;color:#64748b;margin-top:1px;">${selectedOpt.fromSubtitle}</div>
+                <div class="swap-sub" style="margin-top:1px;">${selectedOpt.fromSubtitle}</div>
               </div>
-              <div style="font-size:1.3rem;color:#ea580c;padding-top:6px;font-weight:800;">➔</div>
-              <div style="flex:1;text-align:right;">
+              <div style="font-size:1.3rem;color:#ea580c;padding-top:6px;font-weight:800;flex-shrink:0;">➔</div>
+              <div style="flex:1;min-width:0;text-align:right;">
                 <div style="font-size:0.68rem;color:#16a34a;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;">New Sabji</div>
                 <div style="font-size:0.92rem;font-weight:700;color:#15803d;margin-top:2px;">${selectedOpt.toTitle}</div>
-                <div style="font-size:0.78rem;color:#64748b;margin-top:1px;">${selectedOpt.toSubtitle}</div>
+                <div class="swap-sub" style="margin-top:1px;">${selectedOpt.toSubtitle}</div>
               </div>
             </div>
           </div>
         `;
       } else {
         optionsHtml = `
-          <div style="font-size:0.8rem;color:#475569;font-weight:600;margin-bottom:8px;">Choose which sabji to swap:</div>
+          <div class="swap-sub" style="font-size:0.8rem;font-weight:600;margin-bottom:8px;">Choose which sabji to swap:</div>
           <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
             ${options.map((opt, i) => {
               const isChecked = (i === selectedIdx);
               return `
-                <label style="display:flex;align-items:center;gap:10px;padding:12px 14px;border:1.5px solid ${isChecked ? '#ea580c' : '#e2e8f0'};border-radius:12px;background:${isChecked ? '#fff7ed' : '#fff'};cursor:pointer;transition:all 0.15s ease;">
-                  <input type="radio" name="swapChoice" value="${i}" ${isChecked ? 'checked' : ''} onchange="_onSwapRadioChange(${i})" style="accent-color:#ea580c;width:17px;height:17px;cursor:pointer;">
-                  <div style="flex:1;font-size:0.83rem;line-height:1.4;">
+                <label class="swap-opt-card ${isChecked ? 'active' : ''}">
+                  <input type="radio" name="swapChoice" value="${i}" ${isChecked ? 'checked' : ''} onchange="_onSwapRadioChange(${i})" style="accent-color:#ea580c;width:17px;height:17px;flex-shrink:0;padding:0;margin:0;cursor:pointer;">
+                  <div style="flex:1;min-width:0;font-size:0.83rem;line-height:1.4;">
                     <span style="font-weight:700;color:#1e293b;">${opt.fromTitle}</span>
                     <span style="color:#ea580c;font-weight:800;margin:0 4px;">➔</span>
                     <span style="font-weight:700;color:#15803d;">${opt.toTitle}</span>
-                    <div style="font-size:0.72rem;color:#64748b;">${opt.fromSubtitle} ➔ ${opt.toSubtitle}</div>
+                    <div class="swap-sub" style="font-size:0.72rem;">${opt.fromSubtitle} ➔ ${opt.toSubtitle}</div>
                   </div>
                 </label>
               `;
@@ -20470,9 +20634,9 @@
       let qtySelectorHtml = "";
       if (selectedOpt.qty > 1) {
         qtySelectorHtml = `
-          <div style="display:flex;align-items:center;justify-content:space-between;background:#f8fafc;padding:10px 14px;border-radius:10px;border:1px solid #e2e8f0;margin-bottom:14px;">
-            <span style="font-size:0.82rem;color:#334155;font-weight:600;">Quantity to swap:</span>
-            <select id="swapSabjiQtySelect" style="padding:4px 8px;border-radius:6px;border:1px solid #cbd5e1;font-weight:700;font-size:0.85rem;">
+          <div class="swap-qty-bar">
+            <span style="font-size:0.82rem;font-weight:600;">Quantity to swap:</span>
+            <select id="swapSabjiQtySelect" style="width:auto;padding:4px 8px;border-radius:6px;border:1px solid #cbd5e1;font-weight:700;font-size:0.85rem;">
               ${Array.from({length: selectedOpt.qty}, (_, i) => `<option value="${i+1}" ${i+1===selectedOpt.qty ? 'selected' : ''}>${i+1} portion${i > 0 ? 's' : ''}</option>`).join("")}
             </select>
           </div>
@@ -20490,11 +20654,11 @@
         <div style="padding:18px 20px;">
           ${optionsHtml}
           ${qtySelectorHtml}
-          <div style="font-size:0.74rem;color:#64748b;line-height:1.45;margin-bottom:16px;background:#f1f5f9;padding:10px 12px;border-radius:8px;">
+          <div class="swap-info-note">
             ℹ️ <b>Strict Size Rule:</b> 250ml swaps with 250ml only, and 100ml with 100ml only. Identical price — your total bill and wallet balance remain unchanged.
           </div>
           <div style="display:flex;gap:10px;">
-            <button onclick="closeSwapSabjiModal()" style="flex:1;padding:11px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#475569;font-weight:700;font-size:0.86rem;cursor:pointer;">Cancel</button>
+            <button onclick="closeSwapSabjiModal()" class="swap-cancel-btn">Cancel</button>
             <button onclick="_doExecuteSabjiSwap('${rowId}', '${selectedOpt.fromCol}', '${selectedOpt.toCol}')" style="flex:1.2;padding:11px;border:none;border-radius:10px;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;font-weight:800;font-size:0.88rem;cursor:pointer;box-shadow:0 3px 10px rgba(234,88,12,0.3);">Confirm Swap</button>
           </div>
         </div>
