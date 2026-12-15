@@ -1420,15 +1420,18 @@ function hdfc_savePendingOrder(body) {
           const bfSoc = String(bfObj.society || _pendingMealAddrs.Breakfast?.society || _pendingProfile.society || "");
           const bfWing = String(bfObj.wing || _pendingMealAddrs.Breakfast?.wing || _pendingProfile.wing || "");
           const bfFlat = String(bfObj.flat || _pendingMealAddrs.Breakfast?.flat || _pendingProfile.flat || "");
+          const bfArea = String(bfObj.area || _pendingMealAddrs.Breakfast?.area || _pendingProfile.area || "");
           const incomingAk = typeof _makeAddrKey === "function" ? _makeAddrKey(bfSoc, bfWing, bfFlat) : "";
           let hasExactStop = false;
-          if (incomingAk) {
+          if (incomingAk || (bfSoc && bfFlat)) {
             try {
               const ss = getSpreadsheet();
               const ws = getOrCreateTab(ss, TAB_ORDERS, []);
               const recentRows = getRecentRows(ws, 2000);
               const delIdx = _activeDeliveryIndex(recentRows, dateKey);
-              if (delIdx && delIdx.Breakfast && delIdx.Breakfast.addr && delIdx.Breakfast.addr[incomingAk]) {
+              if (typeof _activeDeliveryHasExactMatch === "function") {
+                hasExactStop = _activeDeliveryHasExactMatch(delIdx && delIdx.Breakfast, bfSoc, bfWing, bfFlat, bfArea);
+              } else if (incomingAk && delIdx && delIdx.Breakfast && delIdx.Breakfast.addr && delIdx.Breakfast.addr[incomingAk]) {
                 hasExactStop = true;
               }
             } catch (err) {

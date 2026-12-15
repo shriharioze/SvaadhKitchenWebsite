@@ -785,6 +785,10 @@ function seedCanonicalSocietyAliases(commit) {
     ["*kumar paradise", "Kumar Paradise"],
     ["Kumar Prospera", "Kumar Prospera"],
     ["*kumar prospera", "Kumar Prospera"],
+    ["Kumar Parc Residence", "Kumar Parc Residence"],
+    ["*kumar parc", "Kumar Parc Residence"],
+    ["*kumar park residence", "Kumar Parc Residence"],
+    ["*kumarparc", "Kumar Parc Residence"],
 
     // Vrindavan Heights
     ["Vrindavan Heights", "Vrindavan Heights"],
@@ -880,6 +884,7 @@ function _getCanonicalSocietyDisplay(s) {
     "jasminium": "Jasminium",
     "kumarparadise": "Kumar Paradise",
     "kumarprospera": "Kumar Prospera",
+    "kumarparcresidence": "Kumar Parc Residence",
     "vrindavanheights": "Vrindavan Heights",
     "citycenter": "City Centre",
     "47east": "47 East",
@@ -912,14 +917,29 @@ function _getCanonicalSocietyDisplay(s) {
 
 // Canonical matching key: base-normalize, then exact-alias, then contains-rules.
 // "T43 2502 Gold Tower" → "t432502goldtower" → (contains '*gold tower') → "goldtower".
+// Strip trailing landmark clauses ("beside ...", "near ...", "opp ...") and lane/gate/survey metadata while keeping core society words & building numbers.
+function _stripSocietyNoise(s) {
+  var raw = String(s == null ? "" : s).trim().replace(/\s+/g, " ");
+  if (!raw) return "";
+  var stripped = raw.replace(/^(.{2,}?)[,\s]+\b(?:near|nr\.?|beside|opp(?:osite)?|behind|in\s*front\s*of|next\s*to|facing|towards|above|below|off)\b[\s\S]*$/i, "$1").trim();
+  stripped = stripped.replace(/[,;\-\s]*\b(?:lane|gall?i|road|rd|gate|sr|s\.?r\.?|survey)\s*(?:no\.?|number|#)?\s*\d*[a-z]?\b[,;\-\s]*/gi, " ").replace(/^[,;\-\s]+|[,;\-\s]+$/g, "").replace(/\s+/g, " ").trim();
+  return stripped.length >= 2 ? stripped : raw;
+}
+
+// Canonical matching key: strip landmarks safely, then exact-alias, tower-rule, contains-rules, and built-in fallbacks.
+// Prevents landmark suffixes (e.g. "Kumar parc beside ... near amanora mall") from splitting stops or triggering wrong aliases.
 function _normSocietyKey(s) {
-  const base = _normSocietyBase(s);
-  if (!base) return "";
+  const rawBase = _normSocietyBase(s);
+  if (!rawBase) return "";
+  const stripped = _stripSocietyNoise(s);
+  const stripBase = _normSocietyBase(stripped) || rawBase;
   const m = _societyAliasMap();
-  if (m.exact && m.exact[base]) return m.exact[base];
+  if (m.exact && m.exact[rawBase]) return m.exact[rawBase];
+  if (m.exact && stripBase !== rawBase && m.exact[stripBase]) return m.exact[stripBase];
 
   // Cybercity Towers 1-12: preserve tower distinction so it doesn't collapse into generic "cybercity"
-  var ccMatch = base.match(/cybercity.*tower(\d{1,2})|tower(\d{1,2}).*cybercity/);
+  var ccMatch = stripBase.match(/cybercity.*tower(\d{1,2})|tower(\d{1,2}).*cybercity/) ||
+                rawBase.match(/cybercity.*tower(\d{1,2})|tower(\d{1,2}).*cybercity/);
   if (ccMatch) {
     var tNum = parseInt(ccMatch[1] || ccMatch[2], 10);
     if (tNum >= 1 && tNum <= 12) return "cybercitytower" + tNum;
@@ -927,22 +947,158 @@ function _normSocietyKey(s) {
 
   const rules = m.contains || [];
   for (var i = 0; i < rules.length; i++) {
-    if (base.indexOf(rules[i][0]) !== -1) return rules[i][1];
+    if (stripBase.indexOf(rules[i][0]) !== -1) return rules[i][1];
   }
-  // Built-in typo corrections for persistent customer misspellings that bypass
-  // the sheet's *laburnum contains rule (character transpositions like "labrunum"
-  // don't contain "laburnum"). These supplement the alias sheet as a safety net.
-  if (base.indexOf("labrunum") !== -1 || base.indexOf("labranum") !== -1 ||
-      base.indexOf("luburnum") !== -1 || base.indexOf("lumburnum") !== -1 ||
-      base.indexOf("labournam") !== -1) return "laburnumpark";
-  if (base === "cosmo") return "cosmos"; // exact match only — avoids "cosmopolis"
-  if (base.indexOf("serenity") === -1 && (
-      base.indexOf("gandharv") !== -1 || base.indexOf("gandharva") !== -1 ||
-      base.indexOf("gamdharv") !== -1 || base.indexOf("gandharav") !== -1 ||
-      base.indexOf("gandhar") !== -1)) {
+  // Built-in typo & landmark-resilient fallbacks (safety net alongside SK_Society_Aliases)
+  if (stripBase.indexOf("labrunum") !== -1 || stripBase.indexOf("labranum") !== -1 ||
+      stripBase.indexOf("luburnum") !== -1 || stripBase.indexOf("lumburnum") !== -1 ||
+      stripBase.indexOf("labournam") !== -1) return "laburnumpark";
+  if (stripBase === "cosmo" || rawBase === "cosmo") return "cosmos"; // exact match only — avoids "cosmopolis"
+  if (stripBase.indexOf("serenity") === -1 && (
+      stripBase.indexOf("gandharv") !== -1 || stripBase.indexOf("gandharva") !== -1 ||
+      stripBase.indexOf("gamdharv") !== -1 || stripBase.indexOf("gandharav") !== -1 ||
+      stripBase.indexOf("gandhar") !== -1)) {
     return "gandharvcapital";
   }
-  return base;
+  if (stripBase.indexOf("kumarparc") !== -1 || stripBase === "kumarpark" ||
+      stripBase.indexOf("kumarparkresidence") !== -1 ||
+      (stripBase.indexOf("kumarpark") !== -1 &&
+       stripBase.indexOf("kumarparadise") === -1 &&
+       stripBase.indexOf("kumarprospera") === -1 &&
+       stripBase.indexOf("kumarpebble") === -1)) {
+    return "kumarparcresidence";
+  }
+  return stripBase;
+}
+
+var _SOC_STOP_TOKENS = {
+  "the": 1, "of": 1, "and": 1, "at": 1, "in": 1, "on": 1, "no": 1, "nr": 1,
+  "building": 1, "bldg": 1, "soc": 1, "society": 1, "socity": 1, "chs": 1,
+  "coop": 1, "housing": 1, "wing": 1, "flat": 1, "floor": 1, "flr": 1,
+  "unit": 1, "room": 1, "mhada": 1, "lane": 1, "road": 1, "rd": 1,
+  "marg": 1, "street": 1, "st": 1, "chowk": 1, "pune": 1
+};
+var _SOC_OPT_SUFFIX_TOKENS = {
+  "residence": 1, "apartment": 1, "tower": 1, "height": 1, "enclave": 1,
+  "park": 1, "garden": 1, "complex": 1, "plaza": 1, "arcade": 1, "avenue": 1,
+  "crest": 1, "crown": 1, "court": 1, "meadow": 1, "green": 1, "palm": 1,
+  "estate": 1, "villa": 1, "home": 1
+};
+var _SOC_GENERIC_BUILDERS = {
+  "kumar": 1, "ganga": 1, "marvel": 1, "gera": 1, "vtp": 1, "godrej": 1,
+  "amanora": 1, "rohan": 1, "mantra": 1, "pristine": 1, "kolte": 1, "patil": 1,
+  "panchshil": 1, "konark": 1, "eisha": 1, "suyog": 1, "venkatesh": 1,
+  "shree": 1, "shri": 1, "sai": 1, "om": 1, "sri": 1, "new": 1,
+  "royal": 1, "green": 1, "golden": 1, "silver": 1, "sunrise": 1, "sun": 1
+};
+
+function _extractSocietyProfile(s) {
+  var cleaned = _stripSocietyNoise(s).toLowerCase();
+  var rawTokens = cleaned.match(/[a-z0-9]+/g) || [];
+  var all = [], allSeen = {};
+  for (var i = 0; i < rawTokens.length; i++) {
+    var t = rawTokens[i];
+    if (_SOC_STOP_TOKENS[t]) continue;
+    if (t === "parc") t = "park";
+    else if (t === "residence" || t === "residences" || t === "residency" || t === "residencies") t = "residence";
+    else if (t === "apartment" || t === "apartments" || t === "apt" || t === "apts") t = "apartment";
+    else if (t === "tower" || t === "towers" || t === "twr") t = "tower";
+    else if (t === "height" || t === "heights" || t === "hts") t = "height";
+    else if (t === "garden" || t === "gardens" || t === "grdn") t = "garden";
+    else if (t === "enclave" || t === "enclaves") t = "enclave";
+    else if (t === "homes" || t === "home") t = "home";
+    else if (t === "greens") t = "green";
+    else if (t === "palms") t = "palm";
+    else if (t === "meadows") t = "meadow";
+    else if (t === "villas") t = "villa";
+    else if (t === "ph") t = "phase";
+    if (!allSeen[t]) { allSeen[t] = 1; all.push(t); }
+  }
+  var core = all.filter(function (t) { return !_SOC_OPT_SUFFIX_TOKENS[t]; });
+  if (!core.length) core = all.slice();
+  var nums = all.filter(function (t) { return /^\d+$/.test(t); });
+  return { all: all, core: core, nums: nums };
+}
+
+function _socTokenEditDist1(a, b) {
+  if (a === b) return true;
+  if (/^\d+$/.test(a) || /^\d+$/.test(b)) return false;
+  if (a.length < 5 || b.length < 5) return false;
+  if (Math.abs(a.length - b.length) > 1) return false;
+  var i = 0, j = 0, diffs = 0;
+  while (i < a.length && j < b.length) {
+    if (a.charAt(i) === b.charAt(j)) { i++; j++; continue; }
+    diffs++;
+    if (diffs > 1) return false;
+    if (a.length > b.length) i++;
+    else if (b.length > a.length) j++;
+    else { i++; j++; }
+  }
+  if (i < a.length || j < b.length) diffs++;
+  return diffs <= 1;
+}
+
+function _societiesMatchSameUnit(profA, profB) {
+  if (!profA || !profB || !profA.core.length || !profB.core.length) return false;
+  // Distinguishing numeric tokens (e.g. Heliconia 1 vs Heliconia 2, Sector 1 vs 2) must match if present on both
+  if (profA.nums.length || profB.nums.length) {
+    if (profA.nums.length !== profB.nums.length) return false;
+    var nA = profA.nums.slice().sort().join(",");
+    var nB = profB.nums.slice().sort().join(",");
+    if (nA !== nB) return false;
+  }
+  var shorter = profA.core.length <= profB.core.length ? profA.core : profB.core;
+  var longer  = profA.core.length <= profB.core.length ? profB.core : profA.core;
+  for (var i = 0; i < shorter.length; i++) {
+    var tok = shorter[i];
+    var found = false;
+    for (var j = 0; j < longer.length; j++) {
+      if (_socTokenEditDist1(tok, longer[j])) { found = true; break; }
+    }
+    if (!found) return false;
+  }
+  if (shorter.length === longer.length) return true;
+  // Strict subset only allowed if shorter has >=2 proper tokens OR >=1 unique non-generic society token
+  if (shorter.length >= 2) return true;
+  var single = shorter[0];
+  return single.length >= 4 && !_SOC_GENERIC_BUILDERS[single] && !_SOC_OPT_SUFFIX_TOKENS[single];
+}
+
+function _normAreaForSlotMatch(areaRaw) {
+  return String(areaRaw == null ? "" : areaRaw).toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+function _findAddrSlotMatch(addrEntries, parsedAddr, areaRaw, societyRaw) {
+  if (!addrEntries || !addrEntries.length || !parsedAddr || !parsedAddr.flat) return null;
+  var areaKey = _normAreaForSlotMatch(areaRaw);
+  if (!areaKey) return null;
+  var prof = _extractSocietyProfile(societyRaw || parsedAddr.society || "");
+  if (!prof.core.length) return null;
+  for (var i = 0; i < addrEntries.length; i++) {
+    var e = addrEntries[i];
+    if (e.flat !== parsedAddr.flat || e.wing !== parsedAddr.wing || e.areaKey !== areaKey) continue;
+    if (_societiesMatchSameUnit(prof, e.socProf)) return e;
+  }
+  return null;
+}
+
+function _recordAddrSlotEntry(seenAddrs, addrEntries, parsedAddr, areaRaw, societyRaw, leaderInfo) {
+  if (!parsedAddr) return;
+  if (parsedAddr.addrKey && seenAddrs) seenAddrs[parsedAddr.addrKey] = leaderInfo;
+  if (addrEntries && parsedAddr.flat) {
+    var areaKey = _normAreaForSlotMatch(areaRaw);
+    var prof = _extractSocietyProfile(societyRaw || parsedAddr.society || "");
+    if (areaKey && prof.core.length) {
+      addrEntries.push({
+        addrKey: parsedAddr.addrKey || "",
+        areaKey: areaKey,
+        wing: parsedAddr.wing,
+        flat: parsedAddr.flat,
+        socProf: prof,
+        leader: leaderInfo
+      });
+    }
+  }
 }
 
 // AUDIT (editor or ?action=listSocieties): every distinct society/building spelling
@@ -994,7 +1150,7 @@ function _parseWingAndFlat(wingRaw, flatRaw, societyRaw) {
     : (typeof _normSocietyBase === "function" ? _normSocietyBase(societyRaw || "") : String(societyRaw || "").toLowerCase().replace(/[^a-z0-9]/g, ""));
 
   var wRaw = String(wingRaw || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
-  var w = wRaw.replace(/^(wing|block|tower|building)/, "").trim();
+  var w = wRaw.replace(/^(wing|block|tower|building)/, "").replace(/(wing|block|tower|building)$/, "").trim();
 
   // If wing contains society or society contains wing (redundancy), e.g. "Jasminium Socity" vs "Jasminium"
   if (w && s) {
@@ -1047,8 +1203,11 @@ function _parseWingAndFlat(wingRaw, flatRaw, societyRaw) {
   }
 
   // Final wing: prioritize explicitly provided wing if valid, else extracted wing from flat string
-  var finalWing = w || extractedWing;
   var finalFlat = extractedFlat;
+  if (w && finalFlat && w.length > finalFlat.length && w.slice(-finalFlat.length) === finalFlat && /^[a-z]+\d*$/.test(w.slice(0, -finalFlat.length))) {
+    w = w.slice(0, -finalFlat.length);
+  }
+  var finalWing = w || extractedWing;
   var addrKey = (finalFlat && s) ? "addr|" + finalWing + "|" + finalFlat + "|" + s : "";
 
   return { wing: finalWing, flat: finalFlat, society: s, addrKey: addrKey };
@@ -1071,9 +1230,9 @@ function _makeAddrKey(society, wing, flat) {
 // and waives the ₹40 breakfast minimum when an active delivery is already going to their exact flat.
 function _activeDeliveryIndex(rows, dateStr) {
   const out = { 
-    Breakfast: { soc: {}, ph: {}, addr: {} }, 
-    Lunch: { soc: {}, ph: {}, addr: {} }, 
-    Dinner: { soc: {}, ph: {}, addr: {} } 
+    Breakfast: { soc: {}, ph: {}, addr: {}, addrEntries: [], socProfs: [] }, 
+    Lunch: { soc: {}, ph: {}, addr: {}, addrEntries: [], socProfs: [] }, 
+    Dinner: { soc: {}, ph: {}, addr: {}, addrEntries: [], socProfs: [] } 
   };
   for (var i = 0; i < rows.length; i++) {
     const r = rows[i];
@@ -1090,10 +1249,37 @@ function _activeDeliveryIndex(rows, dateStr) {
     if (soc) out[mt].soc[soc] = true;
     const ph = _normalizePhone(r.Phone);
     if (ph) out[mt].ph[ph] = true;
-    const ak = _makeAddrKey(r.Society, r.Wing, r.Flat);
-    if (ak) out[mt].addr[ak] = true;
+    const parsed = _parseWingAndFlat(r.Wing, r.Flat, r.Society);
+    if (parsed.addrKey) out[mt].addr[parsed.addrKey] = true;
+    _recordAddrSlotEntry(out[mt].addr, out[mt].addrEntries, parsed, r.Area, r.Society, true);
+    const sp = _extractSocietyProfile(r.Society || "");
+    if (sp.core.length) out[mt].socProfs.push({ areaKey: _normAreaForSlotMatch(r.Area), socProf: sp });
   }
   return out;
+}
+function _activeDeliveryHasExactMatch(idxMt, society, wing, flat, area) {
+  if (!idxMt) return false;
+  var parsed = _parseWingAndFlat(wing, flat, society);
+  if (parsed.addrKey && idxMt.addr && idxMt.addr[parsed.addrKey]) return true;
+  if (area && idxMt.addrEntries && idxMt.addrEntries.length) {
+    if (_findAddrSlotMatch(idxMt.addrEntries, parsed, area, society)) return true;
+  }
+  return false;
+}
+function _activeDeliveryHasSocietyMatch(idxMt, society, area) {
+  if (!idxMt) return false;
+  var soc = _normSocietyKey(society || "");
+  if (soc && idxMt.soc && idxMt.soc[soc]) return true;
+  if (area && idxMt.socProfs && idxMt.socProfs.length) {
+    var areaKey = _normAreaForSlotMatch(area);
+    var sp = _extractSocietyProfile(society || "");
+    if (areaKey && sp.core.length) {
+      for (var i = 0; i < idxMt.socProfs.length; i++) {
+        if (idxMt.socProfs[i].areaKey === areaKey && _societiesMatchSameUnit(sp, idxMt.socProfs[i].socProf)) return true;
+      }
+    }
+  }
+  return false;
 }
 // Customer-facing lookup: for each {date, meal, society, wing, flat} (+ body.phone), is there
 // already an active delivery to that society, an existing delivery by this same customer,
@@ -1113,9 +1299,8 @@ function checkDeliveryReachable(body) {
     const soc  = _normSocietyKey(it.society || "");
     if (!byDate[date]) byDate[date] = _activeDeliveryIndex(rows, date);
     const idx = byDate[date][meal] || { soc: {}, ph: {}, addr: {} };
-    const reachable = !!((soc && idx.soc[soc]) || (phone && idx.ph[phone]));
-    const ak = _makeAddrKey(it.society || "", it.wing || "", it.flat || "");
-    const exactMatch = !!(ak && idx.addr && idx.addr[ak]);
+    const reachable = !!(_activeDeliveryHasSocietyMatch(idx, it.society || "", it.area || "") || (phone && idx.ph[phone]));
+    const exactMatch = _activeDeliveryHasExactMatch(idx, it.society || "", it.wing || "", it.flat || "", it.area || "");
     return { date: date, meal: meal, reachable: reachable, exactMatch: exactMatch };
   });
   return { results: results };
@@ -1128,8 +1313,9 @@ function checkDeliveryReachable(body) {
 function _countActiveMealOrders(rows, dateStr, ordersClosedObj) {
   const c = { Breakfast: 0, Lunch: 0, Dinner: 0 };
   const btExempt = { Breakfast: 0, Lunch: 0, Dinner: 0 };
-  // Track unique customer names per meal — same person = same delivery stop.
+  // Track unique customer names & stop addresses per meal — same person or unit = same delivery stop.
   const seen = { Breakfast: {}, Lunch: {}, Dinner: {} };
+  const seenAddrEntries = { Breakfast: [], Lunch: [], Dinner: [] };
   const vips = typeof _getVipPhonesCached === "function" ? _getVipPhonesCached() : {};
   // Bulk/internal channels collapse to ONE delivery slot each, no matter how many
   // orders they place: customers named "Enkin", and IntentAmplify ("[IA] …")
@@ -1202,12 +1388,13 @@ function _countActiveMealOrders(rows, dateStr, ordersClosedObj) {
       }
     }
 
-    if (!seen[mt][nameKey] && (!addrKey || !seen[mt][addrKey]) && (!towerKey || !seen[mt][towerKey])) {
+    var _addrHit = (addrKey && seen[mt][addrKey]) || _findAddrSlotMatch(seenAddrEntries[mt], parsedAddr, r.Area, r.Society);
+    if (!seen[mt][nameKey] && !_addrHit && (!towerKey || !seen[mt][towerKey])) {
       c[mt]++;
     }
     
     seen[mt][nameKey] = true;
-    if (addrKey) seen[mt][addrKey] = true;
+    _recordAddrSlotEntry(seen[mt], seenAddrEntries[mt], parsedAddr, r.Area, r.Society, true);
     if (towerKey) seen[mt][towerKey] = true;
   }
   // presence in as ONE slot per meal too (one corporate delivery, not n).
@@ -2975,8 +3162,7 @@ function _submitOrderInternal(body) {
           const _isPickup = _area.toLowerCase().includes("pickup");
           const _isFreeArea = freeAreaNames.indexOf(_area) !== -1;
           if (!_isPickup && !_isFreeArea) {
-            const _inAk = _makeAddrKey(_m.society || profile.society, _m.wing || profile.wing, _m.flat || profile.flat);
-            const _isExactStop = !!(_inAk && _delIdxW && _delIdxW.Breakfast && _delIdxW.Breakfast.addr && _delIdxW.Breakfast.addr[_inAk]);
+            const _isExactStop = _activeDeliveryHasExactMatch(_delIdxW && _delIdxW.Breakfast, _m.society || profile.society, _m.wing || profile.wing, _m.flat || profile.flat, _area);
             if (!_isExactStop) {
               const _bfSub = Number(_m.subtotal) || 0;
               let _hasBfItems = false;
@@ -3032,8 +3218,7 @@ function _submitOrderInternal(body) {
             } else if (_mt === "Breakfast") {
               // For Breakfast, NO OTHER BYPASSES apply (no free areas except the two above, no big meals, no exempt locs)
               const _idxMtW = _delIdxW && _delIdxW[_mt];
-              const _socW = _normSocietyKey(_m.society || profile.society || "");
-              const _socAlreadyW  = !!(_socW && _idxMtW && _idxMtW.soc[_socW]);
+              const _socAlreadyW  = _activeDeliveryHasSocietyMatch(_idxMtW, _m.society || profile.society || "", _m.area || profile.area || "");
               const _phW = _normalizePhone(profile.phone || "");
               const _selfAlreadyW = !!(_phW && _idxMtW && _idxMtW.ph[_phW]);
               if (!_socAlreadyW && !_selfAlreadyW) {
@@ -3064,8 +3249,7 @@ function _submitOrderInternal(body) {
             const _bigMealW = _altOnW && (Number(_m.subtotal) || 0) >= _bypassMinW;
             if (!_isFreeAreaW && !_bigMealW && !_locExemptW && !_isExemptLocW && !_isBTOrderW) {
               const _idxMtW = _delIdxW && _delIdxW[_mt];
-              const _socW = _normSocietyKey(_m.society || profile.society || "");
-              const _socAlreadyW  = !!(_socW && _idxMtW && _idxMtW.soc[_socW]);
+              const _socAlreadyW  = _activeDeliveryHasSocietyMatch(_idxMtW, _m.society || profile.society || "", _m.area || profile.area || "");
               // This same customer already has a delivery for this date+meal →
               // adding more is the same stop, let them through past the cap.
               const _phW = _normalizePhone(profile.phone || "");

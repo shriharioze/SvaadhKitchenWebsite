@@ -55,6 +55,7 @@ function _getAdminDataUncached() {
   const countsByDate = {};
   const mealOrderCounts = {};   // dd → {Breakfast,Lunch,Dinner} unique-customer delivery counts
   const seen = {};
+  const seenAddrEntries = {};
   const sawEnkin = {};
   const sawIA = {};
   const vips = typeof _getVipPhonesCached === "function" ? _getVipPhonesCached() : {};
@@ -86,6 +87,7 @@ function _getAdminDataUncached() {
     if (!mealOrderCounts[dd]) {
       mealOrderCounts[dd] = { Breakfast: 0, Lunch: 0, Dinner: 0 };
       seen[dd] = { Breakfast: {}, Lunch: {}, Dinner: {} };
+      seenAddrEntries[dd] = { Breakfast: [], Lunch: [], Dinner: [] };
       sawEnkin[dd] = { Breakfast: false, Lunch: false, Dinner: false };
       sawIA[dd] = { Breakfast: false, Lunch: false, Dinner: false };
     }
@@ -137,12 +139,18 @@ function _getAdminDataUncached() {
             }
           }
 
-          if (!seen[dd][meal][nameKey] && (!addrKey || !seen[dd][meal][addrKey]) && (!towerKey || !seen[dd][meal][towerKey])) {
+          var _admAddrHit = (addrKey && seen[dd][meal][addrKey]) ||
+            (typeof _findAddrSlotMatch === "function" ? _findAddrSlotMatch(seenAddrEntries[dd][meal], parsedAddr, row.Area, row.Society) : null);
+          if (!seen[dd][meal][nameKey] && !_admAddrHit && (!towerKey || !seen[dd][meal][towerKey])) {
             mealOrderCounts[dd][meal]++;
           }
           
           seen[dd][meal][nameKey] = true;
-          if (addrKey) seen[dd][meal][addrKey] = true;
+          if (typeof _recordAddrSlotEntry === "function") {
+            _recordAddrSlotEntry(seen[dd][meal], seenAddrEntries[dd][meal], parsedAddr, row.Area, row.Society, true);
+          } else if (addrKey) {
+            seen[dd][meal][addrKey] = true;
+          }
           if (towerKey) seen[dd][meal][towerKey] = true;
         }
       }
@@ -2255,9 +2263,9 @@ function getOrderSummary(date) {
 
   var vips = typeof _getVipPhonesCached === "function" ? _getVipPhonesCached() : {};
   var mealSlotState = {
-    Breakfast: { slotCount: 0, seenNames: {}, seenAddrs: {}, seenTowers: {}, sawEnkin: null, sawIA: null },
-    Lunch:     { slotCount: 0, seenNames: {}, seenAddrs: {}, seenTowers: {}, sawEnkin: null, sawIA: null },
-    Dinner:    { slotCount: 0, seenNames: {}, seenAddrs: {}, seenTowers: {}, sawEnkin: null, sawIA: null }
+    Breakfast: { slotCount: 0, seenNames: {}, seenAddrs: {}, addrEntries: [], seenTowers: {}, sawEnkin: null, sawIA: null },
+    Lunch:     { slotCount: 0, seenNames: {}, seenAddrs: {}, addrEntries: [], seenTowers: {}, sawEnkin: null, sawIA: null },
+    Dinner:    { slotCount: 0, seenNames: {}, seenAddrs: {}, addrEntries: [], seenTowers: {}, sawEnkin: null, sawIA: null }
   };
 
   dayRows.forEach(function(r) {
@@ -2328,7 +2336,7 @@ function getOrderSummary(date) {
     }
 
     // ── Delivery Slot Attribution (Synced with _countActiveMealOrders) ──
-    var st = mealSlotState[meal] || (mealSlotState[meal] = { slotCount: 0, seenNames: {}, seenAddrs: {}, seenTowers: {}, sawEnkin: null, sawIA: null });
+    var st = mealSlotState[meal] || (mealSlotState[meal] = { slotCount: 0, seenNames: {}, seenAddrs: {}, addrEntries: [], seenTowers: {}, sawEnkin: null, sawIA: null });
     var phoneTrim = String(r.Phone || "").trim();
     var custName = (String(r.Source || "").trim() === "LS" && String(r.Customer_Name || "").trim().indexOf("[LS]") !== 0) ? "[LS] " + String(r.Customer_Name || "") : String(r.Customer_Name || "");
     var rawCustName = String(r.Customer_Name || "").trim();
@@ -2412,13 +2420,19 @@ function getOrderSummary(date) {
           }
         }
 
+        var exactLeader = addrKey && st.seenAddrs[addrKey];
+        var fuzzyEntry = (!exactLeader && typeof _findAddrSlotMatch === "function")
+          ? _findAddrSlotMatch(st.addrEntries, parsedAddr, r.Area, r.Society)
+          : null;
+        var matchedAddrLeader = exactLeader || (fuzzyEntry && fuzzyEntry.leader) || null;
+
         if (st.seenNames[nameKey]) {
           slotType = "shared";
           slotReason = "Same Customer (" + st.seenNames[nameKey].name + ")";
-        } else if (addrKey && st.seenAddrs[addrKey]) {
+        } else if (matchedAddrLeader) {
           slotType = "shared";
           var unitDesc = (w ? "Wing " + w.toUpperCase() + ", " : "") + (f ? "Flat " + f : "");
-          slotReason = (unitDesc ? unitDesc + " " : "") + "with " + st.seenAddrs[addrKey].name;
+          slotReason = (unitDesc ? unitDesc + " " : "") + "with " + matchedAddrLeader.name;
         } else if (towerKey && st.seenTowers[towerKey]) {
           slotType = "shared";
           slotReason = "Cybercity Tower " + tNum + " (with " + st.seenTowers[towerKey].name + ")";
@@ -2430,7 +2444,11 @@ function getOrderSummary(date) {
 
           var leaderInfo = { name: rawCustName, slotNum: st.slotCount };
           st.seenNames[nameKey] = leaderInfo;
-          if (addrKey) st.seenAddrs[addrKey] = leaderInfo;
+          if (typeof _recordAddrSlotEntry === "function") {
+            _recordAddrSlotEntry(st.seenAddrs, st.addrEntries, parsedAddr, r.Area, r.Society, leaderInfo);
+          } else if (addrKey) {
+            st.seenAddrs[addrKey] = leaderInfo;
+          }
           if (towerKey) st.seenTowers[towerKey] = leaderInfo;
         }
       }
@@ -3125,6 +3143,7 @@ function standardizeBreakfastJson(rawJson, masterPriceMap) {
 
   // Deduplicate by name
   const seen = {};
+  const seenAddrEntries = {};
   const deduped = [];
   for (let j = 0; j < result.length; j++) {
     if (!seen[result[j].name]) {

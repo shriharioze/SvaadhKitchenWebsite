@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="robots" content="index, follow">
   <meta name="author" content="Svaadh Kitchen">
-  <meta name="app-version" content="v26.12.09.03">
+  <meta name="app-version" content="v26.12.15.01">
 
   <!-- PWA & Mobile Web App -->
   <link rel="manifest" href="manifest.json">
@@ -6104,7 +6104,7 @@
     // ═══════════════════════════════════════════════════════════
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz-wwECc_mSh949babtRt8OAvFbnJJzH5X9JS_PsN-f-IMHeYkQMj54fwXRs6PevK0W/exec"; // PRODUCTION
     // Read claude.md and bump version number for pages with changes
-    const APP_VERSION = "v26.12.09.03";
+    const APP_VERSION = "v26.12.15.01";
     const UPI_VPA = "9819969682@hdfc";
     const UPI_NAME = "Svaadh Kitchen";
     let FREE_AREAS = ["Bhosale Nagar"];   // populated dynamically from API
@@ -10899,6 +10899,9 @@
       ],
       "Bhosale Nagar": [
         "Amar Ornate"
+      ],
+      "Tupe Patil Road": [
+        "Kumar Parc Residence"
       ]
     };
 
@@ -10909,6 +10912,7 @@
       ...AREA_SOCIETIES["Kirtane Baug"],
       ...AREA_SOCIETIES["DP Road"],
       ...AREA_SOCIETIES["Bhosale Nagar"],
+      ...AREA_SOCIETIES["Tupe Patil Road"],
       "City Centre",
       "Mega Centre"
     ];
@@ -10930,6 +10934,7 @@
         if (selectedArea.includes("kirtane")) return AREA_SOCIETIES["Kirtane Baug"] || CANONICAL_SOCIETIES;
         if (selectedArea.includes("dp road")) return AREA_SOCIETIES["DP Road"] || CANONICAL_SOCIETIES;
         if (selectedArea.includes("bhosale")) return AREA_SOCIETIES["Bhosale Nagar"] || CANONICAL_SOCIETIES;
+        if (selectedArea.includes("tupe patil")) return AREA_SOCIETIES["Tupe Patil Road"] || CANONICAL_SOCIETIES;
         return CANONICAL_SOCIETIES;
       }
 
@@ -13187,14 +13192,14 @@
             // When restricted (Except Bhosale/Triveni), Bhosale/Triveni and Pickup/Porter deliver normally;
             // distant areas are offered Self Pickup or Porter via _deliveryFullDialog.
             if (isPickupOrPorter || isBhosaleOrTriveni) return;
-            out.push({ date, meal, society: addr.society || S.profile.society || "", isRestricted: true });
+            out.push({ date, meal, society: addr.society || S.profile.society || "", area: addr.area || S.profile.area || "", isRestricted: true });
             return;
           }
 
           // Enkin / pickup / porter / free area / ≥ threshold still get delivery → not flagged.
           // Same predicate the menu cap-full banner uses, so the two never disagree.
           if (_mealKeepsDeliveryAtCap(meal, addr, mObj.subtotal)) return;
-          out.push({ date, meal, society: addr.society || S.profile.society || "" });
+          out.push({ date, meal, society: addr.society || S.profile.society || "", area: addr.area || S.profile.area || "" });
         });
       });
       return out;
@@ -13315,7 +13320,7 @@
       _capCheckOverlay(true);
       let _reach = {};
       try {
-        const _rr = await fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify({ _action: "checkDeliveryReachable", phone: (S.profile && S.profile.phone) || "", items: _soldOut.map(x => ({ date: x.date, meal: x.meal, society: x.society })) }) });
+        const _rr = await fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify({ _action: "checkDeliveryReachable", phone: (S.profile && S.profile.phone) || "", items: _soldOut.map(x => ({ date: x.date, meal: x.meal, society: x.society, area: x.area })) }) });
         const _rd = await _rr.json();
         (_rd.results || []).forEach(x => { _reach[x.date + "|" + x.meal] = x.reachable; });
       } catch (_) {}
