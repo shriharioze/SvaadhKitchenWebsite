@@ -232,6 +232,23 @@ function verifyLogin(phone, pin, storefront) {
   }
 
   const mgPassLogin = (typeof _buildMyGatePassProfilePayload === "function") ? _buildMyGatePassProfilePayload(r) : {};
+  const resolvedSA = _resolveCustomerSavedAddresses(r);
+  if (storefront !== "LS" && !String(r.Saved_Addresses || "").trim() && resolvedSA.length > 0 && r._row) {
+    try {
+      const saLock = LockService.getScriptLock();
+      if (saLock.tryLock(2000)) {
+        try {
+          const saIdx = _ensureCustomerSavedAddressesCol(ws);
+          if (saIdx["Saved_Addresses"]) {
+            ws.getRange(r._row, saIdx["Saved_Addresses"]).setValue(JSON.stringify(resolvedSA));
+            SpreadsheetApp.flush();
+          }
+        } finally {
+          try { saLock.releaseLock(); } catch (_) {}
+        }
+      }
+    } catch (_) {}
+  }
   return {
     success: true,
     // Login notices are Hadapsar delivery-stop messages — not applicable to LS.
@@ -247,7 +264,7 @@ function verifyLogin(phone, pin, storefront) {
       landmark:           r.Landmark || "",
       payment_preference: r.Payment_Freq || "Daily Payment",
       meal_addresses:     r.Meal_Addresses || "",
-      saved_addresses:    _resolveCustomerSavedAddresses(r),
+      saved_addresses:    resolvedSA,
       email:              r.Email || "",   // for the Forgot-PIN OTP + blank-email nudge
       promoCount: (function(v){
         if (v === "" || v === null || v === undefined) return null;
@@ -4211,6 +4228,26 @@ function _upsertCustomer(ss, profile, storefront) {
         }
         update("Saved_Addresses", JSON.stringify(_saList));
       }
+    } else if (!_sanitizeSavedAddressesList(existing.Saved_Addresses).length) {
+      // Prefill Saved_Addresses when an existing customer record doesn't have it populated yet
+      const _mergedForSA = {
+        Area:           (!_isNonDeliveryArea && profile.area !== undefined) ? profile.area : existing.Area,
+        Wing:           (!_isNonDeliveryArea && profile.wing !== undefined) ? profile.wing : existing.Wing,
+        Flat:           (!_isNonDeliveryArea && profile.flat !== undefined) ? profile.flat : existing.Flat,
+        Floor:          (!_isNonDeliveryArea && profile.floor !== undefined) ? profile.floor : existing.Floor,
+        Society:        (!_isNonDeliveryArea && profile.society !== undefined) ? profile.society : existing.Society,
+        Delivery_Point: profile.delivery_point !== undefined ? profile.delivery_point : existing.Delivery_Point,
+        Maps_Link:      (!_isNonDeliveryArea && profile.maps !== undefined) ? profile.maps : existing.Maps_Link,
+        Landmark:       (!_isNonDeliveryArea && profile.landmark !== undefined) ? profile.landmark : existing.Landmark,
+        Meal_Addresses: (!_isNonDeliveryArea && profile.meal_addresses !== undefined) ? profile.meal_addresses : existing.Meal_Addresses
+      };
+      const _seededSA = _resolveCustomerSavedAddresses(_mergedForSA);
+      if (_seededSA.length > 0) {
+        if (!hIdx["Saved_Addresses"]) {
+          Object.assign(hIdx, _ensureCustomerSavedAddressesCol(ws));
+        }
+        update("Saved_Addresses", JSON.stringify(_seededSA));
+      }
     }
     if (profile.standardOrder !== undefined) update("Standard_Order", profile.standardOrder);
     if (profile.onAccount !== undefined) update("On_Account", profile.onAccount);
@@ -6480,6 +6517,30 @@ function _savedAddrSig(a) {
   return [area, soc, wing, flat].join("|");
 }
 
+function _normalizeDeliveryPointCode(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return "door";
+  const sl = s.toLowerCase();
+  const knownCodes = {
+    door: true, bell_keep: true, keep_no_bell: true, bag_ring: true, bag_no_bell: true,
+    lobby_handoff: true, lobby_keep: true, gate_handoff: true, gate_keep: true,
+    comedown: true, other: true
+  };
+  if (knownCodes[sl]) return sl;
+  if (sl.indexOf("doorstep") !== -1 || sl.indexOf("office door") !== -1) return "door";
+  if (sl.indexOf("bag") !== -1 && sl.indexOf("don't ring") !== -1) return "bag_no_bell";
+  if (sl.indexOf("bag") !== -1) return "bag_ring";
+  if (sl.indexOf("don't ring") !== -1 || sl.indexOf("dont ring") !== -1) return "keep_no_bell";
+  if (sl.indexOf("ring bell") !== -1 || sl.indexOf("keep outside") !== -1) return "bell_keep";
+  if (sl.indexOf("lobby") !== -1 && sl.indexOf("keep") !== -1) return "lobby_keep";
+  if (sl.indexOf("lobby") !== -1 || sl.indexOf("reception") !== -1) return "lobby_handoff";
+  if ((sl.indexOf("gate") !== -1 || sl.indexOf("cabin") !== -1 || sl.indexOf("security") !== -1) && sl.indexOf("keep") !== -1) return "gate_keep";
+  if (sl.indexOf("gate") !== -1 || sl.indexOf("security") !== -1) return "gate_handoff";
+  if (sl.indexOf("come down") !== -1) return "comedown";
+  if (sl.indexOf("other") !== -1) return "other";
+  return s;
+}
+
 function _sanitizeSavedAddressItem(a, idx) {
   if (!a || typeof a !== "object") return null;
   let area = String(a.area || "").trim();
@@ -6505,7 +6566,7 @@ function _sanitizeSavedAddressItem(a, idx) {
     flat:           String(a.flat || "").trim(),
     floor:          String(a.floor || "").trim(),
     society:        society,
-    delivery_point: String(a.delivery_point || "door").trim() || "door",
+    delivery_point: _normalizeDeliveryPointCode(a.delivery_point || "door"),
     maps:           _sanitizeMapsLink(a.maps || ""),
     landmark:       String(a.landmark || "").trim()
   };
@@ -6584,16 +6645,19 @@ function _resolveCustomerSavedAddresses(r) {
           if (list.length >= _MAX_SAVED_ADDRESSES) return;
           const ad = ma[m];
           if (!ad || !ad.area || _isNonDeliveryAreaName(ad.area)) return;
+          const autoLbl = (list.length === 0)
+            ? "Home"
+            : ((m === "Lunch" && list.length === 1) ? "Office" : ("Address " + (list.length + 1)));
           const provisional = _sanitizeSavedAddressItem({
             id: "addr_" + (list.length + 1),
-            label: (m === "Lunch" && list.length === 1) ? "Office" : ("Address " + (list.length + 1)),
+            label: autoLbl,
             isDefault: list.length === 0,
             area: ad.area,
             wing: ad.wing || "",
             flat: ad.flat || "",
             floor: ad.floor || "",
             society: ad.society || "",
-            delivery_point: ad.delivery_point || "door",
+            delivery_point: _normalizeDeliveryPointCode(ad.delivery_point || r.Delivery_Point || "door"),
             maps: ad.maps || "",
             landmark: ad.landmark || ""
           }, list.length);
@@ -6622,6 +6686,92 @@ function _ensureCustomerSavedAddressesCol(ws) {
     return headerIndex(ws);
   }
   return hIdx;
+}
+
+/**
+ * Prefills the Saved_Addresses column across existing SK_Customers rows using their
+ * already-stored profile address (Area/Wing/Flat/Floor/Society/Maps/Landmark/Delivery_Point)
+ * and Meal_Addresses JSON. Preserves any row that already has valid Saved_Addresses.
+ * Dry-run unless commit === true || commit === "true" || commit === "1".
+ */
+function backfillSavedAddresses(commit) {
+  const doCommit = (commit === true || commit === "true" || commit === "1" || commit === 1);
+  let lock = null;
+  if (doCommit) {
+    lock = LockService.getScriptLock();
+    try { lock.waitLock(15000); } catch (e) { return { success: false, error: "System busy. Please try again." }; }
+  }
+  try {
+    const ss = getSpreadsheet();
+    const ws = getOrCreateTab(ss, TAB_CUSTOMERS, CUSTOMERS_HEADERS);
+    let hIdx = doCommit ? _ensureCustomerSavedAddressesCol(ws) : headerIndex(ws);
+    const rows = getAllRows(ws);
+    const colNum = hIdx["Saved_Addresses"] || 0;
+    const lastRow = ws.getLastRow();
+
+    let scanned = 0, prefilled = 0, alreadyPopulated = 0, skippedNoAddress = 0;
+    const sample = [];
+    const updatesByRowIdx = {};
+
+    rows.forEach(function(r, idx) {
+      scanned++;
+      const existingValid = _sanitizeSavedAddressesList(r.Saved_Addresses);
+      if (existingValid.length > 0) {
+        alreadyPopulated++;
+        return;
+      }
+      const derived = _resolveCustomerSavedAddresses(r);
+      if (!derived.length) {
+        skippedNoAddress++;
+        return;
+      }
+      prefilled++;
+      updatesByRowIdx[idx] = JSON.stringify(derived);
+      if (sample.length < 15) {
+        sample.push({
+          row: r._row,
+          phone: _normalizePhone(r.Phone),
+          name: r.Customer_Name || "",
+          count: derived.length,
+          labels: derived.map(function(a) { return a.label + " (" + a.area + ")"; })
+        });
+      }
+    });
+
+    if (doCommit && colNum > 0 && lastRow >= 2 && prefilled > 0) {
+      const colValues = ws.getRange(2, colNum, lastRow - 1, 1).getValues();
+      Object.keys(updatesByRowIdx).forEach(function(k) {
+        const i = Number(k);
+        if (i >= 0 && i < colValues.length) {
+          colValues[i][0] = updatesByRowIdx[k];
+        }
+      });
+      ws.getRange(2, colNum, lastRow - 1, 1).setValues(colValues);
+      SpreadsheetApp.flush();
+    }
+
+    return {
+      success: true,
+      commit: doCommit,
+      scanned: scanned,
+      prefilled: prefilled,
+      alreadyPopulated: alreadyPopulated,
+      skippedNoAddress: skippedNoAddress,
+      sample: sample
+    };
+  } catch (err) {
+    console.error("backfillSavedAddresses failed:", err && err.message);
+    return { success: false, error: err && err.message };
+  } finally {
+    if (lock) { try { lock.releaseLock(); } catch (_) {} }
+  }
+}
+
+/** One-click Apps Script Editor runner to prefill Saved_Addresses in SK_Customers. */
+function prefillSavedAddressesInSKCustomers() {
+  const res = backfillSavedAddresses(true);
+  Logger.log(JSON.stringify(res));
+  return res;
 }
 
 function saveSavedAddresses(body) {

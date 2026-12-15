@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="robots" content="index, follow">
   <meta name="author" content="Svaadh Kitchen">
-  <meta name="app-version" content="v26.12.15.04">
+  <meta name="app-version" content="v26.12.15.05">
 
   <!-- PWA & Mobile Web App -->
   <link rel="manifest" href="manifest.json">
@@ -415,6 +415,16 @@
       background: #fafafa;
       transition: border-color 0.2s, box-shadow 0.2s;
       color: #2d2d2d;
+    }
+
+    input[type="checkbox"],
+    input[type="radio"] {
+      width: auto;
+      padding: 0;
+      flex-shrink: 0;
+      background: transparent;
+      border: initial;
+      box-shadow: none;
     }
 
     input:focus,
@@ -1685,6 +1695,7 @@
       gap: 6px;
       flex-shrink: 0;
       flex-wrap: wrap;
+      max-width: 100%;
     }
 
     .omr-edit-btn {
@@ -1772,6 +1783,8 @@
       gap: 5px;
       max-width: 100%;
       line-height: 1.35;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
     [data-theme="dark"] .omr-addr-pill {
       background: #272220;
@@ -1945,16 +1958,17 @@
       margin-bottom: 8px;
     }
     .bill-day-shortcut {
+      width: auto;
+      max-width: 210px;
       font-size: 0.7rem;
       font-weight: 700;
-      padding: 4px 8px;
+      padding: 5px 8px;
       border-radius: 8px;
       border: 1px solid #cbd5e1;
       background: #fff;
       color: #334155;
       font-family: inherit;
       cursor: pointer;
-      max-width: 195px;
     }
     .bill-bulk-addr-bar {
       background: #f5f3ff;
@@ -1962,6 +1976,33 @@
       border-radius: 11px;
       padding: 10px 12px;
       margin-bottom: 14px;
+    }
+    .bill-bulk-addr-title {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #4c1d95;
+      margin-bottom: 6px;
+    }
+    .bill-bulk-select {
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid #c4b5fd;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: #fff;
+      color: #1e293b;
+      font-family: inherit;
+    }
+    .bill-bulk-apply {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 8px;
+      background: #2D1A5E;
+      color: #fff;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
     }
     .addr-label-chip {
       padding: 6px 11px;
@@ -1997,8 +2038,111 @@
     [data-theme="dark"] .bill-addr-select option { background: #1e1b19; color: #f1f5f9; }
     [data-theme="dark"] .bill-day-shortcut { background: #262220; border-color: #475569; color: #e2e8f0; }
     [data-theme="dark"] .bill-bulk-addr-bar { background: #231b38; border-color: #4c3b7a; }
+    [data-theme="dark"] .bill-bulk-addr-title { color: #ddd6fe; }
+    [data-theme="dark"] .bill-bulk-select { background: #1e1b29; border-color: #5b4891; color: #f1f5f9; }
+    [data-theme="dark"] .bill-bulk-select option { background: #1e1b29; color: #f1f5f9; }
+    [data-theme="dark"] .bill-bulk-apply { background: #6d28d9; color: #ffffff; }
     [data-theme="dark"] .addr-label-chip { background: #2a2624; border-color: #4b4440; color: #e2e8f0; }
     [data-theme="dark"] .addr-label-chip.active { background: #3b2064; border-color: #a78bfa; color: #f3e8ff; }
+
+    /* Manage Orders Address Picker Modal */
+    .mo-addr-card {
+      background: #ffffff;
+      color: #1e293b;
+      border-radius: 18px;
+      max-width: 480px;
+      width: 100%;
+      max-height: calc(100vh - 28px);
+      max-height: calc(100dvh - 28px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      margin: auto;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+      box-sizing: border-box;
+    }
+    [data-theme="dark"] .mo-addr-card {
+      background: #1e1b29;
+      color: #f1f5f9;
+    }
+    .mo-addr-head {
+      background: linear-gradient(135deg, #1d4ed8, #1e40af);
+      color: #fff;
+      padding: 14px 17px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .mo-addr-body {
+      padding: 15px 16px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      flex: 1 1 auto;
+      min-height: 0;
+      box-sizing: border-box;
+    }
+    .mo-addr-opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 12px;
+      margin-bottom: 0;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 11px;
+      background: #f8fafc;
+      color: #1e293b;
+      cursor: pointer;
+      width: 100%;
+      box-sizing: border-box;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+    .mo-addr-opt.active {
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+    [data-theme="dark"] .mo-addr-opt {
+      background: #262233;
+      border-color: #423b57;
+      color: #f1f5f9;
+    }
+    [data-theme="dark"] .mo-addr-opt.active {
+      border-color: #3b82f6;
+      background: #172554;
+    }
+    .mo-addr-opt-radio {
+      width: 18px !important;
+      height: 18px !important;
+      min-width: 18px;
+      padding: 0 !important;
+      margin: 2px 0 0 0;
+      flex: 0 0 18px;
+      accent-color: #2563eb;
+      cursor: pointer;
+    }
+    .mo-addr-opt-body {
+      flex: 1 1 0%;
+      min-width: 0;
+      font-size: 0.81rem;
+      line-height: 1.42;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .mo-addr-opt-title {
+      font-weight: 800;
+      color: inherit;
+    }
+    .mo-addr-opt-sub {
+      font-size: 0.74rem;
+      opacity: 0.86;
+      margin-top: 2px;
+    }
+    @media (max-width: 420px) {
+      .mo-addr-body { padding: 13px 12px; }
+      .mo-addr-opt { padding: 10px; gap: 9px; }
+      .bill-day-shortcut { max-width: 100%; width: 100%; }
+    }
 
     .omr-mygate-chip {
       display: inline-flex;
@@ -6527,7 +6671,7 @@
     // ═══════════════════════════════════════════════════════════
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz-wwECc_mSh949babtRt8OAvFbnJJzH5X9JS_PsN-f-IMHeYkQMj54fwXRs6PevK0W/exec"; // PRODUCTION
     // Read claude.md and bump version number for pages with changes
-    const APP_VERSION = "v26.12.15.04";
+    const APP_VERSION = "v26.12.15.05";
     const UPI_VPA = "9819969682@hdfc";
     const UPI_NAME = "Svaadh Kitchen";
     let FREE_AREAS = ["Bhosale Nagar"];   // populated dynamically from API
@@ -11563,7 +11707,7 @@
                     ${a.isDefault ? '<span class="addr-book-def-badge">Default</span>' : ""}
                   </div>
                   <div class="addr-book-text">${_escHtml(_formatSavedAddrSummary(a))}</div>
-                  <div class="addr-book-meta">🚚 ${_escHtml(DELIVERY_POINT_LABELS[a.delivery_point || "door"] || "Doorstep")}${a.landmark ? (" · 🏷️ " + _escHtml(a.landmark)) : ""}</div>
+                  <div class="addr-book-meta">🚚 ${_escHtml(DELIVERY_POINT_LABELS[a.delivery_point || "door"] || a.delivery_point || "Doorstep")}${a.landmark ? (" · 🏷️ " + _escHtml(a.landmark)) : ""}</div>
                   <div class="addr-book-actions">
                     ${!a.isDefault ? `<button type="button" class="addr-book-btn" onclick="setDefaultSavedAddress('${_escHtml(a.id)}')">★ Set Default</button>` : ""}
                     <button type="button" class="addr-book-btn" onclick="openAddressEditorModal({ editId: '${_escHtml(a.id)}' })">✏️ Edit</button>
@@ -11755,12 +11899,12 @@
       ov.style.cssText = "position:fixed;inset:0;z-index:58000;background:rgba(0,0,0,0.6);display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow-y:auto;backdrop-filter:blur(2px);";
       ov.onclick = (e) => { if (e.target === ov) _closeAddressEditorModal(); };
       ov.innerHTML = `
-        <div style="background:${bg};color:${ink};border-radius:18px;max-width:460px;width:100%;margin:auto;box-shadow:0 18px 50px rgba(0,0,0,0.35);overflow:hidden;">
-          <div style="background:linear-gradient(135deg,#2D1A5E,#4c2f96);color:#fff;padding:15px 18px;display:flex;align-items:center;justify-content:space-between;">
+        <div style="background:${bg};color:${ink};border-radius:18px;max-width:460px;width:100%;max-height:calc(100dvh - 28px);display:flex;flex-direction:column;margin:auto;box-shadow:0 18px 50px rgba(0,0,0,0.35);overflow:hidden;">
+          <div style="background:linear-gradient(135deg,#2D1A5E,#4c2f96);color:#fff;padding:15px 18px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
             <div style="font-weight:800;font-size:1rem;">${editItem ? "✏️ Edit Saved Address" : "📍 Add New Address"}</div>
-            <button type="button" onclick="_closeAddressEditorModal()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;width:28px;height:28px;border-radius:50%;font-size:1rem;cursor:pointer;">✕</button>
+            <button type="button" onclick="_closeAddressEditorModal()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;width:28px;height:28px;border-radius:50%;font-size:1rem;cursor:pointer;flex-shrink:0;">✕</button>
           </div>
-          <div style="padding:16px 18px;">
+          <div style="padding:16px 18px;overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1 1 auto;min-height:0;">
             <div style="margin-bottom:12px;">
               <label style="display:block;font-size:0.75rem;font-weight:700;margin-bottom:6px;">Address Label *</label>
               <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
@@ -11799,8 +11943,8 @@
               <input type="text" id="ae_landmarkInput" value="${_escHtml(initial.landmark)}" placeholder="e.g. Gate no. 2">
             </div>
             <label style="display:flex;align-items:center;gap:8px;font-size:0.82rem;font-weight:600;margin-bottom:14px;cursor:pointer;">
-              <input type="checkbox" id="ae_isDefaultCheck" ${initial.isDefault ? "checked" : ""} style="width:16px;height:16px;accent-color:#2D1A5E;">
-              Set as my Default delivery address
+              <input type="checkbox" id="ae_isDefaultCheck" ${initial.isDefault ? "checked" : ""} style="width:17px;height:17px;flex-shrink:0;padding:0;margin:0;accent-color:#2D1A5E;">
+              <span style="min-width:0;">Set as my Default delivery address</span>
             </label>
             <div style="display:flex;gap:10px;">
               <button type="button" onclick="_closeAddressEditorModal()" style="flex:1;padding:11px;border:1px solid ${bdr};border-radius:10px;background:transparent;color:${ink};font-weight:700;cursor:pointer;">Cancel</button>
@@ -13559,18 +13703,18 @@
       if (_activeReviewDates.length > 1 && Array.isArray(S.savedAddresses) && S.savedAddresses.length > 0) {
         html += `
           <div class="bill-bulk-addr-bar">
-            <div style="font-size:0.74rem;font-weight:800;color:#4c1d95;margin-bottom:6px;">📍 Quick Switch Address Across Multiple Days</div>
+            <div class="bill-bulk-addr-title">📍 Quick Switch Address Across Multiple Days</div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-              <select id="bulkSwitchMealSel" style="padding:6px 8px;border-radius:8px;border:1px solid #c4b5fd;font-size:0.74rem;font-weight:700;background:#fff;color:#1e293b;">
+              <select id="bulkSwitchMealSel" class="bill-bulk-select" style="width:auto;flex:0 0 auto;max-width:100%;">
                 <option value="ALL">All Meals</option>
                 <option value="Breakfast">All Breakfasts</option>
                 <option value="Lunch">All Lunches</option>
                 <option value="Dinner">All Dinners</option>
               </select>
-              <select id="bulkSwitchAddrSel" style="flex:1;min-width:140px;padding:6px 8px;border-radius:8px;border:1px solid #c4b5fd;font-size:0.74rem;font-weight:700;background:#fff;color:#1e293b;">
+              <select id="bulkSwitchAddrSel" class="bill-bulk-select" style="flex:1;min-width:140px;">
                 ${_buildSavedAddrSelectOptionsHtml("", { allowBlank: false, allowAddNew: false })}
               </select>
-              <button type="button" onclick="applyBulkReviewAddress()" style="padding:6px 12px;border:none;border-radius:8px;background:#2D1A5E;color:#fff;font-size:0.74rem;font-weight:800;cursor:pointer;">Apply</button>
+              <button type="button" onclick="applyBulkReviewAddress()" class="bill-bulk-apply">Apply</button>
             </div>
           </div>`;
       }
@@ -17427,7 +17571,7 @@
 
             return `<div class="order-manage-row">
           <div class="omr-top">
-            <div style="display:flex; align-items:center; gap:12px; flex:1;">
+            <div style="display:flex; align-items:center; gap:12px; flex:1; min-width:0;">
               ${checkboxHtml}
               <div class="omr-info" style="flex:1;">
                 <div class="omr-title">${formatDate(o.date)} — ${o.meal}</div>
@@ -20430,50 +20574,51 @@
       const canSaveMore = list.length < MAX_SAVED_ADDRESSES;
 
       ov.innerHTML = `
-        <div style="background:${bg};color:${ink};border-radius:18px;max-width:460px;width:100%;margin:auto;box-shadow:0 18px 50px rgba(0,0,0,0.35);overflow:hidden;">
-          <div style="background:linear-gradient(135deg,#1d4ed8,#1e40af);color:#fff;padding:15px 18px;display:flex;align-items:center;justify-content:space-between;">
-            <div>
+        <div class="mo-addr-card">
+          <div class="mo-addr-head">
+            <div style="min-width:0;">
               <div style="font-weight:800;font-size:1rem;">📍 Change Order Address</div>
               <div style="font-size:0.76rem;opacity:0.92;margin-top:2px;">${_escHtml(meal)} · ${_escHtml(formatDate(date))}</div>
             </div>
-            <button type="button" onclick="closeManageOrderAddressModal()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;width:28px;height:28px;border-radius:50%;font-size:1rem;cursor:pointer;">✕</button>
+            <button type="button" onclick="closeManageOrderAddressModal()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;width:28px;height:28px;border-radius:50%;font-size:1rem;cursor:pointer;flex-shrink:0;">✕</button>
           </div>
-          <div style="padding:15px 17px;">
-            <div style="font-size:0.74rem;color:${isDark ? '#cbd5e1' : '#475569'};background:${subBg};border:1px solid ${bdr};border-radius:9px;padding:8px 10px;margin-bottom:12px;">
+          <div class="mo-addr-body">
+            <div style="font-size:0.74rem;color:${isDark ? '#cbd5e1' : '#475569'};background:${subBg};border:1px solid ${bdr};border-radius:9px;padding:8px 10px;margin-bottom:12px;overflow-wrap:anywhere;">
               <strong>Current:</strong> ${_escHtml(curDesc)}
             </div>
 
-            <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:12px;" id="moAddrOptionsList">
+            <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;" id="moAddrOptionsList">
               ${list.map(a => {
                 const isCur = (_addrObjToSelector(rowObj) === a.id);
+                const isAct = (curSel === a.id);
                 return `
-                  <label style="display:flex;align-items:flex-start;gap:9px;padding:10px 12px;border:1.5px solid ${curSel === a.id ? '#2563eb' : bdr};border-radius:10px;background:${curSel === a.id ? (isDark ? '#172554' : '#eff6ff') : subBg};cursor:pointer;">
-                    <input type="radio" name="moAddrChoice" value="${_escHtml(a.id)}" ${curSel === a.id ? "checked" : ""} onchange="_onMoAddrOptionChange('${_escHtml(a.id)}')" style="margin-top:3px;accent-color:#2563eb;">
-                    <div style="flex:1;min-width:0;font-size:0.8rem;line-height:1.4;">
-                      <div style="font-weight:800;">${_savedAddrIcon(a.label)} ${_escHtml(a.label)} ${isCur ? '<span style="font-size:0.65rem;background:#dbeafe;color:#1d4ed8;padding:1px 6px;border-radius:99px;margin-left:4px;">Current</span>' : ''}</div>
-                      <div style="font-size:0.73rem;opacity:0.85;">${_escHtml(_formatSavedAddrSummary(a))}</div>
+                  <label class="mo-addr-opt ${isAct ? "active" : ""}">
+                    <input type="radio" class="mo-addr-opt-radio" name="moAddrChoice" value="${_escHtml(a.id)}" ${isAct ? "checked" : ""} onchange="_onMoAddrOptionChange('${_escHtml(a.id)}')">
+                    <div class="mo-addr-opt-body">
+                      <div class="mo-addr-opt-title">${_savedAddrIcon(a.label)} ${_escHtml(a.label)} ${isCur ? '<span style="font-size:0.65rem;background:#dbeafe;color:#1d4ed8;padding:1px 6px;border-radius:99px;margin-left:4px;white-space:nowrap;">Current</span>' : ''}</div>
+                      <div class="mo-addr-opt-sub">${_escHtml(_formatSavedAddrSummary(a))}</div>
                     </div>
                   </label>`;
               }).join("")}
-              <label style="display:flex;align-items:flex-start;gap:9px;padding:10px 12px;border:1.5px solid ${curSel === '__pickup__' ? '#2563eb' : bdr};border-radius:10px;background:${curSel === '__pickup__' ? (isDark ? '#172554' : '#eff6ff') : subBg};cursor:pointer;">
-                <input type="radio" name="moAddrChoice" value="__pickup__" ${curSel === "__pickup__" ? "checked" : ""} onchange="_onMoAddrOptionChange('__pickup__')" style="margin-top:3px;accent-color:#2563eb;">
-                <div style="flex:1;font-size:0.8rem;line-height:1.4;">
-                  <div style="font-weight:800;">📦 Self Pickup <span style="font-size:0.68rem;color:#16a34a;">(No Delivery Fee)</span></div>
-                  <div style="font-size:0.73rem;opacity:0.85;">Main Gate Security Cabin, Shree Laxmi Vihar Society</div>
+              <label class="mo-addr-opt ${curSel === '__pickup__' ? 'active' : ''}">
+                <input type="radio" class="mo-addr-opt-radio" name="moAddrChoice" value="__pickup__" ${curSel === "__pickup__" ? "checked" : ""} onchange="_onMoAddrOptionChange('__pickup__')">
+                <div class="mo-addr-opt-body">
+                  <div class="mo-addr-opt-title">📦 Self Pickup <span style="font-size:0.68rem;color:#16a34a;">(No Delivery Fee)</span></div>
+                  <div class="mo-addr-opt-sub">Main Gate Security Cabin, Shree Laxmi Vihar Society</div>
                 </div>
               </label>
-              <label style="display:flex;align-items:flex-start;gap:9px;padding:10px 12px;border:1.5px solid ${curSel === '__porter__' ? '#2563eb' : bdr};border-radius:10px;background:${curSel === '__porter__' ? (isDark ? '#172554' : '#eff6ff') : subBg};cursor:pointer;">
-                <input type="radio" name="moAddrChoice" value="__porter__" ${curSel === "__porter__" ? "checked" : ""} onchange="_onMoAddrOptionChange('__porter__')" style="margin-top:3px;accent-color:#2563eb;">
-                <div style="flex:1;font-size:0.8rem;line-height:1.4;">
-                  <div style="font-weight:800;">🛵 Porter / 3rd Party <span style="font-size:0.68rem;color:#16a34a;">(No Delivery Fee)</span></div>
-                  <div style="font-size:0.73rem;opacity:0.85;">Pick up from Kitchen A-104 (Security Cabin if closed)</div>
+              <label class="mo-addr-opt ${curSel === '__porter__' ? 'active' : ''}">
+                <input type="radio" class="mo-addr-opt-radio" name="moAddrChoice" value="__porter__" ${curSel === "__porter__" ? "checked" : ""} onchange="_onMoAddrOptionChange('__porter__')">
+                <div class="mo-addr-opt-body">
+                  <div class="mo-addr-opt-title">🛵 Porter / 3rd Party <span style="font-size:0.68rem;color:#16a34a;">(No Delivery Fee)</span></div>
+                  <div class="mo-addr-opt-sub">Pick up from Kitchen A-104 (Security Cabin if closed)</div>
                 </div>
               </label>
-              <label style="display:flex;align-items:flex-start;gap:9px;padding:10px 12px;border:1.5px solid ${curSel === '__custom__' ? '#2563eb' : bdr};border-radius:10px;background:${curSel === '__custom__' ? (isDark ? '#172554' : '#eff6ff') : subBg};cursor:pointer;">
-                <input type="radio" name="moAddrChoice" value="__custom__" onchange="_onMoAddrOptionChange('__custom__')" style="margin-top:3px;accent-color:#2563eb;">
-                <div style="flex:1;font-size:0.8rem;line-height:1.4;">
-                  <div style="font-weight:800;">✏️ Use a different address</div>
-                  <div style="font-size:0.73rem;opacity:0.85;">Enter another delivery location for this meal</div>
+              <label class="mo-addr-opt ${curSel === '__custom__' ? 'active' : ''}">
+                <input type="radio" class="mo-addr-opt-radio" name="moAddrChoice" value="__custom__" ${curSel === "__custom__" ? "checked" : ""} onchange="_onMoAddrOptionChange('__custom__')">
+                <div class="mo-addr-opt-body">
+                  <div class="mo-addr-opt-title">✏️ Use a different address</div>
+                  <div class="mo-addr-opt-sub">Enter another delivery location for this meal</div>
                 </div>
               </label>
             </div>
@@ -20508,9 +20653,9 @@
                 <input type="text" id="mo_custom_landmarkInput" placeholder="Gate / landmark">
               </div>
               ${canSaveMore ? `
-              <label style="display:flex;align-items:center;gap:7px;font-size:0.77rem;font-weight:600;margin-bottom:8px;cursor:pointer;">
-                <input type="checkbox" id="mo_custom_saveCheck" onchange="$('mo_custom_labelWrap').style.display=this.checked?'block':'none';">
-                Save this address to my Address Book (${list.length}/${MAX_SAVED_ADDRESSES})
+              <label style="display:flex;align-items:center;gap:8px;font-size:0.77rem;font-weight:600;margin-bottom:8px;cursor:pointer;">
+                <input type="checkbox" id="mo_custom_saveCheck" onchange="$('mo_custom_labelWrap').style.display=this.checked?'block':'none';" style="width:17px;height:17px;flex-shrink:0;padding:0;margin:0;accent-color:#2563eb;">
+                <span style="min-width:0;">Save this address to my Address Book (${list.length}/${MAX_SAVED_ADDRESSES})</span>
               </label>
               <div id="mo_custom_labelWrap" style="display:none;margin-bottom:8px;">
                 <input type="text" id="mo_custom_labelInput" maxlength="32" placeholder="Label (e.g. Parents, Friend's Flat)" style="width:100%;padding:7px 9px;border:1px solid ${bdr};border-radius:8px;">
@@ -20561,12 +20706,12 @@
       const customWrap = $("moCustomAddrForm");
       if (customWrap) customWrap.style.display = (val === "__custom__") ? "block" : "none";
 
-      // Update border highlights across option labels
+      // Update active highlight across option labels
       const labels = document.querySelectorAll("#moAddrOptionsList label");
       labels.forEach(lbl => {
         const inp = lbl.querySelector("input");
         const active = inp && inp.value === val;
-        lbl.style.borderColor = active ? "#2563eb" : "";
+        lbl.classList.toggle("active", !!active);
       });
 
       if (val === "__custom__") {
@@ -20600,28 +20745,35 @@
       const d = _moAddrCtx.previewData;
       if (!d) { btn.disabled = true; btn.style.opacity = "0.5"; return; }
 
+      const walletImpact = Number(d.walletImpact) || 0;
+      const billImpact = Number(d.billImpact) || 0;
+      const oldFee = Number(d.oldFee) || 0;
+      const newFee = Number(d.newFee) || 0;
+      const curWb = Number(d.currentWalletBalance) || 0;
+      const projWb = Number(d.projectedWalletBalance) || 0;
+
       let feeHtml = "";
-      if (d.walletImpact < 0) {
+      if (walletImpact < 0) {
         feeHtml = `<div style="background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46;border-radius:9px;padding:10px 12px;font-size:0.78rem;line-height:1.45;">
-          💰 <b>₹${Math.abs(d.walletImpact)} refund to Svaadh Wallet!</b><br>New order fee: ₹${d.newFee} (was ₹${d.oldFee}).
+          💰 <b>₹${Math.abs(walletImpact)} refund to Svaadh Wallet!</b><br>New order fee: ₹${newFee} (was ₹${oldFee}).
         </div>`;
-      } else if (d.billImpact !== 0) {
+      } else if (billImpact !== 0) {
         feeHtml = `<div style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;border-radius:9px;padding:10px 12px;font-size:0.78rem;line-height:1.45;">
-          📄 Order bill adjusts by <b>${d.billImpact > 0 ? "+" : "-"}₹${Math.abs(d.billImpact)}</b> (updated directly on your bill).
+          📄 Order bill adjusts by <b>${billImpact > 0 ? "+" : "-"}₹${Math.abs(billImpact)}</b> (updated directly on your bill).
         </div>`;
-      } else if (d.walletImpact > 0 && d.requiresNegativeWalletConfirm) {
+      } else if (walletImpact > 0 && d.requiresNegativeWalletConfirm) {
         feeHtml = `<div style="background:#fff7ed;border:1.5px solid #fb923c;color:#9a3412;border-radius:10px;padding:11px 12px;font-size:0.78rem;line-height:1.5;">
-          <div style="font-weight:800;margin-bottom:4px;">⚠️ Extra Delivery Fee: +₹${d.walletImpact}</div>
-          <div>Current Wallet: <b>₹${d.currentWalletBalance}</b> → New Balance: <b style="color:#b91c1c;">-₹${Math.abs(d.projectedWalletBalance)}</b></div>
+          <div style="font-weight:800;margin-bottom:4px;">⚠️ Extra Delivery Fee: +₹${walletImpact}</div>
+          <div>Current Wallet: <b>₹${curWb}</b> → New Balance: <b style="color:#b91c1c;">-₹${Math.abs(projWb)}</b></div>
           <div style="font-size:0.72rem;margin-top:3px;opacity:0.9;">This negative balance will be added automatically on your next order.</div>
-          <label style="display:flex;align-items:flex-start;gap:7px;margin-top:8px;font-weight:700;cursor:pointer;">
-            <input type="checkbox" id="moNegWalletConfirmCheck" onchange="_syncMoConfirmBtnState()" style="margin-top:2px;accent-color:#ea580c;width:16px;height:16px;">
-            <span>I understand — debit ₹${d.walletImpact} from my Wallet (-₹${Math.abs(d.projectedWalletBalance)} balance)</span>
+          <label style="display:flex;align-items:flex-start;gap:8px;margin-top:8px;font-weight:700;cursor:pointer;">
+            <input type="checkbox" id="moNegWalletConfirmCheck" onchange="_syncMoConfirmBtnState()" style="margin:2px 0 0 0;padding:0;flex-shrink:0;accent-color:#ea580c;width:16px;height:16px;">
+            <span style="min-width:0;">I understand — debit ₹${walletImpact} from my Wallet (-₹${Math.abs(projWb)} balance)</span>
           </label>
         </div>`;
-      } else if (d.walletImpact > 0) {
+      } else if (walletImpact > 0) {
         feeHtml = `<div style="background:#fefce8;border:1px solid #fde047;color:#854d0e;border-radius:9px;padding:10px 12px;font-size:0.78rem;line-height:1.45;">
-          💳 <b>+₹${d.walletImpact} extra delivery fee</b> will be deducted from your Svaadh Wallet (New balance: ₹${d.projectedWalletBalance}).
+          💳 <b>+₹${walletImpact} extra delivery fee</b> will be deducted from your Svaadh Wallet (New balance: ₹${projWb}).
         </div>`;
       } else {
         feeHtml = `<div style="background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;border-radius:9px;padding:9px 12px;font-size:0.78rem;font-weight:600;">
